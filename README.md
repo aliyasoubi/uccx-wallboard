@@ -1,32 +1,46 @@
-# CCCX Call Center Dashboard
+# CCCX Call Center Wallboard
 
-Angular 18 standalone-component wallboard for a call center: signals-based
-state, a mapper layer that isolates the app from backend contract drift,
-and a runtime-configurable API endpoint.
+A wallboard for call centers, in Angular 22. One build serves every company: what
+its board shows, and where, is in a settings file.
 
-## Quick start
+## Start
 
 ```bash
 npm install
 npm start
 ```
 
-Then open http://localhost:4200. Full "what's real vs. mocked" detail in
-[`SETUP.md`](./SETUP.md).
+- The board: http://localhost:4200
+- The board editor: http://localhost:4200/#editor
 
-## Docs map
+Both show the sample data in `src/assets/fixtures/`, so no backend is needed. A
+production build asks the real backend.
 
-| Doc                                              | What's in it                                                                                              |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| [`SETUP.md`](./SETUP.md)                         | Run it locally, what's mocked vs. real right now                                                          |
-| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Module mapping, tech stack, data layer, component rules, layout, open items — the current-state reference |
-| [`CONFIGURATION.md`](./CONFIGURATION.md)         | Point it at a real backend, change poll interval/thresholds, env files vs. runtime config                 |
-| [`docs/CHANGELOG.md`](./docs/CHANGELOG.md)       | Implementation history, pass by pass                                                                      |
+## What to do when
 
-## Testing
+| You want to                                     | Do this                                                         |
+| ----------------------------------------------- | --------------------------------------------------------------- |
+| Change a board: modules, places, titles, limits | Use the board editor, [`CONFIGURATION.md`](CONFIGURATION.md) §2 |
+| Make a release for a company                    | `npm run release -- <company>`, `CONFIGURATION.md` §3           |
+| Connect the real backend                        | `CONFIGURATION.md` §4                                           |
+| Add a module, or a new source of data           | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §1               |
+| Know why something is the way it is             | `docs/ARCHITECTURE.md`, and [the history](docs/CHANGELOG.md)    |
+
+Some numbers have a meaning that the backend team still has to confirm:
+`docs/ARCHITECTURE.md` §10.
+
+## Before you push
+
+CI runs all of these, and each has to pass:
 
 ```bash
-npm test        # interactive (Karma watch)
-npm run test:ci # headless, single run, with coverage
-npm run lint     # ESLint
+npm run format:check
+npm run lint
+npm run icons:check      # if this fails: npm run icons, then commit the result
+npm run test:ci          # fails below the coverage floor in karma.conf.js
+npm run build            # fails above the size budgets in angular.json
+npm run security:check   # needs the build
+npm audit --omit=dev
 ```
+
+`npm test` runs the tests again on every change.

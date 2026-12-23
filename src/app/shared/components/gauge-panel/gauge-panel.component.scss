@@ -1,0 +1,13 @@
+@use '../../styles/panels';
+
+:host {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.status-chip {
+  @include panels.chip;
+  border: var(--border-width) solid currentColor;
+}

@@ -4,13 +4,12 @@
 module.exports = function (config) {
   config.set({
     basePath: '',
-    frameworks: ['jasmine', '@angular-devkit/build-angular'],
+    frameworks: ['jasmine'],
     plugins: [
       require('karma-jasmine'),
       require('karma-chrome-launcher'),
       require('karma-jasmine-html-reporter'),
       require('karma-coverage'),
-      require('@angular-devkit/build-angular/plugins/karma'),
     ],
     client: {
       jasmine: {
@@ -26,6 +25,9 @@ module.exports = function (config) {
       dir: require('path').join(__dirname, './coverage/cccx-dashboard'),
       subdir: '.',
       reporters: [{ type: 'html' }, { type: 'text-summary' }],
+      // A floor against large untested additions, set below the real numbers
+      // so that an ordinary change doesn't trip it.
+      check: { global: { statements: 90, branches: 85, functions: 90, lines: 90 } },
     },
     reporters: ['progress', 'kjhtml'],
     // CI environments (and this dev sandbox) typically have no sandboxed

@@ -1,0 +1,12 @@
+<div class="direction-column" [style.--accent]="colorVar">
+  <p class="title">
+    <i class="ti {{ icon }}" [style.color]="colorVar" aria-hidden="true"></i>
+    <span>{{ label() }}</span>
+  </p>
+  @if (top(); as leader) {
+  <p class="value">{{ leader.value }}</p>
+  <p class="agent-name">{{ leader.agentName }}</p>
+  } @else {
+  <p class="empty">No data yet</p>
+  }
+</div>

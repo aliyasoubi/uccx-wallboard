@@ -1,6 +1,5 @@
+// Used by ng build --configuration=production.
 export const environment = {
-  production: true,
+  // True to read the sample data in src/assets/fixtures instead of the backend.
   useMockFixtures: false,
-  apiBaseUrl: 'https://cccx.example.com/api',
-  pollIntervalMs: 3000,
 };

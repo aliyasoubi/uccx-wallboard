@@ -1,85 +1,54 @@
-import { Injectable, OnDestroy, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   BehaviorSubject,
   catchError,
+  EMPTY,
   exhaustMap,
-  filter,
-  interval,
   Observable,
-  of,
-  startWith,
-  Subject,
-  takeUntil,
   tap,
   timeout,
+  timer,
 } from 'rxjs';
-import { DashboardSnapshot } from '../models/domain';
 import { AppConfigService } from '../config/app-config.service';
+import { MISSED_POLLS_BEFORE_STALE } from '../policies/freshness.policy';
 import { BffClientService } from './bff-client.service';
 import { ConnectionState, DataSource } from './data-source.token';
+import { Snapshot } from './resources';
 
-// A fetch that runs longer than this is treated as failed and the slot
-// freed up for the next poll tick, rather than left to hang indefinitely.
-// Comfortably longer than the default 3s poll interval so a single slow
-// response doesn't trip it, but short enough that a genuinely stuck
-// connection surfaces as 'stale'/'error' within a few ticks.
+// Long enough for one slow response, short enough that a connection that hangs
+// shows up on the board within a few polls.
 const FETCH_TIMEOUT_MS = 8000;
 
-// Consecutive failed/timed-out ticks before escalating from 'stale' to
-// 'error' — a couple of missed beats reads as a blip, not an outage.
-const FAILURES_BEFORE_ERROR = 3;
-
-// Phase 1 implementation of DataSource (see README §4/§9 for the
-// WebSocketDataSource that replaces this later behind the same interface).
 @Injectable()
-export class PollingDataSource implements DataSource, OnDestroy {
+export class PollingDataSource implements DataSource {
   private readonly bffClient = inject(BffClientService);
   private readonly appConfig = inject(AppConfigService);
-  private readonly destroy$ = new Subject<void>();
-  // Starts 'connecting', not 'live' — see the ConnectionState doc comment.
   private readonly connectionState = new BehaviorSubject<ConnectionState>('connecting');
-  private consecutiveFailures = 0;
+  private failures = 0;
 
   readonly connectionState$ = this.connectionState.asObservable();
 
-  // exhaustMap, not switchMap: switchMap cancels the in-flight fetchSnapshot
-  // whenever the next interval tick fires. A response slower than
-  // pollIntervalMs used to be cancelled and re-started forever, never
-  // reaching catchError (a cancelled subscription isn't an error), so
-  // consecutiveFailures never incremented and the board could sit on "Live"
-  // with genuinely stale data. exhaustMap ignores new ticks while a fetch is
-  // in flight instead, so every fetch either completes or errors — paired
-  // with timeout() below so a hung request still frees the next tick.
-  readonly updates$: Observable<DashboardSnapshot> = interval(
-    this.appConfig.config().pollIntervalMs,
-  ).pipe(
-    startWith(0),
+  // exhaustMap, not switchMap: with a backend slower than the interval, switchMap
+  // would cancel and restart every request forever, without ever failing, and the
+  // board would say "Live" over old numbers.
+  readonly updates$: Observable<Snapshot> = timer(0, this.appConfig.config().pollIntervalMs).pipe(
     exhaustMap(() =>
       this.bffClient.fetchSnapshot().pipe(
         timeout(FETCH_TIMEOUT_MS),
         tap(() => {
-          this.consecutiveFailures = 0;
+          this.failures = 0;
           this.connectionState.next('live');
         }),
-        catchError((err) => {
-          this.consecutiveFailures++;
-          this.connectionState.next(
-            this.consecutiveFailures >= FAILURES_BEFORE_ERROR ? 'error' : 'stale',
-          );
-          console.error('[PollingDataSource] fetch failed', err);
-          return of(null);
+        // Nothing to pass on: the store keeps the last good data on screen.
+        catchError((error) => {
+          this.failures++;
+          this.connectionState.next(this.failures >= MISSED_POLLS_BEFORE_STALE ? 'error' : 'stale');
+          console.error('[PollingDataSource] Poll failed', error);
+          return EMPTY;
         }),
       ),
     ),
-    // Drops failed/timed-out ticks (catchError above turns them into `null`)
-    // without ending the stream, so the store simply keeps whatever
-    // last-known-good snapshot it already has instead of it being cleared.
-    filter((snapshot): snapshot is DashboardSnapshot => snapshot !== null),
-    takeUntil(this.destroy$),
+    takeUntilDestroyed(),
   );
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
 }

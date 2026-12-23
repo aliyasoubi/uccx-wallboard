@@ -1,0 +1,9 @@
+// Equal columns. minmax(0, 1fr) and not 1fr, so that a long name is shortened instead
+// of making its column wider.
+.columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-height: 0;
+}

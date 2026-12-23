@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StatusBadgeComponent } from './status-badge.component';
-import { AgentStatus } from '../../../core/models/domain';
+import { AgentStatus } from '../../../core/models';
+import { AGENT_STATUS_VISUALS } from '../../status-visuals';
 
 describe('StatusBadgeComponent', () => {
   let fixture: ComponentFixture<StatusBadgeComponent>;
@@ -38,8 +39,9 @@ describe('StatusBadgeComponent', () => {
     fixture.componentRef.setInput('status', AgentStatus.NotReady);
     fixture.componentRef.setInput('reason', 'Break');
     fixture.detectChanges();
-    expect(component.visual().colorVar).toBe('var(--color-text-secondary)');
-    expect(component.visual().bgVar).toBe('var(--color-surface-2)');
+    const notReady = AGENT_STATUS_VISUALS[AgentStatus.NotReady];
+    expect(component.visual().colorVar).toBe(notReady.colorVar);
+    expect(component.visual().bgVar).toBe(notReady.bgVar);
   });
 
   it('ignores a reason for Ready/Talking — only Not Ready ever shows a sub-reason', () => {
@@ -71,5 +73,15 @@ describe('StatusBadgeComponent', () => {
     fixture.detectChanges();
     icon = fixture.nativeElement.querySelector('.badge-icon');
     expect(icon.classList).toContain('ti-player-pause');
+  });
+
+  it('drops the pill but keeps the state color and words when plain', () => {
+    fixture.componentRef.setInput('status', AgentStatus.Ready);
+    fixture.componentRef.setInput('appearance', 'plain');
+    fixture.detectChanges();
+    const badge: HTMLElement = fixture.nativeElement.querySelector('.badge');
+    expect(badge.style.background).toBe('');
+    expect(badge.style.color).toBe(AGENT_STATUS_VISUALS[AgentStatus.Ready].colorVar);
+    expect(badge.textContent).toContain('Ready');
   });
 });

@@ -10,13 +10,13 @@
 
 .ring-wrap {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: var(--size-donut);
+  height: var(--size-donut);
   flex-shrink: 0;
 }
 
 // display:block removes the inline baseline gap under the SVG, which made
-// the ring's box ~4px taller than the 84px wrapper and overflowed it.
+// the ring's box taller than its wrapper and overflowed it.
 .ring {
   display: block;
   width: 100%;
@@ -30,8 +30,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-heading);
+  font-family: var(--font-family-number);
+  font-size: var(--font-size-title);
   font-weight: 600;
   color: var(--color-text-primary);
 }
@@ -45,13 +45,37 @@
 .segment {
   fill: none;
   stroke-width: 6;
-  transition: stroke-dasharray var(--motion-medium) var(--motion-easing);
 }
 
 .legend {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: var(--font-size-label);
-  font-weight: 500;
+}
+
+// Text stays in text colors; the icon carries the state's color.
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.legend-label {
+  color: var(--color-text-secondary);
+}
+
+.legend-value {
+  margin-inline-start: auto;
+  font-family: var(--font-family-number);
+  font-size: var(--font-size-heading);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }

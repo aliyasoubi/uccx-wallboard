@@ -37,6 +37,6 @@ module.exports = tseslint.config(
     rules: {},
   },
   {
-    ignores: ['dist/**', 'coverage/**', '.angular/**'],
+    ignores: ['**/dist/**', '**/coverage/**', '.angular/**', '.claude/worktrees/**'],
   },
 );

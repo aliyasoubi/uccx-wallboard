@@ -1,0 +1,67 @@
+<app-panel
+  [heading]="settings().title"
+  icon="ti-users"
+  [status]="status()"
+  [emptyText]="agents().length === 0 ? 'No activity' : ''"
+>
+  @if (agents().length > 0) {
+    <span panelAside class="count-chip">
+      <span class="count-dot"></span>
+      {{ agents().length }} agent{{ agents().length === 1 ? '' : 's' }} online
+    </span>
+  }
+
+  <div class="roster" #roster>
+    <!-- The roles look redundant but aren't: the stylesheet lays the table out
+         with grid, and browsers may then stop treating it as a table. -->
+    <table
+      class="table"
+      role="table"
+      aria-label="Agents"
+      [class.table--compact]="isCompact()"
+      [style.--columns]="columns()"
+      [style.--rows]="rows()"
+    >
+      <thead class="head" role="rowgroup">
+        <tr class="head-row" role="row">
+          <th scope="col" role="columnheader">Agent</th>
+          <th scope="col" role="columnheader">State</th>
+          <th scope="col" role="columnheader" class="numeric">Duration</th>
+          <th scope="col" role="columnheader" class="numeric">Calls</th>
+        </tr>
+      </thead>
+      <tbody class="body" role="rowgroup">
+        @for (agent of agents(); track agent.id) {
+          <tr class="row" role="row" [style.--state-color]="visualOf(agent).colorVar">
+            <th scope="row" role="rowheader" class="identity">
+              @if (!isCompact()) {
+                <app-avatar
+                  [name]="agent.name"
+                  [colorVar]="visualOf(agent).colorVar"
+                  [bgVar]="visualOf(agent).bgVar"
+                />
+              }
+              <span class="name">{{ agent.name }}</span>
+            </th>
+            <td role="cell" class="state">
+              <app-status-badge
+                [status]="agent.status"
+                [reason]="agent.reason"
+                [appearance]="isCompact() ? 'plain' : 'pill'"
+              />
+            </td>
+            <td role="cell" class="duration numeric">
+              {{ agent.statusDurationSeconds | formatDuration }}
+            </td>
+            <td role="cell" class="calls numeric">
+              {{ totalCalls(agent) }}
+              @if (isCompact()) {
+                <span class="unit">calls</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-panel>

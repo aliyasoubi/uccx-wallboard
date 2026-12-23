@@ -7,68 +7,87 @@
 // latter is the same hex as --color-surface-2, so pairing them made the
 // outline invisible and left normal-severity tiles with no edge at all.
 .tile {
-  border: 1px solid var(--color-border-elevated);
+  position: relative;
+  container-type: inline-size;
+  height: 100%;
+  border: var(--border-width) solid var(--color-border-elevated);
   border-radius: var(--radius-md);
-  padding: var(--space-4);
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  transition:
-    background var(--motion-medium) var(--motion-easing),
-    border-color var(--motion-medium) var(--motion-easing);
 }
 
 // Severity escalates the whole tile, not just the number — a tinted value
 // alone is invisible at wallboard viewing distance. Critical also flashes a
 // few times to draw the eye, then settles on the steady red border rather
 // than glowing forever (which becomes background noise a viewer stops
-// registering). Iteration count is finite and deliberately even: with
-// `alternate`, an odd count would stop mid-glow, half-lit. Respects
-// prefers-reduced-motion via --motion-pulse (zeroed in _tokens.scss).
+// registering).
 .tile--warning {
   border-color: var(--color-status-warning);
 }
 
 .tile--critical {
   border-color: var(--color-status-critical);
-  animation: tile-glow var(--motion-pulse) var(--motion-easing) 4 alternate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 1rem 0.125rem var(--color-status-critical);
+    opacity: 0;
+    pointer-events: none;
+    animation: tile-glow var(--motion-pulse) var(--motion-easing) 4 alternate;
+  }
 }
 
+// Fades a glow that is already painted; animating the shadow itself would
+// repaint it on every frame. The count is even, so it ends unlit.
 @keyframes tile-glow {
-  from {
-    box-shadow: 0 0 0 0 transparent;
-  }
   to {
-    box-shadow: 0 0 16px 2px var(--color-status-critical-bg);
+    opacity: 0.4;
   }
 }
 
 .label {
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-label);
+  line-height: 1.2;
   color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+}
+
+// Shrinks a long value to the tile instead of letting it spill over the edge.
+// A digit is about 0.55em wide and "%" a little wider, so this is the largest
+// size at which --value-chars of them still fit across the tile.
+.value-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  // Keeps every tile in a row the same height when one of them shrinks.
+  min-height: calc(var(--font-size-metric) * 1.1);
+  font-size: min(var(--font-size-metric), calc(100cqi / (var(--value-chars, 1) * 0.6)));
 }
 
 .value {
   margin: 0;
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-metric);
+  font-family: var(--font-family-number);
   font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  transition: color var(--motion-medium) var(--motion-easing);
 }
 
-.tile--lg .value {
-  font-size: var(--font-size-metric-lg);
+.alert-icon {
+  font-size: 0.6em;
 }
 
-// Big, colorful, and placed under the value (not a small inline glyph
-// next to the label) — a deliberate signature flourish per tile rather
-// than a neutral label decoration.
+// Under the value and large on purpose: it identifies the tile from a
+// distance, where the label is too small to read.
 .tile-icon {
-  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  font-size: var(--size-icon-lg);
   line-height: 1;
-  margin-top: var(--space-1);
 }

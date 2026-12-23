@@ -10,33 +10,29 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:application",
+          "builder": "@angular/build:application",
           "options": {
             "outputPath": "dist/cccx-dashboard",
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
-            "assets": [
-              "src/assets",
-              {
-                "glob": "tabler-icons.min.css",
-                "input": "node_modules/@tabler/icons-webfont/dist",
-                "output": "assets/tabler-icons"
-              },
-              {
-                "glob": "tabler-icons.{woff2,woff,ttf}",
-                "input": "node_modules/@tabler/icons-webfont/dist/fonts",
-                "output": "assets/tabler-icons/fonts"
-              }
-            ],
+            "assets": ["src/assets"],
             "styles": ["src/styles.scss"],
             "scripts": []
           },
           "configurations": {
             "production": {
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": false
+              },
+              "subresourceIntegrity": true,
               "outputHashing": "all",
+              "budgets": [
+                { "type": "initial", "maximumWarning": "350kB", "maximumError": "450kB" },
+                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+              ],
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -45,7 +41,12 @@
               ]
             },
             "staging": {
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": false
+              },
+              "subresourceIntegrity": true,
               "outputHashing": "all",
               "fileReplacements": [
                 {
@@ -59,7 +60,7 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
+          "builder": "@angular/build:dev-server",
           "configurations": {
             "production": { "buildTarget": "cccx-dashboard:build:production" },
             "staging": { "buildTarget": "cccx-dashboard:build:staging" },
@@ -68,9 +69,8 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:karma",
           "options": {
-            "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "tsconfig.spec.json",
             "assets": ["src/assets"],
             "styles": ["src/styles.scss"],
@@ -83,5 +83,31 @@
   },
   "cli": {
     "analytics": "78db7ac6-337c-4861-bcf3-04a6ef5b20ee"
+  },
+  "schematics": {
+    "@schematics/angular:component": {
+      "type": "component"
+    },
+    "@schematics/angular:directive": {
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
+    }
   }
 }

@@ -1,19 +1,28 @@
 name: CI
 
-# Runs on every push and PR. This file only adds checks — it does not turn
-# them into merge requirements. Branch protection ("require these checks to
-# pass before merging into main") is a repo Settings action that has to be
-# done in the GitHub UI (or via `gh`/the API with repo-admin auth), neither
-# of which this change has access to; see docs/CHANGELOG.md for what to
-# require once that's set up.
+# Runs on every push to main and every PR. This file only adds checks — it
+# does not turn them into merge requirements. Branch protection ("require
+# these checks to pass before merging into main") is a repo Settings action
+# that has to be done in the GitHub UI (or via `gh`/the API with repo-admin
+# auth), neither of which this change has access to; see docs/CHANGELOG.md
+# for what to require once that's set up.
 on:
   push:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -24,8 +33,32 @@ jobs:
 
       - run: npm ci
 
+      # Quick checks first, so a formatting slip fails in seconds.
+      - run: npm run format:check
+
       - run: npm run lint
 
+      - run: npm run icons:check
+
+      # Also fails below the coverage floor in karma.conf.js.
       - run: npm run test:ci
 
+      # Also fails above the size budgets in angular.json.
       - run: npm run build
+
+      # The built page must not break its own Content-Security-Policy.
+      - run: npm run security:check
+
+  # Separate, because a new advisory can turn this red without any change in
+  # the repo. Production packages only: they are what reaches the wallboard.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - run: npm audit --omit=dev

@@ -1,0 +1,6 @@
+// The host of a module that is as tall as its content ("fill: false" in
+// core/config/modules.ts). No height: 100%, which in a row of that kind would be a
+// height that depends on itself. As a grid it still matches its neighbours.
+:host {
+  display: grid;
+}

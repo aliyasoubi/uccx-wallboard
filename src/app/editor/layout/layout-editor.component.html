@@ -1,0 +1,81 @@
+<div cdkDropListGroup>
+  <div class="columns">
+    @for (column of board().columns; track $index; let c = $index) {
+      <section class="column" [attr.aria-label]="'Column ' + (c + 1)">
+        <div class="column-head">
+          <label class="hint">
+            Width
+            <input
+              type="number"
+              min="0.1"
+              step="0.05"
+              [value]="column.width"
+              (change)="setWidth(c, $event)"
+            />
+          </label>
+          <button
+            type="button"
+            [attr.aria-label]="'Remove column ' + (c + 1)"
+            (click)="removeColumn(c)"
+          >
+            Remove
+          </button>
+        </div>
+
+        @for (row of column.rows; track row[0]; let r = $index) {
+          <div
+            class="gap"
+            cdkDropList
+            cdkDropListSortingDisabled
+            (cdkDropListDropped)="dropBetweenRows($event, c, r)"
+          ></div>
+          <div
+            class="row"
+            cdkDropList
+            cdkDropListOrientation="horizontal"
+            (cdkDropListDropped)="dropOnRow($event, c, r)"
+          >
+            @for (name of row; track name) {
+              <button
+                type="button"
+                class="module"
+                cdkDrag
+                [cdkDragData]="name"
+                [attr.aria-pressed]="name === selected()"
+                (click)="selected.set(name)"
+              >
+                {{ titleOf(name) }}
+              </button>
+            }
+          </div>
+        }
+        <div
+          class="gap gap--last"
+          cdkDropList
+          cdkDropListSortingDisabled
+          (cdkDropListDropped)="dropBetweenRows($event, c, column.rows.length)"
+        ></div>
+        @if (leavesSpace(column)) {
+          <p class="hint">Leaves space at the bottom. These fill it: {{ fillers }}.</p>
+        }
+      </section>
+    }
+  </div>
+  <button type="button" (click)="addColumn()">Add column</button>
+
+  <h3>Not on the board</h3>
+  <div class="spare" cdkDropList cdkDropListSortingDisabled (cdkDropListDropped)="takeOff($event)">
+    @for (name of notOnBoard(); track name) {
+      <button
+        type="button"
+        class="module"
+        cdkDrag
+        [cdkDragData]="name"
+        [attr.aria-pressed]="name === selected()"
+        (click)="selected.set(name)"
+      >
+        {{ titleOf(name) }}
+      </button>
+    }
+  </div>
+</div>

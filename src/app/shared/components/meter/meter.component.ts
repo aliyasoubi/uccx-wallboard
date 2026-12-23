@@ -1,98 +1,74 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Severity } from '../../../core/models';
 
-export type MeterSeverity = 'normal' | 'warning' | 'critical';
-
-// A semicircular dial gauge — no charting library needed for something this
-// simple. Every arc segment uses SVG `pathLength="100"`, so stroke-dasharray
-// / stroke-dashoffset are expressed directly as 0-100 percentages instead of
-// requiring circumference math per radius.
+// A semicircular dial.
 //
-// Layout is deliberately split in two: a header row (icon badge + label +
-// status pill) sits OUTSIDE the dial's SVG box, and the dial itself renders
-// nothing but the arc and the big value. Cramming icon+value+label+pill all
-// into the semicircle's small flat-bottom negative space (the original
-// design) left every element too small to read at wallboard distance. This
-// way the value — the one number a viewer actually needs — gets the dial's
-// full text band to itself.
+// The value arc is always a full half-circle, turned into place, with the unused
+// part cut off below the baseline. It is a separate <svg> because a graphics
+// card can turn a whole element by itself; turning a shape INSIDE a drawing
+// makes the browser lay that drawing out again on every frame.
 //
-// The outer thin ring renders the configured warning/critical zone bands (if
-// given) so a viewer can see how much headroom remains before a breach
-// without reading the number. That ordering assumes "lower is worse" — the
-// critical zone sits at the LOW end of the scale. True for both current
-// consumers (SLA%, CSAT), which are both inverse-severity metrics (see
-// INVERSE_SEVERITY_METRICS in status-thresholds.policy.ts). A future
-// "higher is worse" metric would need its own zone ordering, not a flip of
-// these two inputs.
+// The value is SVG text in the same viewBox as the arc, not HTML. Overlaid, the
+// two scaled by different rules (one by width, one by height), and on a short
+// panel the number outgrew the dial and covered it.
+//
+// The thin outer ring draws the warning/critical zones and assumes "lower is
+// worse": the critical zone is at the LOW end, as for SLA and CSAT. A "higher
+// is worse" metric would need its own zone ordering, not swapped inputs. Its
+// paths have `pathLength="100"`, so dash lengths and offsets are percentages.
 @Component({
   selector: 'app-meter',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './meter.component.html',
   styleUrl: './meter.component.scss',
+  host: {
+    role: 'meter',
+    'aria-valuemin': '0',
+    '[attr.aria-label]': 'label()',
+    '[attr.aria-valuemax]': 'max()',
+    '[attr.aria-valuenow]': 'value() ?? 0',
+    '[attr.aria-valuetext]': 'valueText() || displayValue() || value()',
+  },
 })
 export class MeterComponent {
   readonly label = input.required<string>();
   readonly value = input.required<number>(); // 0-max
   readonly max = input<number>(100);
   readonly displayValue = input<string>('');
+  /** What a screen reader says, when displayValue alone (e.g. a dash) isn't clear. */
+  readonly valueText = input<string>('');
   readonly colorVar = input<string>('var(--color-status-normal)');
-  /** Optional Tabler icon class (e.g. 'ti-shield-check'), same convention as MetricTileComponent. */
-  readonly icon = input<string>('');
-  readonly iconColorVar = input<string>('var(--color-status-accent)');
-  /** Background tint for the icon badge — pass a `--color-status-*-bg` token so the badge tint tracks severity. */
-  readonly iconBgVar = input<string>('var(--color-status-accent-bg)');
-  readonly severity = input<MeterSeverity>('normal');
-  /** Short status word shown beside the label, e.g. "On Target" / "At Risk". Omitted renders nothing. */
-  readonly statusLabel = input<string>('');
-  /** Zone boundary values on the same 0-max scale as `value`. Both must be set to draw the zone ring. */
+  readonly severity = input<Severity>('normal');
+  /** Zone boundaries on the same 0-max scale as `value`. Both are needed to draw the ring. */
   readonly warningValue = input<number | null>(null);
   readonly criticalValue = input<number | null>(null);
 
-  readonly ratio = computed(() => {
-    const max = this.max();
-    const value = this.value();
-    // Non-finite guard: a NaN/undefined reading would otherwise propagate
-    // into stroke-dasharray as "NaN NaN", which SVG rejects silently — the
-    // arc just stops drawing with no error anywhere.
-    if (!max || max <= 0 || !Number.isFinite(value)) return 0;
-    return Math.min(1, Math.max(0, value / max));
+  readonly filled = computed(() => this.toPercent(this.value()));
+  // 100% is the arc as drawn; every percent less turns it back by 1.8 degrees.
+  readonly sweepTransform = computed(
+    () => `rotate(${((this.filled() - 100) * 1.8).toFixed(2)}deg)`,
+  );
+
+  readonly zones = computed(() => {
+    if (this.warningValue() == null || this.criticalValue() == null || !(this.max() > 0)) return [];
+    const critical = this.toPercent(this.criticalValue());
+    const warning = Math.max(critical, this.toPercent(this.warningValue()));
+    return [
+      { severity: 'critical', start: 0, end: critical },
+      { severity: 'warning', start: critical, end: warning },
+      { severity: 'normal', start: warning, end: 100 },
+    ].map(({ severity, start, end }) => ({
+      severity,
+      dashArray: `${end - start} 100`,
+      dashOffset: `${-start}`,
+    }));
   });
 
-  readonly valueDashArray = computed(() => {
-    const filled = this.ratio() * 100;
-    return `${filled} ${100 - filled}`;
-  });
-
-  readonly hasZones = computed(() => {
+  // Non-finite input becomes 0: "NaN NaN" in stroke-dasharray is rejected
+  // silently and the arc just stops drawing.
+  private toPercent(value: number | null): number {
     const max = this.max();
-    return this.warningValue() != null && this.criticalValue() != null && max > 0;
-  });
-
-  private toFraction(v: number | null): number {
-    const max = this.max();
-    if (v == null || !max) return 0;
-    return Math.min(100, Math.max(0, (v / max) * 100));
+    if (value == null || !Number.isFinite(value) || !(max > 0)) return 0;
+    return Math.min(100, Math.max(0, (value / max) * 100));
   }
-
-  private readonly criticalFrac = computed(() => this.toFraction(this.criticalValue()));
-  private readonly warningFrac = computed(() => this.toFraction(this.warningValue()));
-
-  readonly criticalZoneDash = computed(() => {
-    const f = this.criticalFrac();
-    return `${f} ${100 - f}`;
-  });
-
-  readonly warningZoneDash = computed(() => {
-    const span = Math.max(0, this.warningFrac() - this.criticalFrac());
-    return `${span} ${100 - span}`;
-  });
-
-  readonly warningZoneOffset = computed(() => -this.criticalFrac());
-
-  readonly normalZoneDash = computed(() => {
-    const span = Math.max(0, 100 - this.warningFrac());
-    return `${span} ${100 - span}`;
-  });
-
-  readonly normalZoneOffset = computed(() => -this.warningFrac());
 }

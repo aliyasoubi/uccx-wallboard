@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Severity } from '../../../core/models/domain';
+import { Severity } from '../../../core/models';
+import { SEVERITY_VISUALS } from '../../severity-visuals';
 
 @Component({
   selector: 'app-metric-tile',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './metric-tile.component.html',
   styleUrl: './metric-tile.component.scss',
@@ -11,37 +11,26 @@ import { Severity } from '../../../core/models/domain';
 export class MetricTileComponent {
   readonly label = input.required<string>();
   readonly value = input.required<string | number>();
-  /** 'normal' | 'warning' | 'critical' — drives color from the shared token set, nothing hardcoded per-call site. */
+  /** Drives color from the shared severity map, nothing hardcoded per call site. */
   readonly severity = input<Severity>('normal');
-  readonly size = input<'md' | 'lg'>('md');
-  /** Optional Tabler icon class (e.g. 'ti-phone-incoming'). Omitted tiles render exactly as before. */
+  /** Optional Tabler icon class (e.g. 'ti-phone-incoming'). */
   readonly icon = input<string>('');
-  /** Optional CSS color (var(...) or any valid color) for the icon. Defaults to the shared accent token — never a one-off hardcoded hex at the call site. */
+  /** Icon color while severity is normal. Not a severity token: those mean "needs attention". */
   readonly iconColorVar = input<string>('var(--color-status-accent)');
 
-  readonly colorVar = computed(() => {
-    switch (this.severity()) {
-      case 'critical':
-        return 'var(--color-status-critical)';
-      case 'warning':
-        return 'var(--color-status-warning)';
-      default:
-        return 'var(--color-text-primary)';
-    }
-  });
+  /** The severity's look, or null when normal: a tile with nothing to flag stays neutral. */
+  readonly alert = computed(() =>
+    this.severity() === 'normal' ? null : SEVERITY_VISUALS[this.severity()],
+  );
 
-  // surface-2, not surface-1: every metric tile now renders inside a
-  // surface-1 group card (Calls Summary / KPI Metrics), so the tile must
-  // sit one elevation step above its card to read as a cell instead of
-  // vanishing into it.
-  readonly bgVar = computed(() => {
-    switch (this.severity()) {
-      case 'critical':
-        return 'var(--color-status-critical-bg)';
-      case 'warning':
-        return 'var(--color-status-warning-bg)';
-      default:
-        return 'var(--color-surface-2)';
-    }
-  });
+  readonly colorVar = computed(() => this.alert()?.colorVar ?? 'var(--color-text-primary)');
+  readonly iconColor = computed(() => this.alert()?.colorVar ?? this.iconColorVar());
+
+  // surface-2, not surface-1: tiles sit inside a surface-1 card and have to
+  // be one elevation step above it to read as cells.
+  readonly bgVar = computed(() => this.alert()?.bgVar ?? 'var(--color-surface-2)');
+
+  // How many characters wide the value row is, so the stylesheet can shrink
+  // long values to fit the tile. The alert icon takes about two characters.
+  readonly valueChars = computed(() => String(this.value()).length + (this.alert() ? 2 : 0));
 }

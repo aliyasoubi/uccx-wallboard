@@ -1,5 +1,6 @@
 @use './app/shared/styles/tokens';
 @use './app/shared/styles/typography';
+@use './app/shared/icons/icons';
 
 * {
   box-sizing: border-box;
@@ -17,8 +18,5 @@ body {
 
 body {
   min-height: 100vh;
-}
-
-[dir='rtl'] {
-  direction: rtl;
+  background: var(--glow-board) no-repeat var(--color-surface-0);
 }

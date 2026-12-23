@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-title);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.title-icon {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: var(--radius-sm);
+  background: var(--color-status-accent-bg);
+  color: var(--color-status-accent);
+}
+
+.datetime {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.clock {
+  font-family: var(--font-family-number);
+  font-size: var(--font-size-title);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.date {
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}

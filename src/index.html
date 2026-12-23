@@ -2,20 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- The board may only load code from, and talk to, the server it came from.
+         Photos may come from anywhere: their addresses arrive with the data. If
+         the API is on another server, add it to connect-src (CONFIGURATION.md §5). -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src * data:; connect-src 'self'; base-uri 'self'; form-action 'none'; require-trusted-types-for 'script'; trusted-types angular"
+    />
+    <meta name="referrer" content="same-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Trip Wallboard</title>
-    <!--
-      Self-hosted, not a CDN link: this used to load from jsDelivr, which
-      meant an internet/CDN outage silently removed every icon on a board
-      with no offline fallback, and the request had no Subresource
-      Integrity check. Now bundled via the @tabler/icons-webfont npm
-      dependency (see angular.json's "assets" glob, which copies
-      tabler-icons.min.css + the base-weight font files into
-      assets/tabler-icons/ at build time) and served from the same origin
-      as everything else. Version is still pinned deliberately — bump the
-      npm dependency, not this path, and re-verify the icon set renders.
-    -->
-    <link rel="stylesheet" href="assets/tabler-icons/tabler-icons.min.css" />
+    <link rel="icon" href="assets/favicon.png" type="image/png" />
   </head>
   <body>
     <app-root></app-root>

@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  flex: none;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 var(--border-width) currentColor;
+}
+
+// The tint goes over an opaque base, so that it reads the same on a tinted row.
+.initials {
+  background: linear-gradient(var(--tint), var(--tint)), var(--color-surface-1);
+}
+
+.avatar--lg {
+  width: var(--size-avatar-lg);
+  height: var(--size-avatar-lg);
+  font-size: var(--font-size-heading);
+}

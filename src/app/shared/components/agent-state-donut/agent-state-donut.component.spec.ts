@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AgentStateDonutComponent } from './agent-state-donut.component';
+import { AgentStatus } from '../../../core/models';
+import { AGENT_STATUS_VISUALS } from '../../status-visuals';
 
 describe('AgentStateDonutComponent', () => {
   let fixture: ComponentFixture<AgentStateDonutComponent>;
@@ -52,5 +54,18 @@ describe('AgentStateDonutComponent', () => {
     fixture.componentRef.setInput('summary', { total: 0, ready: 0, talking: 0, notReady: 0 });
     fixture.detectChanges();
     expect(component.segments()).toEqual([]);
+  });
+
+  // Regression guard: Not Ready was critical red here and gray in the agent
+  // list, so the same state looked like an alarm in one place only.
+  it('uses the shared agent status colors, so it agrees with the status badges', () => {
+    fixture.componentRef.setInput('summary', { total: 8, ready: 4, talking: 1, notReady: 3 });
+    fixture.detectChanges();
+    expect(component.segments().map((s) => s.colorVar)).toEqual([
+      AGENT_STATUS_VISUALS[AgentStatus.Ready].colorVar,
+      AGENT_STATUS_VISUALS[AgentStatus.Talking].colorVar,
+      AGENT_STATUS_VISUALS[AgentStatus.NotReady].colorVar,
+    ]);
+    expect(component.segments()[2].colorVar).not.toContain('critical');
   });
 });

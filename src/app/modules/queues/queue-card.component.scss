@@ -1,0 +1,135 @@
+dl,
+dd {
+  margin: 0;
+}
+
+.stat-label {
+  font-size: var(--font-size-label);
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+}
+
+.headline {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.lead {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+// Sized like the value in a metric tile, leaving room for the alert icon.
+.lead-value {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  min-height: calc(var(--font-size-metric) * 1.1);
+  font-family: var(--font-family-number);
+  font-size: min(var(--font-size-metric), calc(100cqi / (var(--value-chars, 1) * 0.6 + 0.8)));
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+
+  .ti {
+    font-size: 0.5em;
+  }
+}
+
+// Rows that share the card's height evenly. Their flex-basis is auto, not 0: below
+// 1000px there is no height to share, and they would collapse to nothing.
+.stat-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.stat {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  padding-block: var(--space-1);
+  border-bottom: var(--border-width) solid var(--color-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .stat-label {
+    flex: none;
+  }
+}
+
+// Sized to the card (cqi), not the screen: with two queues there is room for
+// large numbers, with four or five the same rows still have to fit.
+.stat-value {
+  font-family: var(--font-family-number);
+  font-size: clamp(var(--font-size-body), 8.5cqi, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: end;
+
+  .ti {
+    margin-inline-end: 0.2em;
+    font-size: 0.8em;
+  }
+}
+
+// Lies on the row's bottom line, so a bar takes no height away from the rows.
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--size-bar);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-status-accent);
+  transform-origin: left;
+  transition: transform var(--motion-sweep) var(--motion-ease-out);
+}
+
+// With three or more queues a card is too narrow for a label and a value like
+// "11875 (95%)" side by side, so the value goes underneath, where it has the
+// full width and can also be larger.
+@container (max-width: 12rem) {
+  .headline {
+    grid-auto-flow: row;
+    gap: var(--space-2);
+  }
+
+  .stat {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .stat-value {
+    font-size: clamp(var(--font-size-label), 12cqi, var(--font-size-heading));
+  }
+}

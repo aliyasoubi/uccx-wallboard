@@ -1,0 +1,11 @@
+:host {
+  display: grid;
+}
+
+// The minimum has to stay under a quarter of the first column. A larger one wraps
+// Calls Summary onto a second row and starves the gauges below it.
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: var(--space-3);
+}

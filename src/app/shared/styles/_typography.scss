@@ -1,22 +1,41 @@
-// 'Inter' / 'IBM Plex Mono' / 'JetBrains Mono' are the intended brand
-// fonts, but nothing in this app actually loads them (no local files, no
-// webfont link — index.html only ever loaded a Google Fonts *preconnect*,
-// which was removed as dead weight since it never had a matching
-// stylesheet link). Every viewer has always rendered the system-ui /
-// -apple-system fallback instead, silently. Left as the system stack
-// intentionally for now — it's a legitimate, zero-dependency look, and
-// picking it over adding a new font dependency was a scope call, not an
-// oversight. If the brand fonts are wanted for real, self-host them
-// (e.g. @fontsource/inter) rather than a CDN link, consistent with the
-// icon font's offline/CSP concerns noted in index.html.
-:root {
-  --font-family-base: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-family-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+// Numbers are set in Barlow Semi Condensed: it is modelled on road signs, made
+// to be read from far away, and narrow enough for big digits in small tiles.
+// The file holds digits only (scripts/build-numerals.mjs) and is bundled with
+// the app. Everything else uses the system font, which costs no download and
+// covers names in any language.
+@font-face {
+  font-family: 'Board Numerals';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/board-numerals.woff2') format('woff2');
+  unicode-range: U+20, U+25, U+28-2F, U+30-3A, U+68, U+6D, U+2014;
+}
 
-  // Fluid scale via clamp() — bounded, unlike raw vw/vh sizing.
-  --font-size-label: clamp(0.7rem, 0.65rem + 0.2vw, 0.8rem);
-  --font-size-body: clamp(0.85rem, 0.8rem + 0.2vw, 0.95rem);
-  --font-size-metric: clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem);
-  --font-size-metric-lg: clamp(2rem, 1.4rem + 2vw, 3.25rem);
-  --font-size-heading: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+:root {
+  --font-family-base: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-family-number: 'Board Numerals', var(--font-family-base);
+
+  // Type scale. Plain rem: the root font size below does the scaling.
+  --font-size-label: 0.875rem;
+  --font-size-body: 1rem;
+  --font-size-heading: 1.2rem;
+  --font-size-title: 1.75rem;
+  --font-size-metric: 2.5rem;
+}
+
+// The whole board scales with the screen from here. All type, spacing and
+// component sizes are in rem, so a 4K wall display shows the 1080p layout at
+// twice the size. Previously each size was capped on its own, and a 4K screen
+// got the same 12.8px labels as a laptop, surrounded by empty space.
+//
+// 0.9375vw and 1.6667vh both come to 18px at 1920x1080. Taking the smaller
+// keeps the no-scroll layout inside the screen on wide and tall displays alike.
+// The 14px floor covers small screens, and is also what lets browser zoom
+// still enlarge the text. Below 1000px the layout stacks and scrolls (see
+// board.component.scss), so ordinary browser sizing applies there.
+@media (min-width: 1001px) {
+  :root {
+    font-size: max(14px, min(0.9375vw, 1.6667vh));
+  }
 }
