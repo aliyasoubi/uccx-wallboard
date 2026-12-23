@@ -17,7 +17,6 @@ import { Severity } from '../../../core/models/domain';
 // the round line cap paints that empty restart as a stray dot.
 @Component({
   selector: 'app-meter',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './meter.component.html',
   styleUrl: './meter.component.scss',

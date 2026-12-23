@@ -4,7 +4,6 @@ import { SEVERITY_VISUALS } from '../../severity-visuals';
 
 @Component({
   selector: 'app-metric-tile',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './metric-tile.component.html',
   styleUrl: './metric-tile.component.scss',

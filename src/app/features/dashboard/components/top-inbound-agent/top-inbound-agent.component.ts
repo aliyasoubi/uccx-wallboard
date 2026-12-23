@@ -11,7 +11,6 @@ import {
 // TopOutboundAgentComponent are separate modules sharing tracker logic.
 @Component({
   selector: 'app-top-inbound-agent',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../top-agent-base/top-agent-base.html',
   styleUrl: '../top-agent-base/top-agent-base.scss',

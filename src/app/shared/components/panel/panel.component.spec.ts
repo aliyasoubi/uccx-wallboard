@@ -5,7 +5,6 @@ import { FRESH_STATUS, LOADING_STATUS } from '../../../core/policies/freshness.p
 import { PanelComponent } from './panel.component';
 
 @Component({
-  standalone: true,
   imports: [PanelComponent],
   template: `
     <app-panel heading="Queues" icon="ti-users" [status]="status()" [emptyText]="emptyText()">

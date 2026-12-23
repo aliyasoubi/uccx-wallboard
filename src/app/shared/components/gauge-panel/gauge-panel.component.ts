@@ -11,7 +11,6 @@ import { PanelComponent } from '../panel/panel.component';
 // so a new gauge is a set of values rather than another copy of this logic.
 @Component({
   selector: 'app-gauge-panel',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MeterComponent, PanelComponent],
   templateUrl: './gauge-panel.component.html',

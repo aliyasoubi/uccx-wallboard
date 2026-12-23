@@ -21,7 +21,7 @@ export function formatDurationSeconds(totalSeconds: number | null | undefined): 
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
 
-@Pipe({ name: 'formatDuration', standalone: true })
+@Pipe({ name: 'formatDuration' })
 export class FormatDurationPipe implements PipeTransform {
   transform(totalSeconds: number | null | undefined): string {
     return formatDurationSeconds(totalSeconds);

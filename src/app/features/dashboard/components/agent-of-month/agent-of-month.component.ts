@@ -6,7 +6,6 @@ import { AvatarComponent, PanelComponent } from '../../../../shared/components';
 // Module 5, "Agent of the Month".
 @Component({
   selector: 'app-agent-of-month',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AvatarComponent, PanelComponent],
   templateUrl: './agent-of-month.component.html',

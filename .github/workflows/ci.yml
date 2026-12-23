@@ -46,9 +46,11 @@ jobs:
       # Also fails above the size budgets in angular.json.
       - run: npm run build
 
+      # The built page must not break its own Content-Security-Policy.
+      - run: npm run security:check
+
   # Separate, because a new advisory can turn this red without any change in
-  # the repo. Critical only: Angular 18 has open high-severity advisories whose
-  # one fix is a major upgrade (docs/ARCHITECTURE.md §12).
+  # the repo. Production packages only: they are what reaches the wallboard.
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -59,4 +61,4 @@ jobs:
         with:
           node-version-file: '.nvmrc'
 
-      - run: npm audit --omit=dev --audit-level=critical
+      - run: npm audit --omit=dev

@@ -1,6 +1,6 @@
 # CCCX Call Center Dashboard
 
-Angular 18 standalone-component wallboard for a call center: signals-based
+Angular 22 standalone-component wallboard for a call center: signals-based
 state, a mapper layer that isolates the app from backend contract drift,
 and a runtime-configurable API endpoint.
 

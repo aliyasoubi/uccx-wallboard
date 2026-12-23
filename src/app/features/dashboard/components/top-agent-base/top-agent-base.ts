@@ -44,22 +44,19 @@ export abstract class TopAgentBase {
   private trackerInstance: TopAgentTracker | null = null;
 
   constructor() {
-    effect(
-      () => {
-        if (!this.trackerInstance) {
-          this.trackerInstance = new TopAgentTracker(`top-agent-tracker:${this.direction}`);
-        }
-        const direction = this.direction;
-        const sources: AgentMetricSource[] = this.agents().map((agent) => ({
-          id: agent.id,
-          name: agent.name,
-          value: direction === 'inbound' ? agent.inboundCalls : agent.outboundCalls,
-        }));
-        this.trackerInstance.evaluate(sources);
-        this._top.set(this.trackerInstance.top());
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      if (!this.trackerInstance) {
+        this.trackerInstance = new TopAgentTracker(`top-agent-tracker:${this.direction}`);
+      }
+      const direction = this.direction;
+      const sources: AgentMetricSource[] = this.agents().map((agent) => ({
+        id: agent.id,
+        name: agent.name,
+        value: direction === 'inbound' ? agent.inboundCalls : agent.outboundCalls,
+      }));
+      this.trackerInstance.evaluate(sources);
+      this._top.set(this.trackerInstance.top());
+    });
   }
 }
 

@@ -15,7 +15,6 @@ import { FRESH_STATUS } from '../../../core/policies/freshness.policy';
 // also reach the DOM and give the whole card a native tooltip.
 @Component({
   selector: 'app-panel',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe],
   templateUrl: './panel.component.html',

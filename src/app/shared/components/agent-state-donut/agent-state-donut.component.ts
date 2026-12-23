@@ -23,7 +23,6 @@ const STATES = [
 // didn't match Ready + Talking + Not ready.
 @Component({
   selector: 'app-agent-state-donut',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './agent-state-donut.component.html',
   styleUrl: './agent-state-donut.component.scss',

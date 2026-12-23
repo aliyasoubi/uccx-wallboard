@@ -2,6 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- The board may only load code from, and talk to, the server it came from.
+         Photos may come from anywhere: their addresses arrive with the data. If
+         the API is on another server, add it to connect-src (CONFIGURATION.md §5). -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src * data:; connect-src 'self'; base-uri 'self'; form-action 'none'; require-trusted-types-for 'script'; trusted-types angular"
+    />
+    <meta name="referrer" content="same-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Trip Wallboard</title>
   </head>

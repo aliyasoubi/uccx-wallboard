@@ -43,7 +43,6 @@ function rowsThatFit(roster: HTMLElement): number {
 // height and no agent is left out.
 @Component({
   selector: 'app-agent-summary',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AvatarComponent, PanelComponent, StatusBadgeComponent, FormatDurationPipe],
   templateUrl: './agent-summary.component.html',

@@ -4,7 +4,6 @@ import { AGENT_STATUS_VISUALS } from '../../status-visuals';
 
 @Component({
   selector: 'app-status-badge',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './status-badge.component.html',
   styleUrl: './status-badge.component.scss',

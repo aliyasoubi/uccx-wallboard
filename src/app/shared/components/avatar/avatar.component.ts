@@ -13,7 +13,6 @@ export function initialsOf(name: string | null | undefined): string {
 // assistive technology rather than announced twice.
 @Component({
   selector: 'app-avatar',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './avatar.component.html',
   styleUrl: './avatar.component.scss',

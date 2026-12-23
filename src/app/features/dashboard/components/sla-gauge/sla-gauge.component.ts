@@ -8,7 +8,6 @@ import { GaugePanelComponent } from '../../../../shared/components';
 // threshold, what the severities are called); GaugePanelComponent does the rest.
 @Component({
   selector: 'app-sla-gauge',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [GaugePanelComponent],
   templateUrl: './sla-gauge.component.html',

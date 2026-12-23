@@ -18,7 +18,6 @@ const AGE_TICK_MS = 1000;
 // boundary changed, not its logic.
 @Component({
   selector: 'app-footer',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe],
   templateUrl: './footer.component.html',

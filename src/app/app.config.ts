@@ -1,6 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
-import { APP_INITIALIZER, ApplicationConfig, inject } from '@angular/core';
-// import { provideTransloco } from '@ngneat/transloco';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+// import { provideTransloco } from '@jsverse/transloco';
 import { PollingDataSource } from './core/data-access/polling-data-source';
 import { DATA_SOURCE } from './core/data-access/data-source.token';
 import { AppConfigService } from './core/config/app-config.service';
@@ -16,6 +21,7 @@ import { AppConfigService } from './core/config/app-config.service';
 //    src/assets/i18n/en.json and fa.json are unchanged and ready to use).
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
     // provideTransloco({
     //   config: {
@@ -32,14 +38,7 @@ export const appConfig: ApplicationConfig = {
     // AppConfigService previously existed but was never provided here, so
     // assets/config.json was silently ignored; BffClientService/
     // PollingDataSource read the compiled-in environment.ts values instead.
-    {
-      provide: APP_INITIALIZER,
-      multi: true,
-      useFactory: () => {
-        const configService = inject(AppConfigService);
-        return () => configService.load();
-      },
-    },
+    provideAppInitializer(() => inject(AppConfigService).load()),
     // Phase 1: polling. Swap to WebSocketDataSource here in a later phase —
     // no other file in the app needs to change (see README §4/§9).
     { provide: DATA_SOURCE, useClass: PollingDataSource },

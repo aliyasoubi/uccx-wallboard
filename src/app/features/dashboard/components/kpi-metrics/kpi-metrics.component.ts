@@ -18,7 +18,6 @@ import { MetricTileComponent, PanelComponent } from '../../../../shared/componen
 // is a one-line template change, not a rebuild of the logic.
 @Component({
   selector: 'app-kpi-metrics',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MetricTileComponent, PanelComponent, FormatDurationPipe],
   templateUrl: './kpi-metrics.component.html',

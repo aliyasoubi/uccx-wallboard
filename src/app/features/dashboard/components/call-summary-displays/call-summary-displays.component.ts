@@ -12,7 +12,6 @@ import { MetricTileComponent, PanelComponent } from '../../../../shared/componen
 // numbers on the board stay self-consistent with each other.
 @Component({
   selector: 'app-call-summary-displays',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MetricTileComponent, PanelComponent],
   templateUrl: './call-summary-displays.component.html',

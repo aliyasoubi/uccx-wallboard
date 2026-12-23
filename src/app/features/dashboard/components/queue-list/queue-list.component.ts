@@ -23,7 +23,6 @@ interface QueueStat {
 
 @Component({
   selector: 'app-queue-list',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PanelComponent],
   templateUrl: './queue-list.component.html',

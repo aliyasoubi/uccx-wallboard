@@ -14,7 +14,6 @@ import { TopOutboundAgentComponent } from '../top-outbound-agent/top-outbound-ag
 // moved up here — the children now render as bare columns.
 @Component({
   selector: 'app-top-agents',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PanelComponent, TopInboundAgentComponent, TopOutboundAgentComponent],
   templateUrl: './top-agents.component.html',

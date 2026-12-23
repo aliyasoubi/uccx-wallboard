@@ -21,7 +21,6 @@ import { TopAgentsComponent } from './components/top-agents/top-agents.component
 // all lives in core/. See dashboard.component.scss for the layout.
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     HeaderComponent,

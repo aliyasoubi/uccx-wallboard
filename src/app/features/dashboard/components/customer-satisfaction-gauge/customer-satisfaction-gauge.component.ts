@@ -8,7 +8,6 @@ import { GaugePanelComponent } from '../../../../shared/components';
 // GaugePanelComponent does the rest (see SlaGaugeComponent, its sibling).
 @Component({
   selector: 'app-customer-satisfaction-gauge',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [GaugePanelComponent],
   templateUrl: './customer-satisfaction-gauge.component.html',

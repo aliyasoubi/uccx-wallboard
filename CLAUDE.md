@@ -1,6 +1,6 @@
 # CCCX Call Center Dashboard — Claude Code Instructions
 
-Angular 18 standalone-component wallboard. Read this before making any
+Angular 22 standalone-component wallboard. Read this before making any
 change. Full reference: `docs/ARCHITECTURE.md` (this file summarizes the
 rules; that file has the "why"). History of past passes:
 `docs/CHANGELOG.md` — don't add new changelog-style entries here or to
@@ -9,7 +9,7 @@ ARCHITECTURE.md; if a change is significant, add it to
 
 ## Stack (do not deviate without asking)
 
-- Angular 18, **standalone components only** — no NgModules.
+- Angular 22, **standalone components only** — no NgModules, no zone.js.
 - TypeScript `strict: true`.
 - State = **Angular Signals in injectable services**. No NgRx. Do not
   introduce a new state library.
@@ -19,7 +19,7 @@ ARCHITECTURE.md; if a change is significant, add it to
 - Backend = BFF only. Never point components/services at a raw
   telephony/reporting endpoint.
 - Runtime config = `assets/config.json` via `AppConfigService`
-  (`APP_INITIALIZER`). `apiBaseUrl`, `pollIntervalMs`, and the
+  (`provideAppInitializer`). `apiBaseUrl`, `pollIntervalMs`, and the
   `thresholds` block come from `AppConfigService.config()`, NOT
   `environment.ts`. `useMockFixtures` IS a build-time `environment.ts`
   flag — leave that one alone.

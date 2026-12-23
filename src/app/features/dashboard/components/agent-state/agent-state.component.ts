@@ -6,7 +6,6 @@ import { AgentStateDonutComponent, PanelComponent } from '../../../../shared/com
 // Module 6, "Agent State": the card around the shared AgentStateDonutComponent.
 @Component({
   selector: 'app-agent-state',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgentStateDonutComponent, PanelComponent],
   templateUrl: './agent-state.component.html',

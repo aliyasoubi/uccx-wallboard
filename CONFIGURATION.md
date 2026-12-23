@@ -43,7 +43,7 @@ change on a deployed server without rebuilding:
 were never actually registered with the app, so editing the JSON file had
 no effect and the app silently kept using the compiled-in
 `environment.ts` values instead. That's fixed: `app.config.ts` now runs
-`AppConfigService.load()` via an `APP_INITIALIZER` before the app renders,
+`AppConfigService.load()` via `provideAppInitializer` before the app renders,
 and both `BffClientService` (the API address) and `PollingDataSource` (the
 poll interval) read from `AppConfigService.config()` — which is exactly
 `assets/config.json` — instead of `environment.ts`.
@@ -58,6 +58,8 @@ To point at a real backend/DB address:
      "pollIntervalMs": 3000
    }
    ```
+   If that address is not the server the dashboard itself is on, also allow
+   it in the page's security policy, or the browser blocks every request: §5.
 2. Set `useMockFixtures: false` in the relevant `environment.*.ts` (this
    one stays build-time — it's a deployment-target decision, not something
    you'd flip at runtime).
@@ -132,6 +134,32 @@ scales to many simultaneous wallboards hitting a real BFF, that's the
 moment to prioritize the WebSocket phase from README.md §4/§10 —
 push-based updates remove the polling cost entirely rather than requiring
 interval tuning.
+
+## 5. Security policy: allowing another server
+
+`index.html` carries a Content Security Policy that lets the page run code from,
+and talk to, only the server it came from. Agent photos may come from anywhere.
+
+**If `apiBaseUrl` is on another server, changing `config.json` is not enough.**
+The board shows "Connection lost" and the browser console says what was blocked,
+until you also add the address to `connect-src` in the deployed `index.html` (no
+rebuild):
+
+```
+connect-src 'self' https://your-real-bff.example.com
+```
+
+Add only the exact address, never `*` or `https:`. Leave `script-src` alone. To
+keep the policy unchanged, serve the API from the same address as the dashboard,
+for example under `/api` through the web server.
+
+Some protections can't be set in the page. Have the web server send:
+
+- `Content-Security-Policy: frame-ancestors 'none'`, so that no other site can
+  show the dashboard inside its own page. If you do embed it somewhere, name
+  that site instead of `'none'`. This adds to the policy in the page.
+- `X-Content-Type-Options: nosniff`.
+- `Strict-Transport-Security: max-age=31536000`, once it runs only over HTTPS.
 
 ## Changelog
 

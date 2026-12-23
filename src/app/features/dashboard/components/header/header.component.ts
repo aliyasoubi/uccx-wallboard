@@ -13,7 +13,6 @@ const CLOCK_TICK_MS = 1000;
 // Module 11, "Header": Title, Clock, Date.
 @Component({
   selector: 'app-header',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe],
   templateUrl: './header.component.html',

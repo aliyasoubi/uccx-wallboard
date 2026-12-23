@@ -22,12 +22,14 @@ Then open http://localhost:4200.
   1. Set `useMockFixtures: false` and the real `apiBaseUrl` — either in
      `environment.ts`/`environment.production.ts` (build-time) or in
      `assets/config.json` (runtime, no rebuild — see below).
+     If it is on another server than the dashboard, also allow it in the
+     page's security policy: CONFIGURATION.md §5.
   2. Check the route paths in `BffClientService`'s `endpoint(...)` calls
      match the real BFF's actual routes.
 - **To change the API/DB address or poll interval without rebuilding**:
   edit `src/assets/config.json` on the deployed server and refresh the
-  page. This is loaded by `AppConfigService` via an `APP_INITIALIZER`
-  before the app renders — see CONFIGURATION.md §5 for details. (This
+  page. This is loaded by `AppConfigService` via `provideAppInitializer`
+  before the app renders — see CONFIGURATION.md §2 for details. (This
   mechanism previously existed in code but wasn't actually wired up; it is
   now.)
 - **To move to WebSocket later**: implement a `WebSocketDataSource`
@@ -94,4 +96,6 @@ npm run lint
 npm run icons:check   # if this fails: npm run icons, then commit the result
 npm run test:ci
 npm run build
+npm run security:check   # needs the build; the page must keep to its own policy
+npm audit --omit=dev     # no known vulnerabilities in production packages
 ```
