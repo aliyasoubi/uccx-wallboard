@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReplaySubject } from 'rxjs';
 import { AppConfigService } from '../../core/config/app-config.service';
 import { Board, DEFAULT_BOARD } from '../../core/config/board';
+import { DEFAULT_MODULE_SETTINGS } from '../../core/config/module-settings';
 import { ConnectionState, DATA_SOURCE } from '../../core/data-access/data-source.token';
 import { AgentStatus, DashboardSnapshot } from '../../core/models/domain';
 import { DEFAULT_STATUS_THRESHOLDS } from '../../core/policies/status-thresholds.policy';
@@ -46,21 +47,35 @@ const snapshot: DashboardSnapshot = {
       avgTalkSeconds: 90,
     },
   ],
-  agentOfMonth: { agentId: 'A1', name: 'John Smith', photoUrl: null },
+  agentsOfMonth: [{ agentId: 'A1', name: 'John Smith', photoUrl: null }],
   inboundStats: { direction: 'inbound', count: 5, topAgentCalls: 5, lowestAgentCalls: 5 },
   outboundStats: { direction: 'outbound', count: 1, topAgentCalls: 1, lowestAgentCalls: 1 },
+  totalCallSummary: {
+    inboundCalls: 100,
+    inboundTalkSeconds: 7200,
+    outboundCalls: 50,
+    outboundTalkSeconds: 3600,
+  },
   fetchedAt: '2026-07-21T08:00:00.000Z',
 };
 
 describe('DashboardComponent', () => {
-  const config = signal({ thresholds: DEFAULT_STATUS_THRESHOLDS, board: DEFAULT_BOARD });
+  const config = signal({
+    thresholds: DEFAULT_STATUS_THRESHOLDS,
+    board: DEFAULT_BOARD,
+    modules: DEFAULT_MODULE_SETTINGS,
+  });
   let updates$: ReplaySubject<DashboardSnapshot>;
   let connectionState$: ReplaySubject<ConnectionState>;
   let fixture: ComponentFixture<DashboardComponent>;
 
   beforeEach(async () => {
     localStorage.clear();
-    config.update((current) => ({ ...current, board: DEFAULT_BOARD }));
+    config.update((current) => ({
+      ...current,
+      board: DEFAULT_BOARD,
+      modules: DEFAULT_MODULE_SETTINGS,
+    }));
     updates$ = new ReplaySubject(1);
     connectionState$ = new ReplaySubject(1);
     await TestBed.configureTestingModule({
@@ -104,7 +119,7 @@ describe('DashboardComponent', () => {
     ['agents', ['Top Agents', 'Agent Summary']],
     ['queues', ['Sales']],
     ['agentStateSummary', ['Agent State']],
-    ['agentOfMonth', ['Agent of the Month']],
+    ['agentsOfMonth', ['Agent of the Month']],
   ];
   for (const [resource, panels] of cases) {
     it(`marks exactly the panels fed by "${resource}" when that endpoint keeps failing`, () => {
@@ -151,6 +166,18 @@ describe('DashboardComponent', () => {
     expect(board.style.getPropertyValue('--board-columns')).toBe('2fr 1fr');
   });
 
+  it('draws the call totals, and only the KPIs a company chose', () => {
+    show([{ width: 1, rows: [['call-totals'], ['kpi']] }]);
+    config.update((current) => ({ ...current, modules: { kpi: { fields: ['aht'] } } }));
+    poll();
+    expect(headings()).toEqual(['Total Calls', 'KPI Metrics']);
+    const labels = [...fixture.nativeElement.querySelectorAll('app-kpi-metrics .label')];
+    expect(labels.map((label) => label.textContent.trim())).toEqual(['AHT']);
+
+    poll({ totalCallSummary: null }, 3);
+    expect(stalePanels()).toEqual(['Total Calls']);
+  });
+
   it('gives spare height to the rows whose modules fill it', () => {
     show([{ width: 1, rows: [['kpi'], ['agent-state', 'sla']] }]);
     poll();
@@ -161,7 +188,7 @@ describe('DashboardComponent', () => {
   // Its data is not requested, so it never arrives. That is not an outage.
   it('does not report old data for a module the board leaves out', () => {
     show([{ width: 1, rows: [['sla']] }]);
-    poll({ agentOfMonth: null, queues: null, agents: null }, 4);
+    poll({ agentsOfMonth: null, queues: null, agents: null }, 4);
     expect(stalePanels()).toEqual([]);
     expect(fixture.nativeElement.textContent).not.toContain('out of date');
   });

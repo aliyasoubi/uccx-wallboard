@@ -1005,3 +1005,25 @@ and after are identical at four screen sizes, with 5 and with 30 agents.
    Agents were shorter than their neighbours when placed beside other modules.
 
 Titles, visible fields and per-module limits are still the same for every company.
+
+## Pass 23 — One branch again
+
+`release/dotone` had been a separate branch since August, with its own copy of
+everything. What it did differently is now settings and modules, so DotOne runs the
+same build as everyone else, with `companies/dotone/config.json`
+(`CONFIGURATION.md` §8). Compared side by side on the same data, the two showed the
+same values.
+
+1. **Agents of the Month.** Up to three winners on a podium. The names come with the
+   response, so a winner who is off shift is no longer shown as "?". The older
+   response, one winner without a name, still works.
+2. **Total Calls**, a new module: `call-totals`. Only boards that show it request its
+   data.
+3. **KPI Metrics shows the numbers a company chooses.** DotOne asked for no FCR for
+   now. "Calls in queue" is available again, and still off by default.
+4. **A favicon.**
+
+Not taken over: the branch's styling, which Pass 21 replaces; its inbound count from
+another endpoint, which nothing displays; and its development settings.
+An unfinished redesign from August, never committed, had the same aim as Pass 21. It
+is kept in the history only.

@@ -5,6 +5,7 @@ import { CallDirectionStats } from './call-direction-stats.model';
 import { CallSummary } from './call-summary.model';
 import { Queue } from './queue.model';
 import { ServiceMetrics } from './service-metrics.model';
+import { TotalCallSummary } from './total-call-summary.model';
 
 // The single shape the store consumes, regardless of how many source
 // requests it took to build it (that's the DataSource/BFF's job to assemble).
@@ -22,9 +23,10 @@ export interface DashboardSnapshot {
   agentStateSummary: AgentStateSummary | null; // org-wide totals, from AgentStateStats.json
   agents: Agent[] | null;
   queues: Queue[] | null;
-  agentOfMonth: AgentOfMonth | null;
+  agentsOfMonth: AgentOfMonth[] | null; // best first
   inboundStats: CallDirectionStats | null;
   outboundStats: CallDirectionStats | null;
+  totalCallSummary: TotalCallSummary | null;
   fetchedAt: string; // ISO timestamp — always set, even on a partial poll
 }
 

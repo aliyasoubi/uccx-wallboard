@@ -1,87 +1,83 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { AgentOfMonth } from '../../../../core/models/domain';
 import { AgentOfMonthComponent } from './agent-of-month.component';
+
+const winner = (id: number, name: string | null = `Winner ${id}`): AgentOfMonth => ({
+  agentId: `A${id}`,
+  name,
+  photoUrl: null,
+});
 
 describe('AgentOfMonthComponent', () => {
   let fixture: ComponentFixture<AgentOfMonthComponent>;
+  let element: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [AgentOfMonthComponent] }).compileComponents();
     fixture = TestBed.createComponent(AgentOfMonthComponent);
+    element = fixture.nativeElement;
   });
 
-  it('shows the em-dash fallback name and "?" initials when no agent is set', () => {
+  const show = (...agents: AgentOfMonth[]) => {
+    fixture.componentRef.setInput('agents', agents);
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('—');
-    expect(fixture.debugElement.query(By.css('.initials')).nativeElement.textContent.trim()).toBe(
-      '?',
-    );
+  };
+  const texts = (selector: string) =>
+    [...element.querySelectorAll(selector)].map((e) => e.textContent!.trim());
+
+  it('says so when there is no winner', () => {
+    show();
+    expect(texts('.panel-message')).toEqual(['No winner yet']);
+    expect(element.querySelector('.winner')).toBeNull();
   });
 
-  it('renders the photo when a URL is supplied', () => {
-    fixture.componentRef.setInput('agent', {
-      agentId: 'A1',
-      name: 'John Smith',
-      photoUrl: 'https://example.com/a.jpg',
-    });
-    fixture.detectChanges();
-    expect(fixture.debugElement.query(By.css('img.photo'))).not.toBeNull();
-    expect(fixture.debugElement.query(By.css('.initials'))).toBeNull();
+  it('shows a single winner without a podium or a rank', () => {
+    show(winner(1));
+    expect(texts('h2')).toEqual(['Agent of the Month']);
+    expect(texts('.name')).toEqual(['Winner 1']);
+    expect(element.querySelector('.podium')).toBeNull();
+    expect(element.querySelector('.rank')).toBeNull();
   });
 
-  it('renders initials instead of a broken <img> when photoUrl is empty', () => {
-    fixture.componentRef.setInput('agent', { agentId: 'A1', name: 'John Smith', photoUrl: '' });
-    fixture.detectChanges();
-    expect(fixture.debugElement.query(By.css('img.photo'))).toBeNull();
-    expect(fixture.debugElement.query(By.css('.initials')).nativeElement.textContent.trim()).toBe(
-      'JS',
-    );
+  it('lists several winners by rank, the first with the largest photo', () => {
+    show(winner(1), winner(2), winner(3));
+    expect(texts('h2')).toEqual(['Agents of the Month']);
+    expect(texts('.name')).toEqual(['Winner 1', 'Winner 2', 'Winner 3']);
+    expect(texts('.rank')).toEqual(['1', '2', '3']);
+    expect(element.querySelectorAll('.winner:first-child .avatar--lg').length).toBe(1);
+    expect(element.querySelectorAll('.avatar--lg').length).toBe(1);
   });
 
-  // Regression guard: a non-empty photoUrl only says a URL was supplied, not
-  // that it actually loads. The fallback used to trigger only on an EMPTY
-  // URL, so a broken (non-empty) one rendered a broken-image icon instead of
-  // the initials.
-  it('falls back to initials when a supplied photo URL fails to load', () => {
-    fixture.componentRef.setInput('agent', {
-      agentId: 'A1',
-      name: 'John Smith',
-      photoUrl: 'https://example.com/broken.jpg',
-    });
-    fixture.detectChanges();
-    expect(fixture.debugElement.query(By.css('img.photo'))).not.toBeNull();
+  it('puts first place in the middle of three, and on the left of two', () => {
+    document.body.append(element);
+    const leftToRight = () =>
+      [...element.querySelectorAll('.winner')]
+        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)
+        .map((e) => e.querySelector('.rank')!.textContent!.trim());
 
-    fixture.debugElement.query(By.css('img.photo')).triggerEventHandler('error');
-    fixture.detectChanges();
-
-    expect(fixture.debugElement.query(By.css('img.photo'))).toBeNull();
-    expect(fixture.debugElement.query(By.css('.initials')).nativeElement.textContent.trim()).toBe(
-      'JS',
-    );
+    show(winner(1), winner(2), winner(3));
+    expect(leftToRight()).toEqual(['2', '1', '3']);
+    show(winner(1), winner(2));
+    expect(leftToRight()).toEqual(['1', '2']);
   });
 
-  // A poll can hand this component a new agent (a new photoUrl) at any
-  // time — a previous agent's failure must not suppress a brand new,
-  // perfectly good photo for whoever is shown next.
-  it('does not carry a previous photo failure over to a newly assigned agent', () => {
-    fixture.componentRef.setInput('agent', {
-      agentId: 'A1',
-      name: 'John Smith',
-      photoUrl: 'https://example.com/broken.jpg',
-    });
-    fixture.detectChanges();
-    fixture.debugElement.query(By.css('img.photo')).triggerEventHandler('error');
-    fixture.detectChanges();
-    expect(fixture.debugElement.query(By.css('img.photo'))).toBeNull();
+  it('shows no more than three', () => {
+    show(winner(1), winner(2), winner(3), winner(4));
+    expect(texts('.name').length).toBe(3);
+  });
 
-    fixture.componentRef.setInput('agent', {
-      agentId: 'A2',
-      name: 'Sarah Johnson',
-      photoUrl: 'https://example.com/good.jpg',
-    });
-    fixture.detectChanges();
+  it('marks a winner whose name is unknown', () => {
+    show(winner(1, null));
+    expect(texts('.name')).toEqual(['—']);
+    expect(texts('.initials')).toEqual(['?']);
+  });
 
-    expect(fixture.debugElement.query(By.css('img.photo'))).not.toBeNull();
-    expect(fixture.debugElement.query(By.css('.initials'))).toBeNull();
+  it('keeps the other photos when one fails to load', () => {
+    const photo = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    show({ ...winner(1), photoUrl: photo }, { ...winner(2), photoUrl: photo + '#2' });
+    element.querySelector('img')!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(texts('.initials')).toEqual(['W1']);
+    expect(element.querySelectorAll('img').length).toBe(1);
   });
 });

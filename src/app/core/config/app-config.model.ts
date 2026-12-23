@@ -1,4 +1,5 @@
 import { Board } from './board';
+import { ModuleSettings } from './module-settings';
 import { StatusThresholds } from '../policies/status-thresholds.policy';
 
 export interface AppConfig {
@@ -16,4 +17,6 @@ export interface AppConfig {
   thresholds: StatusThresholds;
   // Which modules the board shows, and where. Optional in the file as well.
   board: Board;
+  // What a company changed inside those modules. Optional in the file as well.
+  modules: ModuleSettings;
 }

@@ -39,6 +39,10 @@
   content: '\f847';
 }
 
+.ti-clock-play::before {
+  content: '\f549';
+}
+
 .ti-headset::before {
   content: '\eb90';
 }
@@ -81,6 +85,10 @@
 
 .ti-shield-check::before {
   content: '\eb22';
+}
+
+.ti-sum::before {
+  content: '\eb73';
 }
 
 .ti-trophy::before {

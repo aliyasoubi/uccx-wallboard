@@ -4,3 +4,4 @@ export * from './service-metrics.mapper';
 export * from './queue.mapper';
 export * from './agent-of-month.mapper';
 export * from './call-direction-stats.mapper';
+export * from './total-call-summary.mapper';

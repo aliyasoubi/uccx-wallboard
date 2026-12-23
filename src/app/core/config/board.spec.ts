@@ -1,4 +1,6 @@
+import dotone from '../../../../companies/dotone/config.json';
 import { DEFAULT_BOARD, parseBoard, resourcesOn } from './board';
+import { parseModuleSettings } from './module-settings';
 
 describe('parseBoard', () => {
   let warn: jasmine.Spy;
@@ -57,6 +59,16 @@ describe('parseBoard', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 });
+
+// One line per file in companies/.
+for (const [company, config] of Object.entries({ dotone })) {
+  it(`reads the settings of ${company} without a warning`, () => {
+    const warn = spyOn(console, 'warn');
+    expect(parseBoard(config.board)).not.toBe(DEFAULT_BOARD);
+    parseModuleSettings(config.modules);
+    expect(warn).not.toHaveBeenCalled();
+  });
+}
 
 describe('resourcesOn', () => {
   it('lists the data of every module on the board, once', () => {

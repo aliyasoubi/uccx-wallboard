@@ -20,7 +20,7 @@ ARCHITECTURE.md; if a change is significant, add it to
   telephony/reporting endpoint.
 - Runtime config = `assets/config.json` via `AppConfigService`
   (`provideAppInitializer`). `apiBaseUrl`, `pollIntervalMs`, and the
-  `thresholds` and `board` blocks come from `AppConfigService.config()`, NOT
+  `thresholds`, `board` and `modules` blocks come from `AppConfigService.config()`, NOT
   `environment.ts`. `useMockFixtures` IS a build-time `environment.ts`
   flag — leave that one alone.
 - Styling = SCSS + CSS custom properties in `shared/styles/_tokens.scss`
@@ -41,6 +41,7 @@ ARCHITECTURE.md; if a change is significant, add it to
   needs an entry in `BOARD_MODULES` and a `@case` in
   `dashboard.component.html`. A company's own version of a module is a new
   module with its own name — never an `if (company)` in a shared one.
+- A company is a file, `companies/<name>/config.json`, never a branch.
 - Shared primitives (`MetricTileComponent`, `StatusBadgeComponent`,
   `MeterComponent`, `AgentStateDonutComponent`, `FormatDurationPipe`)
   must stay free of HTTP/store knowledge. If a component needs to fetch
@@ -140,6 +141,7 @@ current definition as final:
   definition unconfirmed)
 - `QueueTimingStatsDto`: CWD, MAD, ACT (assumed meanings, unconfirmed)
 - `CsqDto.serviceMetrics` (per-queue SLA shape unconfirmed)
+- `TotalCallSummaryDto` (which period the totals cover is unconfirmed)
 - Queue list currently fixed to Sales/Support/Billing fixture data
 
 ## Before you write code

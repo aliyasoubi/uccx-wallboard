@@ -6,16 +6,16 @@ import {
   getSeverity,
 } from '../../../../core/policies/status-thresholds.policy';
 import { AppConfigService } from '../../../../core/config/app-config.service';
+import { DEFAULT_MODULE_SETTINGS } from '../../../../core/config/module-settings';
 import { FormatDurationPipe } from '../../../../shared/pipes/format-duration.pipe';
 import { MetricTileComponent, PanelComponent } from '../../../../shared/components';
 
 // Module 9, "KPI Metrics Displays": FCR, AWD (Average Wait Duration), AHT
-// (Average Handle Time). FCR is provisional — see
+// (Average Handle Time) and Calls in queue. FCR is provisional — see
 // CustomerServiceMetricsDto for the "mocked, unconfirmed field" caveat.
 //
-// "Calls in queue" is deliberately hidden (product decision, see
-// CHANGELOG). callsWaitingSeverity is left computed so re-enabling it later
-// is a one-line template change, not a rebuild of the logic.
+// Which of them show is up to each company (module-settings.ts). By default
+// "Calls in queue" doesn't (product decision, see CHANGELOG).
 @Component({
   selector: 'app-kpi-metrics',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,6 +26,7 @@ import { MetricTileComponent, PanelComponent } from '../../../../shared/componen
 export class KpiMetricsComponent {
   private readonly appConfig = inject(AppConfigService);
 
+  readonly fields = input(DEFAULT_MODULE_SETTINGS.kpi.fields);
   readonly summary = input<CallSummary | null>(null);
   readonly serviceMetrics = input<ServiceMetrics | null>(null);
   readonly status = input<ResourceStatus>(FRESH_STATUS);

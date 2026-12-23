@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
 
-const NUMERALS = '0123456789 %()+,-./:—';
+const NUMERALS = '0123456789 %()+,-./:—hm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const source = join(

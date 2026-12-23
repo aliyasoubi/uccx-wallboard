@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AppConfig } from './app-config.model';
 import { DEFAULT_BOARD, parseBoard } from './board';
+import { DEFAULT_MODULE_SETTINGS, parseModuleSettings } from './module-settings';
 import {
   DEFAULT_STATUS_THRESHOLDS,
   INVERSE_SEVERITY_METRICS,
@@ -15,6 +16,7 @@ const FALLBACK_CONFIG: AppConfig = {
   pollIntervalMs: 3000,
   thresholds: DEFAULT_STATUS_THRESHOLDS,
   board: DEFAULT_BOARD,
+  modules: DEFAULT_MODULE_SETTINGS,
 };
 
 // Never poll faster than this, no matter what assets/config.json says — a
@@ -29,9 +31,10 @@ const MIN_POLL_INTERVAL_MS = 500;
 // wants to override (e.g. just `slaPercent`), not restate every one, and can
 // override just one side of a metric's warning/critical pair.
 type PartialThresholds = { [K in keyof StatusThresholds]?: Partial<Thresholds> };
-type PartialAppConfig = Partial<Omit<AppConfig, 'thresholds' | 'board'>> & {
+type PartialAppConfig = Partial<Omit<AppConfig, 'thresholds' | 'board' | 'modules'>> & {
   thresholds?: PartialThresholds;
   board?: unknown; // checked by parseBoard()
+  modules?: unknown; // checked by parseModuleSettings()
 };
 
 // Runtime configuration, loaded from assets/config.json BEFORE the app
@@ -74,6 +77,7 @@ function validateAndMerge(loaded: PartialAppConfig): AppConfig {
     pollIntervalMs: validPollInterval(loaded.pollIntervalMs),
     thresholds: mergeThresholds(loaded.thresholds),
     board: parseBoard(loaded.board),
+    modules: parseModuleSettings(loaded.modules),
   };
 }
 

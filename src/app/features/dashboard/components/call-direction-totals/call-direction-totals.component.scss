@@ -1,0 +1,11 @@
+@use '../../../../shared/styles/panels';
+
+// No height: 100%. Its row is as tall as its content, so that would be a height
+// that depends on itself. As a grid the card still matches its neighbours.
+:host {
+  display: grid;
+}
+
+.grid {
+  @include panels.tile-grid;
+}

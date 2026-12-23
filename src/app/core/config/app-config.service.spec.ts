@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 import { AppConfigService } from './app-config.service';
 import { DEFAULT_BOARD } from './board';
+import { DEFAULT_MODULE_SETTINGS } from './module-settings';
 import { DEFAULT_STATUS_THRESHOLDS } from '../policies/status-thresholds.policy';
 
 describe('AppConfigService', () => {
@@ -48,6 +49,7 @@ describe('AppConfigService', () => {
       pollIntervalMs: 3000,
       thresholds: DEFAULT_STATUS_THRESHOLDS,
       board: DEFAULT_BOARD,
+      modules: DEFAULT_MODULE_SETTINGS,
     });
   });
 
@@ -222,13 +224,15 @@ describe('AppConfigService', () => {
     expect(service.config().thresholds.avgWaitSeconds).toEqual({ warning: 20, critical: 40 });
   });
 
-  it('applies the configured board', async () => {
+  it('applies the configured board and module settings', async () => {
     const loadPromise = service.load();
-    httpMock
-      .expectOne('assets/config.json')
-      .flush({ board: { columns: [{ width: 1, rows: ['sla'] }] } });
+    httpMock.expectOne('assets/config.json').flush({
+      board: { columns: [{ width: 1, rows: ['sla'] }] },
+      modules: { kpi: { fields: ['aht'] } },
+    });
     await loadPromise;
 
     expect(service.config().board).toEqual({ columns: [{ width: 1, rows: [['sla']] }] });
+    expect(service.config().modules.kpi.fields).toEqual(['aht']);
   });
 });

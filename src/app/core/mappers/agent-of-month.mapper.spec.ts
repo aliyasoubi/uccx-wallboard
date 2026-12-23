@@ -1,8 +1,8 @@
-import { mapAgentOfMonth } from './agent-of-month.mapper';
+import { mapAgentsOfMonth } from './agent-of-month.mapper';
 import { Agent, AgentStatus } from '../models/domain';
 
-function buildAgent(overrides: Partial<Agent> = {}): Agent {
-  return {
+const roster: Agent[] = [
+  {
     id: 'A1002',
     name: 'Sarah Johnson',
     status: AgentStatus.Ready,
@@ -10,35 +10,44 @@ function buildAgent(overrides: Partial<Agent> = {}): Agent {
     reason: null,
     inboundCalls: 0,
     outboundCalls: 0,
-    ...overrides,
-  };
-}
+  },
+];
 
 describe('agent-of-month.mapper', () => {
-  it('cross-references the roster by agentID to resolve the display name', () => {
-    const agents = [
-      buildAgent({ id: 'A1001', name: 'John Smith' }),
-      buildAgent({ id: 'A1002', name: 'Sarah Johnson' }),
-    ];
-    const result = mapAgentOfMonth({ agentID: 'A1002', photoUrl: '' }, agents);
-    expect(result.agentId).toBe('A1002');
-    expect(result.name).toBe('Sarah Johnson');
-  });
-
-  it('resolves name to null when the agent id has no roster match', () => {
-    const result = mapAgentOfMonth({ agentID: 'A9999', photoUrl: '' }, [buildAgent()]);
-    expect(result.name).toBeNull();
-  });
-
-  it('normalizes an empty photoUrl to null so the UI can show a defined fallback', () => {
-    const result = mapAgentOfMonth({ agentID: 'A1002', photoUrl: '' }, [buildAgent()]);
-    expect(result.photoUrl).toBeNull();
-  });
-
-  it('preserves a non-empty photoUrl', () => {
-    const result = mapAgentOfMonth({ agentID: 'A1002', photoUrl: 'https://example.com/a.jpg' }, [
-      buildAgent(),
+  it('maps every winner and keeps their order', () => {
+    const winners = mapAgentsOfMonth(
+      [
+        { agentID: 'A2', name: 'Second Listed First', photoUrl: 'https://example.com/a.jpg' },
+        { agentID: 'A1', name: 'John Smith', photoUrl: '' },
+      ],
+      [],
+    );
+    expect(winners).toEqual([
+      { agentId: 'A2', name: 'Second Listed First', photoUrl: 'https://example.com/a.jpg' },
+      { agentId: 'A1', name: 'John Smith', photoUrl: null },
     ]);
-    expect(result.photoUrl).toBe('https://example.com/a.jpg');
+  });
+
+  it('prefers the name in the response over the one in the roster', () => {
+    const [winner] = mapAgentsOfMonth(
+      [{ agentID: 'A1002', name: 'Sarah J.', photoUrl: '' }],
+      roster,
+    );
+    expect(winner.name).toBe('Sarah J.');
+  });
+
+  it('takes a missing or empty name from the roster', () => {
+    const winners = mapAgentsOfMonth(
+      [
+        { agentID: 'A1002', photoUrl: '' },
+        { agentID: 'A1002', name: '', photoUrl: '' },
+      ],
+      roster,
+    );
+    expect(winners.map((w) => w.name)).toEqual(['Sarah Johnson', 'Sarah Johnson']);
+  });
+
+  it('resolves the name to null when neither has it', () => {
+    expect(mapAgentsOfMonth([{ agentID: 'A9999', photoUrl: '' }], roster)[0].name).toBeNull();
   });
 });

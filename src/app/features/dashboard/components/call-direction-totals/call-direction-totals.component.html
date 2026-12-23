@@ -1,0 +1,28 @@
+<app-panel heading="Total Calls" icon="ti-sum" [fill]="false" [status]="status()">
+  <div class="grid">
+    <app-metric-tile
+      icon="ti-phone-incoming"
+      iconColorVar="var(--color-direction-inbound)"
+      label="Inbound"
+      [value]="(summary()?.inboundCalls | number) ?? '—'"
+    />
+    <app-metric-tile
+      icon="ti-phone-outgoing"
+      iconColorVar="var(--color-direction-outbound)"
+      label="Outbound"
+      [value]="(summary()?.outboundCalls | number) ?? '—'"
+    />
+    <app-metric-tile
+      icon="ti-clock-play"
+      iconColorVar="var(--color-direction-inbound)"
+      label="Talk in"
+      [value]="summary()?.inboundTalkSeconds | formatHours"
+    />
+    <app-metric-tile
+      icon="ti-clock-play"
+      iconColorVar="var(--color-direction-outbound)"
+      label="Talk out"
+      [value]="summary()?.outboundTalkSeconds | formatHours"
+    />
+  </div>
+</app-panel>

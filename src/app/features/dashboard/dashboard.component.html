@@ -31,6 +31,7 @@
                 }
                 @case ('kpi') {
                   <app-kpi-metrics
+                    [fields]="settings().kpi.fields"
                     [summary]="store.callSummary()"
                     [serviceMetrics]="store.serviceMetrics()"
                     [status]="statusOf(module)"
@@ -56,7 +57,16 @@
                   />
                 }
                 @case ('agent-of-month') {
-                  <app-agent-of-month [agent]="store.agentOfMonth()" [status]="statusOf(module)" />
+                  <app-agent-of-month
+                    [agents]="store.agentsOfMonth()"
+                    [status]="statusOf(module)"
+                  />
+                }
+                @case ('call-totals') {
+                  <app-call-direction-totals
+                    [summary]="store.totalCallSummary()"
+                    [status]="statusOf(module)"
+                  />
                 }
                 @case ('agent-summary') {
                   <app-agent-summary [agents]="store.agents()" [status]="statusOf(module)" />

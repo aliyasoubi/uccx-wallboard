@@ -40,12 +40,16 @@ describe('KpiMetricsComponent', () => {
     expect(text).toContain('AHT');
   });
 
-  // Guards the current, deliberate state (see the component's header
-  // comment) — the tile is intentionally hidden, not accidentally dead
-  // code. If this test starts failing because the tile is wanted back,
-  // that's a one-line template change (callsWaitingSeverity is still
-  // computed below), not a sign something broke.
-  it('does not render Calls in queue while it is deliberately hidden', () => {
+  it('renders only the configured fields, in their order', () => {
+    fixture.componentRef.setInput('fields', ['calls-in-queue', 'awd']);
+    fixture.componentRef.setInput('summary', summary);
+    fixture.detectChanges();
+    const labels = [...fixture.nativeElement.querySelectorAll('.label')];
+    expect(labels.map((label) => label.textContent.trim())).toEqual(['Calls in queue', 'AWD']);
+  });
+
+  // A product decision (see CHANGELOG), so a company has to ask for it.
+  it('does not render Calls in queue by default', () => {
     fixture.componentRef.setInput('summary', summary);
     fixture.componentRef.setInput('serviceMetrics', serviceMetrics);
     fixture.detectChanges();

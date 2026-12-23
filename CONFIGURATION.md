@@ -126,9 +126,8 @@ SLA, and FCR were added in this pass — see `queue-timing-stats.dto.ts`,
 To change it, edit that one JSON file on the server and refresh — no
 rebuild needed (see §2).
 
-Worth knowing: this fires 6 parallel `HTTP GET`s every interval (one per
-resource — agents, call stats, queues, service metrics, agent state
-counts, agent of month), via `forkJoin`. At 3s that's manageable for a
+Worth knowing: this fires up to 8 parallel `HTTP GET`s every interval, one for
+each resource that a module on the board uses (§6), via `forkJoin`. At 3s that's manageable for a
 handful of dashboard clients hitting fixtures or a fast BFF, but if this
 scales to many simultaneous wallboards hitting a real BFF, that's the
 moment to prioritize the WebSocket phase from README.md §4/§10 —
@@ -184,9 +183,10 @@ each company can have its own board from the same build. Edit it and refresh:
 | ---------------- | --------------------------------------- | ------------- |
 | `calls-summary`  | Incoming, outbound, answered, abandoned | Its content   |
 | `top-agents`     | Best inbound and outbound agent         | Its content   |
-| `kpi`            | FCR, AWD, AHT                           | Its content   |
+| `kpi`            | FCR, AWD, AHT (or your choice, §7)      | Its content   |
 | `agent-state`    | Ready, talking, not ready               | Its content   |
-| `agent-of-month` | Agent of the Month                      | Its content   |
+| `agent-of-month` | Agent of the Month, or the best three   | Its content   |
+| `call-totals`    | Total calls and talk time, by direction | Its content   |
 | `sla`            | Service level gauge                     | Fills the gap |
 | `csat`           | Customer satisfaction gauge             | Fills the gap |
 | `queues`         | One card per queue, next to each other  | Fills the gap |
@@ -202,6 +202,36 @@ Without a `board` block the default board is used, so existing installations nee
 no change.
 
 To write a new module, see `docs/ARCHITECTURE.md` §1.1.
+
+## 7. Changing what a module shows
+
+The `modules` block in `assets/config.json` changes a module for one company.
+Leave out what should stay as it is.
+
+```json
+"modules": {
+  "kpi": { "fields": ["awd", "aht"] }
+}
+```
+
+- `kpi.fields`: which numbers KPI Metrics shows, in that order. Choose from `fcr`,
+  `awd`, `aht` and `calls-in-queue`. The default is `fcr`, `awd`, `aht`.
+
+## 8. One release for each company
+
+Every company runs the same build from the same branch. What is different is its
+settings file, `companies/<name>/config.json`, which holds only the settings that
+are not the default. To make the release for DotOne:
+
+```bash
+npm run build
+cp companies/dotone/config.json dist/cccx-dashboard/browser/assets/config.json
+```
+
+For a new company, add a folder with its `config.json`, and add it to the check in
+`core/config/board.spec.ts`, which fails the build on a misspelled module or field.
+**Don't make a branch for a company:** every fix would have to be repeated on it.
+Check `apiBaseUrl` before each release; if the API is on another server, see §5.
 
 ## Changelog
 

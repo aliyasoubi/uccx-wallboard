@@ -37,9 +37,15 @@ function buildSnapshot(overrides: Partial<DashboardSnapshot> = {}): DashboardSna
       },
     ],
     queues: [],
-    agentOfMonth: { agentId: 'A1', name: 'John', photoUrl: null },
+    agentsOfMonth: [{ agentId: 'A1', name: 'John', photoUrl: null }],
     inboundStats: { direction: 'inbound', count: 13, topAgentCalls: 8, lowestAgentCalls: 5 },
     outboundStats: { direction: 'outbound', count: 3, topAgentCalls: 2, lowestAgentCalls: 1 },
+    totalCallSummary: {
+      inboundCalls: 100,
+      inboundTalkSeconds: 7200,
+      outboundCalls: 50,
+      outboundTalkSeconds: 3600,
+    },
     fetchedAt: '2026-07-21T08:00:00.000Z',
     ...overrides,
   };
@@ -76,9 +82,10 @@ describe('DashboardStoreService', () => {
     expect(store.agentStateSummary()).toEqual(snapshot.agentStateSummary);
     expect(store.agents()).toEqual(snapshot.agents!);
     expect(store.queues()).toEqual(snapshot.queues!);
-    expect(store.agentOfMonth()).toEqual(snapshot.agentOfMonth);
+    expect(store.agentsOfMonth()).toEqual(snapshot.agentsOfMonth!);
     expect(store.inboundStats()).toEqual(snapshot.inboundStats);
     expect(store.outboundStats()).toEqual(snapshot.outboundStats);
+    expect(store.totalCallSummary()).toEqual(snapshot.totalCallSummary);
     expect(store.lastUpdated()).toEqual(new Date(snapshot.fetchedAt));
   });
 
@@ -108,10 +115,10 @@ describe('DashboardStoreService', () => {
       updates$.next(buildSnapshot());
 
       // Simulate the agent-of-month endpoint failing this tick — every
-      // other field still present, only agentOfMonth null.
-      updates$.next(buildSnapshot({ agentOfMonth: null }));
+      // other field still present, only agentsOfMonth null.
+      updates$.next(buildSnapshot({ agentsOfMonth: null }));
 
-      expect(store.agentOfMonth()).toEqual({ agentId: 'A1', name: 'John', photoUrl: null }); // unchanged
+      expect(store.agentsOfMonth()).toEqual([{ agentId: 'A1', name: 'John', photoUrl: null }]); // unchanged
       // The other fields were genuinely present this tick, so they DO
       // re-set as normal — that's a separate guarantee, covered by the
       // "still applies every field that DID come back" test below.
@@ -127,9 +134,10 @@ describe('DashboardStoreService', () => {
         agentStateSummary: store.agentStateSummary(),
         agents: store.agents(),
         queues: store.queues(),
-        agentOfMonth: store.agentOfMonth(),
+        agentsOfMonth: store.agentsOfMonth(),
         inboundStats: store.inboundStats(),
         outboundStats: store.outboundStats(),
+        totalCallSummary: store.totalCallSummary(),
       };
 
       updates$.next(
@@ -139,9 +147,10 @@ describe('DashboardStoreService', () => {
           agentStateSummary: null,
           agents: null,
           queues: null,
-          agentOfMonth: null,
+          agentsOfMonth: null,
           inboundStats: null,
           outboundStats: null,
+          totalCallSummary: null,
           fetchedAt: '2026-07-21T08:00:03.000Z',
         }),
       );
@@ -151,9 +160,10 @@ describe('DashboardStoreService', () => {
       expect(store.agentStateSummary()).toEqual(before.agentStateSummary!);
       expect(store.agents()).toEqual(before.agents);
       expect(store.queues()).toEqual(before.queues);
-      expect(store.agentOfMonth()).toEqual(before.agentOfMonth!);
+      expect(store.agentsOfMonth()).toEqual(before.agentsOfMonth);
       expect(store.inboundStats()).toEqual(before.inboundStats!);
       expect(store.outboundStats()).toEqual(before.outboundStats!);
+      expect(store.totalCallSummary()).toEqual(before.totalCallSummary!);
       // fetchedAt is the one field that always advances — it answers "did we
       // hear from the BFF at all", not "is every widget's data fresh".
       expect(store.lastUpdated()).toEqual(new Date('2026-07-21T08:00:03.000Z'));
@@ -177,10 +187,10 @@ describe('DashboardStoreService', () => {
         },
       ];
 
-      updates$.next(buildSnapshot({ agentOfMonth: null, queues: newQueues }));
+      updates$.next(buildSnapshot({ agentsOfMonth: null, queues: newQueues }));
 
       expect(store.queues()).toEqual(newQueues); // the field that succeeded updates normally
-      expect(store.agentOfMonth()).toEqual({ agentId: 'A1', name: 'John', photoUrl: null }); // the failed one holds
+      expect(store.agentsOfMonth()).toEqual([{ agentId: 'A1', name: 'John', photoUrl: null }]); // the failed one holds
     });
 
     // A real empty result ([]) must still overwrite — null and [] are not

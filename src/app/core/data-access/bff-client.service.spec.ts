@@ -23,7 +23,7 @@ const ROUTES = {
   serviceMetrics: `${FIXTURES_BASE}/CustomerServiceMetrics.json`,
   agentStateCounts: `${FIXTURES_BASE}/AgentStateStats.json`,
   queues: `${FIXTURES_BASE}/CsqStats.json`,
-  agentOfMonth: `${FIXTURES_BASE}/AgentOfMonth.json`,
+  agentsOfMonth: `${FIXTURES_BASE}/AgentOfMonth.json`,
 };
 
 function agentDto(id: string, inboundTotal: number, outboundTotal: number) {
@@ -104,7 +104,16 @@ const QUEUES_DTO = [
     timings: { currentWaitDuration: 28 },
   },
 ];
-const AGENT_OF_MONTH_DTO = { agentID: 'A1', photoUrl: '' };
+const AGENTS_OF_MONTH_DTO = [
+  { agentID: 'A1', name: 'Best Agent', photoUrl: '' },
+  { agentID: 'A9', name: 'Off Shift', photoUrl: '' },
+];
+const TOTALS_DTO = {
+  inboundTotalCalls: 114795,
+  inboundTotalTalkTime: 13833946,
+  outboundTotalCalls: 69866,
+  outboundTotalTalkTime: 5045989,
+};
 
 describe('BffClientService', () => {
   let service: BffClientService;
@@ -155,7 +164,7 @@ describe('BffClientService', () => {
     flush('serviceMetrics', SERVICE_METRICS_DTO);
     flush('agentStateCounts', AGENT_STATE_COUNTS_DTO);
     flush('queues', QUEUES_DTO);
-    flush('agentOfMonth', AGENT_OF_MONTH_DTO);
+    flush('agentsOfMonth', AGENTS_OF_MONTH_DTO);
   }
 
   it('builds a fully-populated snapshot when every endpoint succeeds', (done) => {
@@ -169,7 +178,10 @@ describe('BffClientService', () => {
       expect(snapshot.agentStateSummary).toEqual(AGENT_STATE_COUNTS_DTO);
       expect(snapshot.agents!.length).toBe(2);
       expect(snapshot.queues!.length).toBe(1);
-      expect(snapshot.agentOfMonth).toEqual({ agentId: 'A1', name: 'Agent A1', photoUrl: null });
+      expect(snapshot.agentsOfMonth).toEqual([
+        { agentId: 'A1', name: 'Best Agent', photoUrl: null },
+        { agentId: 'A9', name: 'Off Shift', photoUrl: null },
+      ]);
       expect(snapshot.inboundStats).toEqual({
         direction: 'inbound',
         count: 46,
@@ -196,19 +208,45 @@ describe('BffClientService', () => {
     expect(snapshot?.agents).toBeNull();
   });
 
-  it('requests the roster for Agent of the Month, which takes the name from it', () => {
+  // The older response: one winner, not in a list, with only an ID.
+  it('takes the name of an agent of the month from the roster if the response has none', () => {
     board = { columns: [{ width: 1, rows: [['agent-of-month']] }] };
     let snapshot: DashboardSnapshot | undefined;
     service.fetchSnapshot().subscribe((value) => (snapshot = value));
     httpMock.expectOne(ROUTES.agents).flush(AGENTS_DTO);
-    httpMock.expectOne(ROUTES.agentOfMonth).flush(AGENT_OF_MONTH_DTO);
+    httpMock.expectOne(ROUTES.agentsOfMonth).flush({ agentID: 'A1', photoUrl: '' });
 
-    expect(snapshot?.agentOfMonth?.name).toBe('Agent A1');
+    expect(snapshot?.agentsOfMonth).toEqual([{ agentId: 'A1', name: 'Agent A1', photoUrl: null }]);
+  });
+
+  it('keeps the winners on screen rather than showing blank names without a roster', () => {
+    board = { columns: [{ width: 1, rows: [['agent-of-month', 'sla']] }] };
+    let snapshot: DashboardSnapshot | undefined;
+    service.fetchSnapshot().subscribe((value) => (snapshot = value));
+    httpMock.expectOne(ROUTES.agents).flush('boom', { status: 500, statusText: 'Server Error' });
+    httpMock.expectOne(ROUTES.serviceMetrics).flush(SERVICE_METRICS_DTO);
+    httpMock.expectOne(ROUTES.agentsOfMonth).flush({ agentID: 'A1', photoUrl: '' });
+
+    expect(snapshot?.agentsOfMonth).toBeNull();
+  });
+
+  it('requests the call totals when the board shows them', () => {
+    board = { columns: [{ width: 1, rows: [['call-totals']] }] };
+    let snapshot: DashboardSnapshot | undefined;
+    service.fetchSnapshot().subscribe((value) => (snapshot = value));
+    httpMock.expectOne(`${FIXTURES_BASE}/TotalCallSummary.json`).flush(TOTALS_DTO);
+
+    expect(snapshot?.totalCallSummary).toEqual({
+      inboundCalls: 114795,
+      inboundTalkSeconds: 13833946,
+      outboundCalls: 69866,
+      outboundTalkSeconds: 5045989,
+    });
   });
 
   it('degrades only the field whose endpoint failed, leaving every other field populated', (done) => {
     service.fetchSnapshot().subscribe((snapshot) => {
-      expect(snapshot.agentOfMonth).toBeNull();
+      expect(snapshot.agentsOfMonth).toBeNull();
       expect(snapshot.callSummary).not.toBeNull();
       expect(snapshot.serviceMetrics).not.toBeNull();
       expect(snapshot.agentStateSummary).not.toBeNull();
@@ -218,7 +256,7 @@ describe('BffClientService', () => {
       expect(snapshot.outboundStats).not.toBeNull();
       done();
     });
-    flushAll({ agentOfMonth: true });
+    flushAll({ agentsOfMonth: true });
   });
 
   it('degrades multiple independently-failed fields at once, each to null on its own', (done) => {
@@ -234,10 +272,10 @@ describe('BffClientService', () => {
 
   // agents is a join key several other fields depend on — its absence must
   // propagate to exactly its dependents, not to unrelated fields.
-  it('degrades roster-dependent fields (agentOfMonth, inboundStats) when agents fails, without affecting unrelated fields', (done) => {
+  it('degrades roster-dependent fields (inboundStats) when agents fails, without affecting unrelated fields', (done) => {
     service.fetchSnapshot().subscribe((snapshot) => {
       expect(snapshot.agents).toBeNull();
-      expect(snapshot.agentOfMonth).toBeNull();
+      expect(snapshot.agentsOfMonth?.length).toBe(2); // their names are in the response
       expect(snapshot.inboundStats).toBeNull();
       // callSummary depends on inboundCallStats only, not on agents.
       expect(snapshot.callSummary).not.toBeNull();
@@ -292,7 +330,7 @@ describe('BffClientService', () => {
       serviceMetrics: true,
       agentStateCounts: true,
       queues: true,
-      agentOfMonth: true,
+      agentsOfMonth: true,
     });
   });
 
@@ -309,7 +347,7 @@ describe('BffClientService', () => {
       outboundCallStats: true,
       agentStateCounts: true,
       queues: true,
-      agentOfMonth: true,
+      agentsOfMonth: true,
     });
   });
 
@@ -321,6 +359,6 @@ describe('BffClientService', () => {
       expect(fetchedAt).toBeLessThanOrEqual(Date.now());
       done();
     });
-    flushAll({ agentOfMonth: true });
+    flushAll({ agentsOfMonth: true });
   });
 });

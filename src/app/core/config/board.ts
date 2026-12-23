@@ -18,7 +18,8 @@ export const BOARD_MODULES = {
   kpi: { uses: ['callSummary', 'serviceMetrics'], fill: false },
   queues: { uses: ['queues'], fill: true },
   'agent-state': { uses: ['agentStateSummary'], fill: false },
-  'agent-of-month': { uses: ['agentOfMonth'], fill: false },
+  'agent-of-month': { uses: ['agentsOfMonth'], fill: false },
+  'call-totals': { uses: ['totalCallSummary'], fill: false },
   'agent-summary': { uses: ['agents'], fill: true },
 } satisfies Record<string, BoardModule>;
 

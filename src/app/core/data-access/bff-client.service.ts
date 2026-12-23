@@ -5,13 +5,14 @@ import { environment } from '../../../environments/environment';
 import { AppConfigService } from '../config/app-config.service';
 import { resourcesOn } from '../config/board';
 import {
-  mapAgentOfMonth,
   mapAgents,
+  mapAgentsOfMonth,
   mapCallDirectionStats,
   mapCallSummary,
   mapOutboundCallDirectionStats,
   mapQueues,
   mapServiceMetrics,
+  mapTotalCallSummary,
 } from '../mappers';
 import {
   AgentOfMonthDto,
@@ -21,6 +22,7 @@ import {
   CsqDto,
   CustomerServiceMetricsDto,
   OutboundCallStatsDto,
+  TotalCallSummaryDto,
 } from '../models/dto';
 import { DashboardSnapshot } from '../models/domain';
 
@@ -56,8 +58,8 @@ export class BffClientService {
     const used = resourcesOn(this.appConfig.config().board);
     return forkJoin({
       agents: this.getOrNull<AgentDto[]>(
-        // Agent of the Month takes the winner's name from the roster.
-        used.has('agents') || used.has('agentOfMonth'),
+        // The roster also names the agents of the month, if their response doesn't.
+        used.has('agents') || used.has('agentsOfMonth'),
         'agents',
         'AgentStates.json',
         '/agents',
@@ -87,11 +89,18 @@ export class BffClientService {
         '/agent-state-counts',
       ),
       queues: this.getOrNull<CsqDto[]>(used.has('queues'), 'queues', 'CsqStats.json', '/csqs'),
-      agentOfMonth: this.getOrNull<AgentOfMonthDto>(
-        used.has('agentOfMonth'),
-        'agentOfMonth',
+      // A list now, but a single winner in the older response.
+      agentsOfMonth: this.getOrNull<AgentOfMonthDto[] | AgentOfMonthDto>(
+        used.has('agentsOfMonth'),
+        'agentsOfMonth',
         'AgentOfMonth.json',
         '/agent-of-month',
+      ),
+      totalCallSummary: this.getOrNull<TotalCallSummaryDto>(
+        used.has('totalCallSummary'),
+        'totalCallSummary',
+        'TotalCallSummary.json',
+        '/total-call-summary',
       ),
     }).pipe(
       map(
@@ -102,7 +111,8 @@ export class BffClientService {
           serviceMetrics,
           agentStateCounts,
           queues,
-          agentOfMonth,
+          agentsOfMonth,
+          totalCallSummary,
         }) => {
           // Raw agents is the join key several other fields depend on
           // (agent-of-month name resolution, per-agent call-count spread).
@@ -112,17 +122,14 @@ export class BffClientService {
           // agents-endpoint failure.
           const mappedAgents = agents ? mapAgents(agents) : null;
 
-          // agentOfMonth requires BOTH its own endpoint AND agents to have
-          // succeeded, not agentOfMonth alone with an empty-roster fallback:
-          // resolving a winner with a real photo but a blank name (because
-          // the roster fetch failed) is a worse result on screen than simply
-          // holding whatever agent-of-month value was already showing.
-          const agentOfMonthMapped =
-            agentOfMonth && mappedAgents ? mapAgentOfMonth(agentOfMonth, mappedAgents) : null;
+          // Winners without a name need the roster. If that failed, holding the
+          // winners already on screen is better than showing blank names.
+          const winners = agentsOfMonth && [agentsOfMonth].flat();
+          const canNameWinners = mappedAgents !== null || !!winners?.every((w) => w.name);
 
           // outboundStats' per-agent high/low CAN degrade to the
           // empty-roster default (0/0) without making the field misleading —
-          // unlike agentOfMonth's name, "no per-agent spread data" isn't
+          // unlike a winner's name, "no per-agent spread data" isn't
           // something a viewer could mistake for a real reading — so this one
           // only requires its own endpoint, not agents too.
           const outboundStatsMapped = outboundCallStats
@@ -135,9 +142,11 @@ export class BffClientService {
             agentStateSummary: agentStateCounts,
             agents: mappedAgents,
             queues: queues ? mapQueues(queues) : null,
-            agentOfMonth: agentOfMonthMapped,
+            agentsOfMonth:
+              winners && canNameWinners ? mapAgentsOfMonth(winners, mappedAgents ?? []) : null,
             inboundStats: agents ? mapCallDirectionStats(agents, 'inbound') : null,
             outboundStats: outboundStatsMapped,
+            totalCallSummary: totalCallSummary ? mapTotalCallSummary(totalCallSummary) : null,
             fetchedAt: new Date().toISOString(),
           } satisfies DashboardSnapshot;
         },

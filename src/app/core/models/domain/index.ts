@@ -8,3 +8,4 @@ export * from './agent-of-month.model';
 export * from './dashboard-snapshot.model';
 export * from './call-direction-stats.model';
 export * from './resource-status.model';
+export * from './total-call-summary.model';

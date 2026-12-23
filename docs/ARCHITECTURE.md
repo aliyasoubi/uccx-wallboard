@@ -15,7 +15,7 @@ real backend), `docs/CHANGELOG.md` (history).
 | 2   | Top Inbound Agent                                                               | `app-top-inbound-agent`                                       | `features/dashboard/components/top-inbound-agent/`           |
 | 3   | Top Outbound Agent                                                              | `app-top-outbound-agent`                                      | `features/dashboard/components/top-outbound-agent/`          |
 | 4   | Agent Summary                                                                   | `app-agent-summary`                                           | `features/dashboard/components/agent-summary/`               |
-| 5   | Agent of the Month                                                              | `app-agent-of-month`                                          | `features/dashboard/components/agent-of-month/`              |
+| 5   | Agent of the Month (one winner, or a podium of up to three)                     | `app-agent-of-month`                                          | `features/dashboard/components/agent-of-month/`              |
 | 6   | Agent State                                                                     | `app-agent-state`                                             | `features/dashboard/components/agent-state/`                 |
 | 7   | SLA Gauge                                                                       | `app-sla-gauge`                                               | `features/dashboard/components/sla-gauge/`                   |
 | 8   | Customer Satisfaction                                                           | `app-customer-satisfaction-gauge`                             | `features/dashboard/components/customer-satisfaction-gauge/` |
@@ -23,6 +23,7 @@ real backend), `docs/CHANGELOG.md` (history).
 | 10  | Queue Displays (Inbound/Handled/In Queue/Abandons/CWD/MAD/ACT/Ready Agents/SLA) | `app-queue-list` (one instance per queue via `[queue]` input) | `features/dashboard/components/queue-list/`                  |
 | 11  | Header (Title/Clock/Date)                                                       | `app-header`                                                  | `features/dashboard/components/header/`                      |
 | 12  | Footer (System Status/Last Update)                                              | `app-footer`                                                  | `features/dashboard/components/footer/`                      |
+| 13  | Total Calls (calls and talk time by direction; not on the default board)        | `app-call-direction-totals`                                   | `features/dashboard/components/call-direction-totals/`       |
 
 **Modules 2/3 share one card but are two separate components, not one
 parameterized component.** `TopAgentsComponent` (`app-top-agents`,
@@ -58,6 +59,7 @@ HTTP/store knowledge, reused across modules):
 | `StatusBadgeComponent`                    | An agent's state as a pill                                                                   |
 | `AgentStateDonutComponent`                | Ready/Talking/Not ready split                                                                |
 | `FormatDurationPipe`                      | Seconds to `m:ss`                                                                            |
+| `FormatHoursPipe`                         | Seconds to whole hours, for long totals                                                      |
 
 ### 1.1 Which modules are on the board
 
@@ -78,6 +80,11 @@ because that way the compiler checks every input. `@default never` fails the bui
 if step 3 is forgotten. A company's own version is a new module with its own name.
 Don't add company checks inside a shared one.
 
+A smaller difference, such as which numbers a module shows, is a setting instead:
+the `modules` block, checked by `core/config/module-settings.ts` and handed to the
+module as an `input()`. Each company's file is in `companies/`
+(`CONFIGURATION.md` §7 and §8).
+
 `uses` is why a module can simply be left out: data that no module uses is not
 requested, and doesn't count as out of date in the footer.
 
@@ -93,7 +100,7 @@ requested, and doesn't count as out of date in the footer.
 | Runtime config | `assets/config.json`, loaded via `provideAppInitializer`    | API address / poll interval / thresholds editable on a deployed server, no rebuild |
 | Styling        | SCSS + CSS custom properties as design tokens               | Single palette/type-scale source of truth                                          |
 | Icons          | Tabler, cut down to the icons in use                        | Self-hosted, 4 KB instead of 460 KB; see §6.2                                      |
-| Numbers        | Barlow Semi Condensed, cut down to 21 characters            | Digits of equal width that read from a distance; see §6.2                          |
+| Numbers        | Barlow Semi Condensed, cut down to 23 characters            | Digits of equal width that read from a distance; see §6.2                          |
 | Testing        | Jasmine/Karma                                               | See §7                                                                             |
 | Tooling        | Angular CLI (esbuild), ESLint (`npm run lint`)              | Standard, low-maintenance                                                          |
 
@@ -113,7 +120,7 @@ it at a real BFF is a config change — see `CONFIGURATION.md`.
 interval) both read from `AppConfigService.config()`, not from the
 compiled `environment.ts`. `useMockFixtures` stays a build-time
 `environment.ts` flag; `apiBaseUrl`, `pollIntervalMs`, and the
-`thresholds` and `board` blocks are all runtime-editable via
+`thresholds`, `board` and `modules` blocks are all runtime-editable via
 `assets/config.json`.
 Full instructions in `CONFIGURATION.md`.
 
@@ -346,6 +353,8 @@ backend/BFF team before go-live:
 
 - **Per-queue SLA** (`CsqDto.serviceMetrics`) — shape is unconfirmed
   against a real backend.
+- **Total Calls** (`TotalCallSummaryDto`) — which period the totals cover is
+  unconfirmed, so the card doesn't say.
 - **Queue list** — still `Sales`, `Support`, `Billing` from the fixture;
   confirm the full CSQ list isn't fixed at three.
 

@@ -10,6 +10,7 @@ import {
   ResourceKey,
   ResourceStatus,
   ServiceMetrics,
+  TotalCallSummary,
 } from '../models/domain';
 import { AppConfigService } from '../config/app-config.service';
 import { resourcesOn } from '../config/board';
@@ -41,9 +42,10 @@ export class DashboardStoreService {
   private readonly _agentStateSummary = signal<AgentStateSummary | null>(null);
   private readonly _agents = signal<Agent[]>([]);
   private readonly _queues = signal<Queue[]>([]);
-  private readonly _agentOfMonth = signal<AgentOfMonth | null>(null);
+  private readonly _agentsOfMonth = signal<AgentOfMonth[]>([]);
   private readonly _inboundStats = signal<CallDirectionStats | null>(null);
   private readonly _outboundStats = signal<CallDirectionStats | null>(null);
+  private readonly _totalCallSummary = signal<TotalCallSummary | null>(null);
   private readonly _lastUpdated = signal<Date | null>(null);
   private readonly _connectionState = signal<ConnectionState>('connecting');
 
@@ -53,9 +55,10 @@ export class DashboardStoreService {
     agentStateSummary: NEVER_LOADED,
     agents: NEVER_LOADED,
     queues: NEVER_LOADED,
-    agentOfMonth: NEVER_LOADED,
+    agentsOfMonth: NEVER_LOADED,
     inboundStats: NEVER_LOADED,
     outboundStats: NEVER_LOADED,
+    totalCallSummary: NEVER_LOADED,
   });
 
   readonly callSummary = this._callSummary.asReadonly();
@@ -63,9 +66,10 @@ export class DashboardStoreService {
   readonly agentStateSummary = this._agentStateSummary.asReadonly();
   readonly agents = this._agents.asReadonly();
   readonly queues = this._queues.asReadonly();
-  readonly agentOfMonth = this._agentOfMonth.asReadonly();
+  readonly agentsOfMonth = this._agentsOfMonth.asReadonly();
   readonly inboundStats = this._inboundStats.asReadonly();
   readonly outboundStats = this._outboundStats.asReadonly();
+  readonly totalCallSummary = this._totalCallSummary.asReadonly();
   readonly lastUpdated = this._lastUpdated.asReadonly();
   readonly connectionState = this._connectionState.asReadonly();
 
@@ -101,9 +105,12 @@ export class DashboardStoreService {
       }
       if (snapshot.agents !== null) this._agents.set(snapshot.agents);
       if (snapshot.queues !== null) this._queues.set(snapshot.queues);
-      if (snapshot.agentOfMonth !== null) this._agentOfMonth.set(snapshot.agentOfMonth);
+      if (snapshot.agentsOfMonth !== null) this._agentsOfMonth.set(snapshot.agentsOfMonth);
       if (snapshot.inboundStats !== null) this._inboundStats.set(snapshot.inboundStats);
       if (snapshot.outboundStats !== null) this._outboundStats.set(snapshot.outboundStats);
+      if (snapshot.totalCallSummary !== null) {
+        this._totalCallSummary.set(snapshot.totalCallSummary);
+      }
       // fetchedAt always advances, even on a partial poll — see FooterComponent's
       // staleness display, which is about "did we hear from the BFF at all
       // recently", not "is every widget's data fresh".
