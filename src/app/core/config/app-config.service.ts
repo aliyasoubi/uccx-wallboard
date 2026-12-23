@@ -21,4 +21,14 @@ export class AppConfigService {
       console.error('[config.json] Could not be loaded, so the default settings are used', error);
     }
   }
+
+  /** Shows other settings on the board of this page, for the board editor. The data
+   * keeps coming from where it does now: the new address may not work from here. */
+  preview(config: AppConfig): void {
+    this._config.update(({ apiBaseUrl, pollIntervalMs }) => ({
+      ...config,
+      apiBaseUrl,
+      pollIntervalMs,
+    }));
+  }
 }

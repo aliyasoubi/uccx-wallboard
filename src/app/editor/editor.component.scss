@@ -1,0 +1,110 @@
+:host {
+  --preview-width: 48; // in rem, without the unit because the preview divides by it
+
+  display: block;
+  min-height: 100vh;
+  padding: var(--space-4);
+  background: var(--color-surface-0);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+
+  .hint {
+    flex-basis: 100%;
+  }
+}
+
+h1 {
+  margin: 0 auto 0 0;
+  font-size: var(--font-size-title);
+}
+
+h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-heading);
+}
+
+h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size-body);
+}
+
+.primary:enabled {
+  border-color: var(--color-status-accent);
+}
+
+// Hidden, but still reached with the keyboard. Its label is the button.
+[type='file'] {
+  position: absolute;
+  width: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.side {
+  flex: 1 1 24rem;
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+// As wide as the preview. Without this, a long message would make it wider.
+.side--preview {
+  flex: 0 0 auto;
+  width: calc(var(--preview-width) * 1rem + 2 * (var(--space-4) + var(--border-width)));
+}
+
+// The preview is hidden then, see preview.component.scss.
+@media (max-width: 1000px) {
+  .side--preview {
+    flex: 1 1 100%;
+  }
+}
+
+section {
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+}
+
+ul {
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--color-status-warning);
+  font-size: var(--font-size-label);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+
+  label {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--font-size-label);
+  }
+
+  input {
+    min-width: 0;
+  }
+}
+
+app-layout-editor {
+  margin-top: var(--space-3);
+}

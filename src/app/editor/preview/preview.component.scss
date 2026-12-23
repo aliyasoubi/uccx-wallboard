@@ -1,0 +1,53 @@
+.sizes {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+
+  [aria-pressed='true'] {
+    border-color: var(--color-status-accent);
+    background: var(--color-surface-0);
+  }
+}
+
+// A 1920x1080 screen measures 106.67 x 60 rem and a 1366x768 one 97.57 x 54.86 rem,
+// on every screen (see _typography.scss). So a board of that size in rem has the
+// same layout here as on the wall, and only has to be scaled down.
+.frame {
+  --width: 106.67;
+  --height: 60;
+  --scale: calc(var(--preview-width) / var(--width));
+
+  width: calc(var(--preview-width) * 1rem);
+  height: calc(var(--height) * var(--scale) * 1rem);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-0);
+}
+
+.frame--small {
+  --width: 97.57;
+  --height: 54.86;
+}
+
+.too-narrow {
+  display: none;
+}
+
+// The board in the preview would switch to its layout for phones here.
+@media (max-width: 1000px) {
+  .sizes,
+  .frame {
+    display: none;
+  }
+
+  .too-narrow {
+    display: block;
+  }
+}
+
+app-board {
+  width: calc(var(--width) * 1rem);
+  height: calc(var(--height) * 1rem);
+  transform: scale(var(--scale));
+  transform-origin: top left;
+}

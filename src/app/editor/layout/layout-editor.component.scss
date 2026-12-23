@@ -1,0 +1,111 @@
+// Nothing may change size while a module is dragged: the drop places are measured
+// once, when the drag starts. So rows and gaps have a fixed height.
+:host {
+  --row-height: 2.75rem;
+
+  display: block;
+}
+
+.columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-0);
+}
+
+.column-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+
+  input {
+    width: 3.75rem;
+  }
+}
+
+.row {
+  display: flex;
+  gap: var(--space-1);
+  height: var(--row-height);
+}
+
+.gap {
+  display: flex;
+  height: var(--space-4);
+}
+
+// Also catches what is dropped anywhere below the last row.
+.gap--last {
+  flex: 1 0 var(--row-height);
+}
+
+.module {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--row-height);
+  padding-block: 0;
+  overflow: hidden;
+  line-height: 1.2;
+  white-space: normal;
+  cursor: grab;
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-status-accent);
+    background: var(--color-surface-0);
+  }
+}
+
+h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size-body);
+}
+
+.spare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: calc(var(--row-height) + 2 * var(--space-2));
+  padding: var(--space-2);
+  border: var(--border-width) dashed var(--color-border-elevated);
+  border-radius: var(--radius-sm);
+
+  .module {
+    flex: none;
+  }
+}
+
+// The class of a list that the dragged module can go to.
+.cdk-drop-list-receiving.gap,
+.cdk-drop-list-dragging.gap {
+  border-radius: var(--radius-sm);
+  background: var(--color-status-accent-bg);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.4;
+
+  // In a gap it shows as a line where the new row will be.
+  .gap & {
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--color-status-accent);
+    color: transparent;
+    opacity: 1;
+  }
+}
+
+.cdk-drag-preview {
+  box-shadow: var(--shadow-panel);
+}

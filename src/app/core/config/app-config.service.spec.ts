@@ -41,4 +41,15 @@ describe('AppConfigService', () => {
     expect(service.config()).toEqual(DEFAULT_CONFIG);
     expect(error).toHaveBeenCalled();
   });
+
+  it('previews other settings, but keeps getting the data from the same place', () => {
+    const { apiBaseUrl, pollIntervalMs } = DEFAULT_CONFIG;
+    service.preview({ ...DEFAULT_CONFIG, title: 'Draft', apiBaseUrl: '/other', pollIntervalMs: 1 });
+    expect(service.config()).toEqual({
+      ...DEFAULT_CONFIG,
+      title: 'Draft',
+      apiBaseUrl,
+      pollIntervalMs,
+    });
+  });
 });

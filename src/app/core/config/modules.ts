@@ -174,7 +174,9 @@ function parseFields(name: ModuleName, raw: unknown, report: Report): readonly s
   const known = Object.keys(MODULES[name].fields);
   const wanted = [...new Set(Array.isArray(raw) ? raw : [])];
   const fields = wanted.filter((field) => known.includes(field));
-  if (fields.length === 0 || fields.length < wanted.length) {
+  if (wanted.length === 0) {
+    report(`modules.${name}.fields has to list something to show, so the default is used`);
+  } else if (fields.length < wanted.length) {
     report(
       `modules.${name}.fields has something unknown (${JSON.stringify(raw)}), which is ignored. ` +
         `Known: ${known.join(', ') || 'none, this module has no fields'}`,
