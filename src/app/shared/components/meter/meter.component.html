@@ -1,29 +1,29 @@
-<svg
-  class="dial"
-  [class.dial--critical]="severity() === 'critical'"
-  viewBox="0 0 100 57"
-  aria-hidden="true"
->
-  @for (zone of zones(); track zone.severity) {
-    <path
-      class="zone zone--{{ zone.severity }}"
-      d="M 3,50 A 47,47 0 0 1 97,50"
-      pathLength="100"
-      [style.strokeDasharray]="zone.dashArray"
-      [style.strokeDashoffset]="zone.dashOffset"
-    />
-  }
-  <path class="dial-track" d="M 10,50 A 40,40 0 0 1 90,50" pathLength="100" />
-  @if (filled() > 0) {
-    <path
-      class="dial-value"
-      d="M 10,50 A 40,40 0 0 1 90,50"
-      pathLength="100"
-      [style.stroke]="colorVar()"
-      [style.strokeDasharray]="valueDashArray()"
-    />
-  }
-  <text class="meter-value" x="50" y="50" [style.fill]="colorVar()">
-    {{ displayValue() || value() }}
-  </text>
-</svg>
+<!-- Three drawings with the same viewBox, stacked, so they always scale as one:
+     the scale, the arc that turns, and the value over them. -->
+<div class="dial" [class.dial--critical]="severity() === 'critical'" aria-hidden="true">
+  <svg class="layer" viewBox="0 0 100 50">
+    @for (zone of zones(); track zone.severity) {
+      <path
+        class="zone zone--{{ zone.severity }}"
+        d="M 3,50 A 47,47 0 0 1 97,50"
+        pathLength="100"
+        [style.strokeDasharray]="zone.dashArray"
+        [style.strokeDashoffset]="zone.dashOffset"
+      />
+    }
+    <path class="dial-track" d="M 10,50 A 40,40 0 0 1 90,50" />
+  </svg>
+  <svg
+    class="layer sweep"
+    [class.sweep--empty]="filled() === 0"
+    viewBox="0 0 100 50"
+    [style.transform]="sweepTransform()"
+  >
+    <path class="dial-value" d="M 10,50 A 40,40 0 0 1 90,50" [style.stroke]="colorVar()" />
+  </svg>
+  <svg class="layer" viewBox="0 0 100 50">
+    <text class="meter-value" x="50" y="49" [style.fill]="colorVar()">
+      {{ displayValue() || value() }}
+    </text>
+  </svg>
+</div>

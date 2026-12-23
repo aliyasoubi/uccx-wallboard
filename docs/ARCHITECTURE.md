@@ -61,18 +61,19 @@ HTTP/store knowledge, reused across modules):
 
 ## 2. Tech stack
 
-| Concern        | Choice                                             | Rationale                                                                          |
-| -------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Framework      | Angular 18, standalone components, no NgModules    | Less ceremony                                                                      |
-| Language       | TypeScript, `strict: true`                         | Prevents DTO/contract drift                                                        |
-| State          | Angular Signals in injectable services (no NgRx)   | Small set of live resources — signals keep it simple                               |
-| Live data      | Polling behind a swappable `DataSource` interface  | A WebSocket upgrade later is a contained, isolated change                          |
-| Backend        | BFF (Backend-for-Frontend) layer                   | Frontend never talks directly to the raw telephony/reporting system                |
-| Runtime config | `assets/config.json`, loaded via `APP_INITIALIZER` | API address / poll interval / thresholds editable on a deployed server, no rebuild |
-| Styling        | SCSS + CSS custom properties as design tokens      | Single palette/type-scale source of truth                                          |
-| Icons          | Tabler, cut down to the icons in use               | Self-hosted, 4 KB instead of 460 KB; see §6.2                                      |
-| Testing        | Jasmine/Karma                                      | See §6                                                                             |
-| Tooling        | Angular CLI (esbuild), ESLint (`npm run lint`)     | Standard, low-maintenance                                                          |
+| Concern        | Choice                                                      | Rationale                                                                          |
+| -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Framework      | Angular 22, standalone components, no NgModules, no zone.js | Signals say what changed, so nothing has to watch every event                      |
+| Language       | TypeScript, `strict: true`                                  | Prevents DTO/contract drift                                                        |
+| State          | Angular Signals in injectable services (no NgRx)            | Small set of live resources — signals keep it simple                               |
+| Live data      | Polling behind a swappable `DataSource` interface           | A WebSocket upgrade later is a contained, isolated change                          |
+| Backend        | BFF (Backend-for-Frontend) layer                            | Frontend never talks directly to the raw telephony/reporting system                |
+| Runtime config | `assets/config.json`, loaded via `provideAppInitializer`    | API address / poll interval / thresholds editable on a deployed server, no rebuild |
+| Styling        | SCSS + CSS custom properties as design tokens               | Single palette/type-scale source of truth                                          |
+| Icons          | Tabler, cut down to the icons in use                        | Self-hosted, 4 KB instead of 460 KB; see §6.2                                      |
+| Numbers        | Barlow Semi Condensed, cut down to 21 characters            | Digits of equal width that read from a distance; see §6.2                          |
+| Testing        | Jasmine/Karma                                               | See §7                                                                             |
+| Tooling        | Angular CLI (esbuild), ESLint (`npm run lint`)              | Standard, low-maintenance                                                          |
 
 ## 3. Backend — BFF, not direct-to-source
 
@@ -84,7 +85,7 @@ it at a real BFF is a config change — see `CONFIGURATION.md`.
 
 ### 3.1 Runtime configuration
 
-`app.config.ts` registers an `APP_INITIALIZER` that loads
+`app.config.ts` uses `provideAppInitializer` to load
 `assets/config.json` via `AppConfigService` before the app renders.
 `BffClientService` (API base URL) and `PollingDataSource` (poll
 interval) both read from `AppConfigService.config()`, not from the
@@ -180,13 +181,39 @@ before `npm start`; after adding an icon while the dev server is running, run
 Write icon names out in full. One assembled at runtime (`'ti-' + name`) is
 invisible to the script and will be missing from the font.
 
+The digits come from a second small font, `shared/fonts/`, written by
+`npm run numerals`. It holds only what numbers, times and percentages need. A
+character it lacks falls back to the normal font, so add new ones to
+`scripts/build-numerals.mjs`.
+
 ### 6.3 Accessibility
 
 - Every card has a real heading, the gauges are `role="meter"`, and the
   roster is a table. Its explicit ARIA roles are needed: it is laid out with
   grid, which can make browsers drop the built-in table semantics.
 - Text needs 4.5:1 contrast against what is behind it, including the tinted
-  status backgrounds and the stale state.
+  status backgrounds and the stale state. axe can't judge text over a gradient,
+  so work those out by hand: the blue on its own tint is the tightest at 4.5:1.
+
+### 6.4 Motion
+
+Movement on the board shows a measurement moving, and nothing else. Numbers
+simply change: they are what people read, so they never flip, roll or fade. A
+wallboard also runs all day, often on a small computer behind the screen, so
+these are rules, not taste:
+
+- **Only four things move.** The dials and bars slide to their new value. A tile
+  or dial that turns critical glows or dims softly twice, then stays still.
+  The footer dot pulses once per successful update, so if it stops, the updates
+  have stopped; it repeats only while the board is connecting.
+- **Animate only `transform` and `opacity`.** The graphics card can do those
+  without repainting or laying out the board. A new color, or a new split in the
+  Agent State ring, simply appears: fading them cost a fifth of the board's work.
+- **Never animate a shape inside an SVG.** The browser can't hand it to the
+  graphics card and lays out the page on every frame. Give the moving part its
+  own `<svg>` and animate that, as `MeterComponent` does.
+- **Take durations from the motion tokens.** They become zero when the system
+  asks for reduced motion, which switches everything off in one place.
 
 ## 7. Testing
 
@@ -199,9 +226,10 @@ components. Run with `npm test` (interactive) or `npm run test:ci`
 real vs. mocked.
 
 CI (`.github/workflows/ci.yml`) runs formatting, lint with no warnings
-allowed, the icon check, tests, and a production build that fails above the
-size budgets in `angular.json`. A separate job fails on critical security
-advisories in production packages.
+allowed, the icon check, tests, a production build that fails above the size
+budgets in `angular.json`, and a check that the built page keeps to its own
+security policy (§13). A separate job fails on any known vulnerability in a
+production package.
 
 ## 8. Multi-language (Farsi + English, RTL)
 
@@ -227,6 +255,8 @@ page-level scrollbar:
 - **Content that depends on the card's width uses container queries**, not
   media queries: `app-panel` is an inline-size container. The same queue
   card is one of two or one of five, which the screen width can't tell you.
+  Keep to `inline-size`: a `container-type: size` on the gauges made every tick
+  of the header clock restyle and lay them out again.
 - Each panel component declares `:host { display: block; height: 100%; }`
   so custom elements (which default to `display: inline`) size
   correctly inside CSS grid/flex. The three content-sized bands (Call
@@ -257,8 +287,11 @@ Column layout:
 
 `QueueListComponent` takes a single `Queue` via its `queue` input and
 renders that one queue's own nine parameters (Inbound, Handled, In
-Queue, Abandons, CWD, MAD, ACT, Ready Agents, SLA) as a single-column
-list, straight off the input — no cross-queue math. `DashboardComponent`
+Queue, Abandons, CWD, MAD, ACT, Ready Agents, SLA) straight off the
+input — no cross-queue math. In Queue and CWD ("Current wait") are the
+large figures at the top, because they are what someone can act on now; the
+other seven are a list below, with a bar under the two that are shares of a
+whole (Handled and SLA). `DashboardComponent`
 `@for`-loops `store.queues()` and renders one `app-queue-list` per
 queue, so each queue (Sales/Support/Billing) gets its own panel with its
 own title (`queue.name`). When the card is narrow (three or more queues),
@@ -301,5 +334,21 @@ backend/BFF team before go-live:
 3. Re-enable Transloco (§8) once language requirements are confirmed.
 4. Add Playwright E2E coverage against a real/staging BFF (current
    tests cover the mapper/policy/component layer only).
-5. Upgrade Angular. 18 is out of support, and its open high-severity
-   advisories are only fixed in later major versions.
+
+## 13. Security
+
+- **The page carries a strict Content Security Policy** (`src/index.html`). It
+  may only run code from, and talk to, the server it came from; inline scripts,
+  `eval`, frames and forms are blocked. Trusted Types makes the browser refuse
+  text turned into HTML or script, except by Angular's own sanitizer.
+- **Pictures are the one exception** and may come from any server, because the
+  address of an agent's photo arrives with the data.
+- **Script and style files have integrity hashes**, so a browser refuses one
+  that was altered after the build.
+- **No runtime package was needed for the design.** Fonts and icons are built
+  into the app; nothing comes from another company's server.
+- `npm run security:check` fails if a built page breaks the policy, for example
+  after an Angular update starts adding an inline script.
+
+What to change when the API is on another server, and what only the web server
+can set, is in `CONFIGURATION.md` §5.

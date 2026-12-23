@@ -176,12 +176,37 @@ describe('QueueListComponent', () => {
     expect(icons.map((i) => i.getAttribute('aria-label'))).toEqual(['Critical']);
   });
 
-  it('never causes horizontal overflow: renders as a single-column list of rows, not a multi-column grid', () => {
+  it('leads with the two values to act on, then lists the other seven in one column', () => {
     fixture.componentRef.setInput('queue', buildQueue());
     fixture.detectChanges();
-    const list: HTMLElement = fixture.nativeElement.querySelector('.stat-list');
-    expect(list.children.length).toBe(9);
-    expect(getComputedStyle(list).flexDirection).toBe('column');
+    const host: HTMLElement = fixture.nativeElement;
+    const labels = (selector: string) =>
+      Array.from(host.querySelectorAll(`${selector} dt`)).map((dt) => dt.textContent!.trim());
+    expect(labels('.headline')).toEqual(['In queue', 'Current wait']);
+    expect([...labels('.headline'), ...labels('.stat-list')].sort()).toEqual(
+      [...ALL_NINE_LABELS].sort(),
+    );
+    expect(getComputedStyle(host.querySelector('.stat-list')!).flexDirection).toBe('column');
+  });
+
+  it('draws a bar for the values that are a share of something, and none without data', () => {
+    const bars = () =>
+      Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.bar-fill')).map(
+        (bar) => bar.style.transform,
+      );
+    fixture.componentRef.setInput(
+      'queue',
+      buildQueue({ totalCalls: 200, handledCalls: 150, slaPercent: 90 }),
+    );
+    fixture.detectChanges();
+    expect(bars()).toEqual(['scaleX(0.75)', 'scaleX(0.9)']);
+
+    fixture.componentRef.setInput(
+      'queue',
+      buildQueue({ totalCalls: 0, handledCalls: 0, slaPercent: null as unknown as number }),
+    );
+    fixture.detectChanges();
+    expect(bars()).toEqual([]);
   });
 
   // Regression guard: with three queues side by side, "11875 (95%)" and
@@ -195,7 +220,7 @@ describe('QueueListComponent', () => {
     );
     fixture.detectChanges();
     const list = host.querySelector('.stat-list')!.getBoundingClientRect();
-    for (const value of Array.from(host.querySelectorAll('.stat-value'))) {
+    for (const value of Array.from(host.querySelectorAll('.stat-value, .lead-value'))) {
       const box = value.getBoundingClientRect();
       expect(box.right)
         .withContext(value.textContent!.trim())

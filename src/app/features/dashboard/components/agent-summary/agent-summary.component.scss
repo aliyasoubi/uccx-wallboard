@@ -41,6 +41,7 @@
 
 .head-row {
   height: var(--header-row);
+  padding-inline: var(--space-3) var(--space-1);
   font-size: var(--font-size-label);
   color: var(--color-text-muted);
 }
@@ -57,8 +58,22 @@
   column-gap: var(--space-5);
 }
 
+// The stripe in the state's color lets a viewer read down the list who is free
+// from further away than the badges allow.
 .row {
+  position: relative;
+  padding-inline: var(--space-3) var(--space-1);
   border-bottom: var(--border-width) solid var(--color-border);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 18%;
+    inset-inline-start: 0;
+    width: 0.1875rem;
+    border-radius: var(--radius-pill);
+    background: var(--state-color);
+  }
 }
 
 th,
@@ -88,9 +103,9 @@ td {
 
 .duration,
 .calls {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-body);
-  font-weight: 400;
+  font-family: var(--font-family-number);
+  font-size: var(--font-size-heading);
+  font-weight: 600;
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -103,8 +118,14 @@ td {
     @include panels.visually-hidden;
   }
 
+  // Tighter than the single column, so ordinary names still fit three across.
+  .body {
+    column-gap: var(--space-3);
+  }
+
   .row {
     container-type: inline-size;
+    padding-inline: var(--space-2) 0;
     // The middle column lets the name run on past the start of a duration that
     // is wider than the call count above it.
     grid-template:
@@ -131,12 +152,13 @@ td {
 
   .calls,
   .duration {
-    font-size: var(--font-size-label);
+    font-size: var(--font-size-body);
   }
 }
 
 .unit {
   font-family: var(--font-family-base);
+  font-size: var(--font-size-label);
 }
 
 // Three or more columns: the word costs about a third of the name's width.

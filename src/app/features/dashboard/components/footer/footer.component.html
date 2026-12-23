@@ -4,13 +4,17 @@
   [class.footer--error]="connectionState() === 'error'"
 >
   <div class="status">
-    <span
-      class="dot"
-      [class.dot--connecting]="connectionState() === 'connecting'"
-      [class.dot--live]="connectionState() === 'live' && !isPartial()"
-      [class.dot--stale]="connectionState() === 'stale' || isPartial()"
-      [class.dot--error]="connectionState() === 'error'"
-    ></span>
+    <!-- A new dot for each update that arrives, which plays its pulse once. A dot
+         that has stopped pulsing means the updates have stopped. -->
+    @for (update of [lastUpdated()]; track update) {
+      <span
+        class="dot"
+        [class.dot--connecting]="connectionState() === 'connecting'"
+        [class.dot--live]="connectionState() === 'live' && !isPartial()"
+        [class.dot--stale]="connectionState() === 'stale' || isPartial()"
+        [class.dot--error]="connectionState() === 'error'"
+      ></span>
+    }
     <span class="status-text" aria-live="polite">
       @switch (connectionState()) {
         @case ('connecting') {

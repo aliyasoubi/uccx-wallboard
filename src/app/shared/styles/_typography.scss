@@ -1,25 +1,28 @@
-// 'Inter' / 'IBM Plex Mono' / 'JetBrains Mono' are the intended brand
-// fonts, but nothing in this app actually loads them (no local files, no
-// webfont link — index.html only ever loaded a Google Fonts *preconnect*,
-// which was removed as dead weight since it never had a matching
-// stylesheet link). Every viewer has always rendered the system-ui /
-// -apple-system fallback instead, silently. Left as the system stack
-// intentionally for now — it's a legitimate, zero-dependency look, and
-// picking it over adding a new font dependency was a scope call, not an
-// oversight. If the brand fonts are wanted for real, self-host them
-// (e.g. @fontsource/inter) rather than a CDN link, consistent with the
-// icon font's offline/CSP concerns noted in index.html.
+// Numbers are set in Barlow Semi Condensed: it is modelled on road signs, made
+// to be read from far away, and narrow enough for big digits in small tiles.
+// The file holds digits only (scripts/build-numerals.mjs) and is bundled with
+// the app. Everything else uses the system font, which costs no download and
+// covers names in any language.
+@font-face {
+  font-family: 'Board Numerals';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/board-numerals.woff2') format('woff2');
+  unicode-range: U+20, U+25, U+28-2F, U+30-3A, U+2014;
+}
+
 :root {
-  --font-family-base: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-family-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  --font-family-base: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-family-number: 'Board Numerals', var(--font-family-base);
 
   // Type scale. Plain rem: the root font size below does the scaling.
   --font-size-label: 0.875rem;
   --font-size-body: 1rem;
   --font-size-heading: 1.2rem;
   --font-size-title: 1.75rem;
-  --font-size-metric: 2.25rem;
-  --font-size-metric-lg: 3rem;
+  --font-size-metric: 2.5rem;
+  --font-size-metric-lg: 3.25rem;
 }
 
 // The whole board scales with the screen from here. All type, spacing and

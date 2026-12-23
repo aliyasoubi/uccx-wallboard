@@ -2,8 +2,11 @@
 // colors from here; never a hardcoded hex in a component file.
 :root {
   // Surfaces
-  --color-surface-0: #0a1628;
+  --color-surface-0: #081221;
   --color-surface-1: #101f38;
+  // Cards shade from surface-1 down to this. Darker, never lighter: small text
+  // in the status colors only just clears 4.5:1 on surface-1.
+  --color-surface-1-low: #0c182c;
   --color-surface-2: #1c3153;
   --color-border: #1c3153;
   // Border for anything sitting ON surface-2. --color-border is the same
@@ -11,6 +14,13 @@
   // no visible edge at all; this is one step lighter so nested cells (metric
   // tiles inside a group card) keep a readable outline.
   --color-border-elevated: #2a4672;
+  // Light catching the top edge of a card.
+  --color-edge: rgba(232, 238, 247, 0.07);
+
+  // Still, painted once behind everything.
+  --glow-board:
+    radial-gradient(70rem 32rem at 12% -12rem, rgba(91, 141, 239, 0.24), transparent 70%),
+    radial-gradient(60rem 30rem at 95% calc(100% + 14rem), rgba(46, 98, 190, 0.3), transparent 70%);
 
   // Text
   --color-text-primary: #e8eef7;
@@ -58,32 +68,35 @@
 
   // Radii
   --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
+  --radius-md: 0.875rem;
   --radius-pill: 999px;
 
   // Component sizes
   --border-width: max(1px, 0.0625rem);
   --size-avatar: 2.125rem;
-  --size-avatar-lg: 3.25rem;
-  --size-donut: 5.5rem;
+  --size-avatar-lg: 3.75rem;
+  --size-donut: 6.25rem;
   --size-dot: 0.5rem;
   --size-icon-lg: 2.25rem;
+  --size-bar: 0.3125rem;
   --size-panel-head: 1.75rem;
-  --size-row-max: 3.75rem;
+  --size-row-max: 5rem;
 
   // Elevation
   --shadow-panel:
-    0 0.0625rem 0.125rem rgba(0, 0, 0, 0.28), 0 0.625rem 1.5rem -0.75rem rgba(2, 6, 16, 0.65);
+    inset 0 0.0625rem 0 var(--color-edge), 0 0.0625rem 0.125rem rgba(0, 0, 0, 0.28),
+    0 0.875rem 2rem -0.875rem rgba(2, 6, 16, 0.8);
 
-  // Motion
-  --motion-medium: 300ms;
+  // Motion. The rules are in docs/ARCHITECTURE.md §6.4.
+  --motion-sweep: 600ms;
   --motion-pulse: 900ms;
   --motion-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --motion-medium: 0ms;
+    --motion-sweep: 0ms;
     --motion-pulse: 0ms;
   }
 }

@@ -71,7 +71,7 @@ describe('MetricTileComponent', () => {
     fixture.componentRef.setInput('severity', 'critical');
     fixture.detectChanges();
     const tile: HTMLElement = fixture.nativeElement.querySelector('.tile');
-    const iterationCount = getComputedStyle(tile).animationIterationCount;
+    const iterationCount = getComputedStyle(tile, '::after').animationIterationCount;
     expect(iterationCount).not.toBe('infinite');
     expect(Number(iterationCount)).toBeGreaterThan(0);
   });

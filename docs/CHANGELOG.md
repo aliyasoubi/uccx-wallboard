@@ -954,3 +954,36 @@ The second batch from the UI review.
    dependency, which takes its build tools out of the production package list.
 6. **Stricter CI:** formatting, lint warnings, the icon font, a coverage floor,
    bundle size budgets and critical security advisories now fail the build.
+
+## Pass 21 — Angular 22, a stricter page, and a calmer, clearer design
+
+Three steps, with security and performance as the limits: upgrade first, prove
+nothing broke, then restyle.
+
+1. **Angular 18 to 22**, one major version at a time with the full test suite at
+   each. Now without zone.js, on the current build tools, and with TypeScript 6.
+   `@ngneat/transloco` was discontinued and is replaced by its successor,
+   `@jsverse/transloco` (still switched off, `docs/ARCHITECTURE.md` §8). Known
+   vulnerabilities in production packages went from 11 to 0. **Building now
+   needs Node 22.22.3 or newer** (or 24.15, or 26).
+2. **Compared with the Angular 18 build side by side**, on identical data:
+   normal and odd values, failing, slow, hanging and recovering servers, broken
+   `config.json`, reloads and a sub-path. The board showed the same thing in
+   every case, and memory stayed level.
+3. **A security policy in the page.** The board can only run code from, and talk
+   to, its own server; injected scripts and HTML are refused. **This is the one
+   deliberate difference from before: if `apiBaseUrl` is on another server, the
+   policy has to allow it first** (`CONFIGURATION.md` §5). Photos still load from
+   anywhere. CI checks the built page against the policy, and now fails on any
+   known vulnerability, not only critical ones.
+4. **Restyled, not rearranged.** Queue cards lead with "In queue" and "Current
+   wait", shares of a whole have a bar, and numbers have their own 6 KB font. The
+   nine queue values are the same. FCR, CWD/MAD/ACT and per-queue SLA are still
+   provisional (§11). No new runtime packages.
+5. **Little moves, and numbers never do.** Digits that flipped like a departure
+   board were tried and dropped: they drew the eye to the effect instead of the
+   number. What may move, and why, is in `docs/ARCHITECTURE.md` §6.4.
+6. **Stale cards are easier to read.** Red without its color was at about 4.1:1
+   on them, under the 4.5:1 minimum, so stale numbers are slightly brighter.
+7. **Icons are pinned to Tabler 3.49.0**, the newest version whose 20 icons look
+   exactly as before. From 3.50.0 the critical alert icon has a different shape.

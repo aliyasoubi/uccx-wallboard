@@ -30,8 +30,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-heading);
+  font-family: var(--font-family-number);
+  font-size: var(--font-size-title);
   font-weight: 600;
   color: var(--color-text-primary);
 }
@@ -45,7 +45,6 @@
 .segment {
   fill: none;
   stroke-width: 6;
-  transition: stroke-dasharray var(--motion-medium) var(--motion-easing);
 }
 
 .legend {
@@ -74,7 +73,9 @@
 
 .legend-value {
   margin-inline-start: auto;
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-number);
+  font-size: var(--font-size-heading);
+  line-height: 1;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

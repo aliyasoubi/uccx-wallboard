@@ -14,9 +14,6 @@
   border-radius: var(--radius-sm);
   font-size: var(--font-size-label);
   color: var(--color-text-secondary);
-  transition:
-    background var(--motion-medium) var(--motion-easing),
-    color var(--motion-medium) var(--motion-easing);
 }
 
 // Tints the whole bar, not just the status dot, so a real outage is hard to
@@ -53,7 +50,7 @@
 
 .dot--live {
   background: var(--color-status-normal);
-  animation: pulse var(--motion-pulse) var(--motion-easing) infinite;
+  animation: pulse var(--motion-pulse) var(--motion-easing);
 }
 
 .dot--stale {
@@ -65,10 +62,6 @@
 }
 
 @keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
   50% {
     opacity: 0.4;
   }

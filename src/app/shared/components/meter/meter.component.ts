@@ -1,20 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Severity } from '../../../core/models/domain';
 
-// A semicircular dial. Every arc uses SVG `pathLength="100"`, so dash lengths
-// and offsets are plain 0-100 percentages with no circumference math.
+// A semicircular dial.
 //
-// The value is SVG text inside the same viewBox as the arc, not an HTML
-// overlay. Overlaid, the two scaled by different rules (one by width, one by
-// height), and on a short panel the number outgrew the dial and covered it.
+// The value arc is always a full half-circle, turned into place, with the unused
+// part cut off below the baseline. It is a separate <svg> because a graphics
+// card can turn a whole element by itself; turning a shape INSIDE a drawing
+// makes the browser lay that drawing out again on every frame.
+//
+// The value is SVG text in the same viewBox as the arc, not HTML. Overlaid, the
+// two scaled by different rules (one by width, one by height), and on a short
+// panel the number outgrew the dial and covered it.
 //
 // The thin outer ring draws the warning/critical zones and assumes "lower is
 // worse": the critical zone is at the LOW end, as for SLA and CSAT. A "higher
-// is worse" metric would need its own zone ordering, not swapped inputs.
-//
-// The gap in every dash array is a full 100, never `100 - length`. A pattern
-// that adds up to exactly 100 starts over at the very end of the path, and
-// the round line cap paints that empty restart as a stray dot.
+// is worse" metric would need its own zone ordering, not swapped inputs. Its
+// paths have `pathLength="100"`, so dash lengths and offsets are percentages.
 @Component({
   selector: 'app-meter',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,7 +44,10 @@ export class MeterComponent {
   readonly criticalValue = input<number | null>(null);
 
   readonly filled = computed(() => this.toPercent(this.value()));
-  readonly valueDashArray = computed(() => `${this.filled()} 100`);
+  // 100% is the arc as drawn; every percent less turns it back by 1.8 degrees.
+  readonly sweepTransform = computed(
+    () => `rotate(${((this.filled() - 100) * 1.8).toFixed(2)}deg)`,
+  );
 
   readonly zones = computed(() => {
     if (this.warningValue() == null || this.criticalValue() == null || !(this.max() > 0)) return [];

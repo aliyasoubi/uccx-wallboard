@@ -16,24 +16,25 @@ describe('MeterComponent', () => {
     fixture.componentRef.setInput('displayValue', '94.6%');
   });
 
-  // Regression guard: "94.6 5.4" adds up to the path length, so the pattern
-  // restarted at the very end and painted a stray dot there at any value.
-  it('leaves a gap long enough that the dash pattern never restarts on the arc', () => {
-    fixture.componentRef.setInput('warningValue', 80);
-    fixture.componentRef.setInput('criticalValue', 50);
-    fixture.detectChanges();
-    const patterns = [component.valueDashArray(), ...component.zones().map((z) => z.dashArray)];
-    for (const pattern of patterns) {
-      expect(Number(pattern.split(' ')[1]))
-        .withContext(pattern)
-        .toBeGreaterThanOrEqual(100);
-    }
+  it('turns the arc in proportion to the value', () => {
+    const turnFor = (value: number) => {
+      fixture.componentRef.setInput('value', value);
+      return component.sweepTransform();
+    };
+    expect([0, 50, 100].map(turnFor)).toEqual([
+      'rotate(-180.00deg)',
+      'rotate(-90.00deg)',
+      'rotate(0.00deg)',
+    ]);
   });
 
-  it('draws no value arc at zero, where the round cap alone would leave a dot', () => {
+  it('shows no arc at zero, which is also how "no data" arrives', () => {
+    const sweep = () => getComputedStyle(el.querySelector('.sweep')!).visibility;
+    fixture.detectChanges();
+    expect(sweep()).toBe('visible');
     fixture.componentRef.setInput('value', 0);
     fixture.detectChanges();
-    expect(el.querySelector('.dial-value')).toBeNull();
+    expect(sweep()).toBe('hidden');
   });
 
   it('clamps out-of-range and non-finite values', () => {

@@ -4,8 +4,21 @@
   [status]="status()"
   [emptyText]="hasData() ? '' : 'No data'"
 >
+  <dl class="headline">
+    @for (stat of headline(); track stat.label) {
+      <div class="lead" [style.--value-chars]="stat.value.length">
+        <dt class="stat-label">{{ stat.label }}</dt>
+        <dd class="lead-value" [style.color]="alertOf(stat)?.colorVar">
+          {{ stat.value }}
+          @if (alertOf(stat); as alert) {
+            <i class="ti {{ alert.icon }}" role="img" [attr.aria-label]="alert.label"></i>
+          }
+        </dd>
+      </div>
+    }
+  </dl>
   <dl class="stat-list">
-    @for (stat of stats(); track stat.label) {
+    @for (stat of details(); track stat.label) {
       <div class="stat">
         <dt class="stat-label">{{ stat.label }}</dt>
         <dd class="stat-value" [style.color]="alertOf(stat)?.colorVar">
@@ -14,6 +27,15 @@
           }
           {{ stat.value }}
         </dd>
+        @if (stat.share !== undefined) {
+          <span class="bar" aria-hidden="true">
+            <span
+              class="bar-fill"
+              [style.background]="alertOf(stat)?.colorVar"
+              [style.transform]="'scaleX(' + stat.share + ')'"
+            ></span>
+          </span>
+        }
       </div>
     }
   </dl>

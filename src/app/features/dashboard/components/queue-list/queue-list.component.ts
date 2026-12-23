@@ -19,6 +19,18 @@ interface QueueStat {
   label: string;
   value: string;
   severity: Severity;
+  /** 0-1, for a value that is a share of something: drawn as a bar under the row. */
+  share?: number;
+}
+
+// What a supervisor acts on right now, so these two lead the card.
+const HEADLINE_LABELS = ['In queue', 'Current wait'];
+
+// Undefined (no bar) without data: an empty bar would claim a real 0%. Both
+// parts are checked, because a missing one can still divide to 0 (null / 100).
+function toShare(part: number, whole: number): number | undefined {
+  if (!Number.isFinite(part) || !(whole > 0)) return undefined;
+  return Math.min(1, Math.max(0, part / whole));
 }
 
 @Component({
@@ -46,6 +58,13 @@ export class QueueListComponent {
     return [];
   });
 
+  readonly headline = computed(() =>
+    this.stats().filter((stat) => HEADLINE_LABELS.includes(stat.label)),
+  );
+  readonly details = computed(() =>
+    this.stats().filter((stat) => !HEADLINE_LABELS.includes(stat.label)),
+  );
+
   /** The severity's look, or null for a value with nothing to flag. */
   alertOf(stat: QueueStat): SeverityVisual | null {
     return stat.severity === 'normal' ? null : SEVERITY_VISUALS[stat.severity];
@@ -70,7 +89,12 @@ export class QueueListComponent {
 
     return [
       { label: 'Inbound', value: `${q.totalCalls}`, severity: 'normal' },
-      { label: 'Handled', value: this.handledPercent(q), severity: 'normal' },
+      {
+        label: 'Handled',
+        value: this.handledPercent(q),
+        severity: 'normal',
+        share: toShare(q.handledCalls, q.totalCalls),
+      },
       {
         label: 'In queue',
         value: `${q.callsWaiting}`,
@@ -99,6 +123,7 @@ export class QueueListComponent {
         label: 'SLA',
         value: Number.isFinite(q.slaPercent) ? `${q.slaPercent.toFixed(1)}%` : PERCENT_PLACEHOLDER,
         severity: slaSeverity,
+        share: toShare(q.slaPercent, 100),
       },
     ];
   }

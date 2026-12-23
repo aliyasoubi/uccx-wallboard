@@ -32,7 +32,7 @@
       </thead>
       <tbody class="body" role="rowgroup">
         @for (agent of agents(); track agent.id) {
-          <tr class="row" role="row">
+          <tr class="row" role="row" [style.--state-color]="visualOf(agent).colorVar">
             <th scope="row" role="rowheader" class="identity">
               @if (!isCompact()) {
                 <app-avatar
