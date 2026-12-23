@@ -3,7 +3,8 @@
 History of implementation passes on this dashboard. Current architecture
 lives in `docs/ARCHITECTURE.md` — this file is the "what changed and
 when," kept separate so the architecture doc stays a clean current-state
-reference instead of accumulating history inline.
+reference instead of accumulating history inline. File names and section numbers in
+an entry are those of that time.
 
 ## Pass 1 — Module mapping & runtime config
 
@@ -1027,3 +1028,24 @@ Not taken over: the branch's styling, which Pass 21 replaces; its inbound count 
 another endpoint, which nothing displays; and its development settings.
 An unfinished redesign from August, never committed, had the same aim as Pass 21. It
 is kept in the history only.
+
+## Pass 24 — Rebuilt around modules, with a board editor
+
+The board looks and polls exactly as before: screenshots of the default board and of
+DotOne's are identical at four screen sizes, with 5 and with 30 agents.
+
+1. **A folder for each module**, with the name it has in `config.json`. Two tables,
+   `MODULES` and `RESOURCES`, replace the lists that had to be kept the same in the
+   client, the store, the board and the settings.
+2. **More settings**: the title of the board, and the title and fields of every module.
+3. **A board editor** at `#editor`: drag and drop, forms, a preview with the real board,
+   and a `config.json` to download. A wall display doesn't download it. Angular features
+   that it needs add 4 KB to the board's first load.
+4. **`npm run release -- <company>`** builds the release of one company.
+5. **What works differently.** A response of the wrong shape costs only its own cards,
+   where it used to count as a failed poll. A misspelled or repeated setting is reported
+   in the console. Without a `title` the board is called "Call Center Wallboard".
+6. **Removed, as nothing used it**: Transloco with its empty language file, the `en`/`fa`
+   leftovers and the RTL rule, the `notReadyRatio` limit, the lowest agent's calls per
+   direction, addresses in the environment files, and code that was commented out. It is
+   all in the history of this repository.

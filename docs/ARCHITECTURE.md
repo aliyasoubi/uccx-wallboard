@@ -1,145 +1,126 @@
-# Architecture — CCCX Call Center Dashboard
+# Architecture
 
-This is the stable reference for how the app is built and why. It
-describes the **current state only**. For "what changed and when," see
-`docs/CHANGELOG.md` — don't mix history back into this file.
+How the app is built, and why. This file describes the current state only; what
+changed and when is in `docs/CHANGELOG.md`.
 
-Related docs: `SETUP.md` (run it), `CONFIGURATION.md` (point it at a
-real backend), `docs/CHANGELOG.md` (history).
+## 1. Structure
 
-## 1. Module mapping
+```
+companies/<name>/config.json   one company's settings
+src/main.ts                    opens the board, or the editor at #editor
+src/app/
+├── board/                     draws the layout; the header and the footer
+├── modules/<name>/            the cards, by the name they have in config.json
+├── editor/                    the board editor, loaded only when it is opened
+├── core/
+│   ├── config/                reads and checks config.json; the MODULES table
+│   ├── data-access/           the RESOURCES table, the requests, the polling
+│   ├── models/                the data as the board uses it
+│   ├── policies/              when a number is amber or red, when data is old
+│   └── state/                 BoardStore: all live data
+├── shared/                    components that know nothing about requests or the store
+└── testing/                   sample data for specs
+```
 
-| #   | Module                                                                          | Selector(s)                                                   | Path                                                         |
-| --- | ------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------ |
-| 1   | Call Summary Displays (Incoming/Outbound/Answered/Abandoned)                    | `app-call-summary-displays`                                   | `features/dashboard/components/call-summary-displays/`       |
-| 2   | Top Inbound Agent                                                               | `app-top-inbound-agent`                                       | `features/dashboard/components/top-inbound-agent/`           |
-| 3   | Top Outbound Agent                                                              | `app-top-outbound-agent`                                      | `features/dashboard/components/top-outbound-agent/`          |
-| 4   | Agent Summary                                                                   | `app-agent-summary`                                           | `features/dashboard/components/agent-summary/`               |
-| 5   | Agent of the Month (one winner, or a podium of up to three)                     | `app-agent-of-month`                                          | `features/dashboard/components/agent-of-month/`              |
-| 6   | Agent State                                                                     | `app-agent-state`                                             | `features/dashboard/components/agent-state/`                 |
-| 7   | SLA Gauge                                                                       | `app-sla-gauge`                                               | `features/dashboard/components/sla-gauge/`                   |
-| 8   | Customer Satisfaction                                                           | `app-customer-satisfaction-gauge`                             | `features/dashboard/components/customer-satisfaction-gauge/` |
-| 9   | KPI Metrics (FCR/AWD/AHT)                                                       | `app-kpi-metrics`                                             | `features/dashboard/components/kpi-metrics/`                 |
-| 10  | Queue Displays (Inbound/Handled/In Queue/Abandons/CWD/MAD/ACT/Ready Agents/SLA) | `app-queue-list` (one instance per queue via `[queue]` input) | `features/dashboard/components/queue-list/`                  |
-| 11  | Header (Title/Clock/Date)                                                       | `app-header`                                                  | `features/dashboard/components/header/`                      |
-| 12  | Footer (System Status/Last Update)                                              | `app-footer`                                                  | `features/dashboard/components/footer/`                      |
-| 13  | Total Calls (calls and talk time by direction; not on the default board)        | `app-call-direction-totals`                                   | `features/dashboard/components/call-direction-totals/`       |
+Two tables describe what there is, and everything else works from them:
 
-**Modules 2/3 share one card but are two separate components, not one
-parameterized component.** `TopAgentsComponent` (`app-top-agents`,
-`features/dashboard/components/top-agents/`) is a presentational
-wrapper: it owns the card chrome and the two-column grid, and is what
-`DashboardComponent` actually renders. Inside it,
-`TopInboundAgentComponent` and `TopOutboundAgentComponent`
-each have their own selector, file, and spec, and each renders a bare
-`.direction-column` (a per-direction left accent border in place of the
-card border/shadow they used to carry individually). The names below are
-the module names, not the on-screen text: the card is titled "Top
-Agents" and each column is labelled only by direction — "Inbound" /
-"Outbound". They share their
-tracker-wiring logic via an abstract `@Directive()` base class,
-`TopAgentBase` (`features/dashboard/components/top-agent-base/`), which
-provides the shared template/styles and the effect-driven tracker logic.
-`@Directive()` (not a plain class) is required here — Angular's compiler
-only registers a base class's `input()` properties for template binding
-if that class has itself been processed as a Directive or Component;
-skipping this decorator builds fine but fails template type-checking in
-every subclass (`NG8002`).
+- **`MODULES`** (`core/config/modules.ts`): every module, with its title, the data it
+  uses, the fields a company can choose and the limits that color it.
+- **`RESOURCES`** (`core/data-access/resources.ts`): every kind of data, with its
+  address, its sample response and the function that translates it.
 
-Shared, non-feature-specific primitives (`shared/components/`; no
-HTTP/store knowledge, reused across modules):
+### 1.1 Adding a module
 
-| Primitive                                 | What it owns                                                                                 |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `PanelComponent` (`app-panel`)            | The card: surface, heading row, and the loading/empty/stale states. Every module renders one |
-| `GaugePanelComponent` (`app-gauge-panel`) | A panel holding one "lower is worse" score. SLA and CSAT are only sets of inputs to it       |
-| `MeterComponent` (`app-meter`)            | The dial alone                                                                               |
-| `MetricTileComponent` (`app-metric-tile`) | One labelled number, with its severity look                                                  |
-| `AvatarComponent` (`app-avatar`)          | Photo, or initials when there is none or it fails to load                                    |
-| `StatusBadgeComponent`                    | An agent's state as a pill                                                                   |
-| `AgentStateDonutComponent`                | Ready/Talking/Not ready split                                                                |
-| `FormatDurationPipe`                      | Seconds to `m:ss`                                                                            |
-| `FormatHoursPipe`                         | Seconds to whole hours, for long totals                                                      |
+1. Write the component in `modules/<name>/`, with a spec. It gets everything through
+   `input()`: `settings`, `status` and its data.
+2. Describe it in `MODULES`.
+3. Give it a `@case` in `board.component.html`.
 
-### 1.1 Which modules are on the board
+The build fails while 2 or 3 is missing. The editor, the checks of `config.json`, the
+requests and the stale marks need nothing more.
 
-The `board` block in `assets/config.json` lists the modules and their places
-(`CONFIGURATION.md` §6). `core/config/board.ts` checks it, and
-`DashboardComponent` draws it.
+The template chooses with `@switch` and not from a list of component classes, because
+that way the compiler checks every input.
 
-To add a module, or a company's own version of an existing one:
+**Another version of a module for one company** is a new module with its own name.
+Never check which company it is inside a shared one. A smaller difference, such as
+which numbers show, is a setting.
 
-1. Write the component. It gets everything through `input()`, like the others.
-2. Add its name to `BOARD_MODULES` in `core/config/board.ts`, with the data it
-   uses and whether it fills spare height.
-3. Give it a `@case` in `dashboard.component.html`.
-4. Use its name in that company's `config.json`.
+### 1.2 Adding data
 
-The template picks modules with `@switch`, not from a list of component classes,
-because that way the compiler checks every input. `@default never` fails the build
-if step 3 is forgotten. A company's own version is a new module with its own name.
-Don't add company checks inside a shared one.
+1. Write a file in `core/data-access/resources/`, with the response (`Dto`) and the
+   function that translates it into a model.
+2. Add a line to `RESOURCES`.
+3. Name it in `uses` of the modules that show it.
 
-A smaller difference, such as which numbers a module shows, is a setting instead:
-the `modules` block, checked by `core/config/module-settings.ts` and handed to the
-module as an `input()`. Each company's file is in `companies/`
-(`CONFIGURATION.md` §7 and §8).
+Only what the modules on the board use is requested, and only that counts as out of
+date in the footer.
 
-`uses` is why a module can simply be left out: data that no module uses is not
-requested, and doesn't count as out of date in the footer.
+### 1.3 Shared components
+
+| Component                                 | What it owns                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------ |
+| `PanelComponent` (`app-panel`)            | The card: surface, heading, and the loading, empty and stale states. In every module |
+| `TilePanelComponent` (`app-tile-panel`)   | A panel with a row of numbers. Calls Summary, KPI Metrics and Total Calls            |
+| `GaugePanelComponent` (`app-gauge-panel`) | A panel with one "lower is worse" score. SLA and CSAT                                |
+| `MeterComponent` (`app-meter`)            | The dial alone                                                                       |
+| `MetricTileComponent` (`app-metric-tile`) | One labelled number, with its severity look                                          |
+| `AvatarComponent` (`app-avatar`)          | Photo, or initials when there is none or it fails to load                            |
+| `StatusBadgeComponent`                    | An agent's state as a pill                                                           |
+| `AgentStateDonutComponent`                | Ready, talking and not ready as a ring                                               |
+
+A component that needs to fetch something doesn't belong in `shared/`.
 
 ## 2. Tech stack
 
-| Concern        | Choice                                                      | Rationale                                                                          |
-| -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Framework      | Angular 22, standalone components, no NgModules, no zone.js | Signals say what changed, so nothing has to watch every event                      |
-| Language       | TypeScript, `strict: true`                                  | Prevents DTO/contract drift                                                        |
-| State          | Angular Signals in injectable services (no NgRx)            | Small set of live resources — signals keep it simple                               |
-| Live data      | Polling behind a swappable `DataSource` interface           | A WebSocket upgrade later is a contained, isolated change                          |
-| Backend        | BFF (Backend-for-Frontend) layer                            | Frontend never talks directly to the raw telephony/reporting system                |
-| Runtime config | `assets/config.json`, loaded via `provideAppInitializer`    | API address / poll interval / thresholds editable on a deployed server, no rebuild |
-| Styling        | SCSS + CSS custom properties as design tokens               | Single palette/type-scale source of truth                                          |
-| Icons          | Tabler, cut down to the icons in use                        | Self-hosted, 4 KB instead of 460 KB; see §6.2                                      |
-| Numbers        | Barlow Semi Condensed, cut down to 23 characters            | Digits of equal width that read from a distance; see §6.2                          |
-| Testing        | Jasmine/Karma                                               | See §7                                                                             |
-| Tooling        | Angular CLI (esbuild), ESLint (`npm run lint`)              | Standard, low-maintenance                                                          |
+| Concern   | Choice                                                     | Why                                                           |
+| --------- | ---------------------------------------------------------- | ------------------------------------------------------------- |
+| Framework | Angular 22, standalone components, no NgModules or zone.js | Signals say what changed, so nothing has to watch every event |
+| Language  | TypeScript, `strict: true`                                 | Finds a changed response type at build time                   |
+| State     | Signals in one injectable service, no NgRx                 | There are eight kinds of data and no user actions             |
+| Styling   | SCSS with CSS custom properties as design tokens           | One place for colors and sizes                                |
+| Dragging  | Angular CDK, in the editor only                            | Made by the Angular team; not downloaded by a wall display    |
+| Icons     | Tabler, cut down to the icons in use                       | 4 KB instead of 460 KB; see §6.2                              |
+| Numbers   | Barlow Semi Condensed, cut down to 23 characters           | Digits of equal width that read from a distance; see §6.2     |
+| Testing   | Jasmine and Karma                                          | See §7                                                        |
 
-## 3. Backend — BFF, not direct-to-source
+There is no router: two pages, one of them hardly ever opened, don't pay for one.
 
-The frontend never calls raw telephony/reporting endpoints directly.
-`BffClientService` stands in for a Backend-for-Frontend that owns
-normalization, aggregation, and polling of the source system. It
-currently reads static JSON fixtures (`useMockFixtures: true`); pointing
-it at a real BFF is a config change — see `CONFIGURATION.md`.
+## 3. Data
 
-### 3.1 Runtime configuration
+```
+backend → BffClientService → PollingDataSource → BoardStore → BoardComponent → modules
+          asks and translates  every few seconds   last good     the only one that
+                                                   values        reads the store
+```
 
-`app.config.ts` uses `provideAppInitializer` to load
-`assets/config.json` via `AppConfigService` before the app renders.
-`BffClientService` (API base URL) and `PollingDataSource` (poll
-interval) both read from `AppConfigService.config()`, not from the
-compiled `environment.ts`. `useMockFixtures` stays a build-time
-`environment.ts` flag; `apiBaseUrl`, `pollIntervalMs`, and the
-`thresholds`, `board` and `modules` blocks are all runtime-editable via
-`assets/config.json`.
-Full instructions in `CONFIGURATION.md`.
+- **The backend is a BFF** (backend for frontend) that does the work of reading the
+  telephony system. The board never talks to that system itself.
+- **Each request can fail alone.** So can its translation: a response of the wrong
+  shape costs only the cards that show it. When every request of a poll fails, the
+  connection counts as lost.
+- **The store knows only the `DataSource` interface**
+  (`core/data-access/data-source.token.ts`). Getting the data over a WebSocket would
+  be another class for that token in `app.config.ts`, and no other change.
+- **Top Agents keeps the best of the day**, which only rises and starts again after 24
+  hours. It is saved in `localStorage`, to survive a refresh. Inbound and outbound
+  each own a `TopAgentTracker`, so that they share nothing.
 
-## 4. Data layer — DataSource abstraction
+## 4. Settings
 
-The store depends only on the `DataSource` interface
-(`core/data-access/data-source.token.ts`). `PollingDataSource` is the
-only implementation today; a future `WebSocketDataSource` is a one-line
-provider swap in `app.config.ts` — nothing in the store, mappers, or
-components changes.
+`AppConfigService` reads `assets/config.json` before the board starts. `parseConfig()`
+turns it into a complete `AppConfig`: it never throws, replaces what is wrong with the
+default and reports it. `toConfigFile()` is its opposite, and writes only what is not
+the default.
 
-## 5. Status/severity policy
+A setting that changes how one module looks goes through `MODULES` and reaches the
+module as an `input()`. How to use the settings is in `CONFIGURATION.md`.
 
-`core/policies/status-thresholds.policy.ts` is the single place
-threshold numbers live (SLA, CSAT, FCR, abandon ratio, wait times,
-etc.), sourced from `assets/config.json`'s `thresholds` block.
-Components call `getSeverity()` / `getInverseSeverity()` /
-`getRatioSeverity()` rather than hardcoding thresholds inline. A missing
-or non-numeric reading is `normal`: unknown is not the same as bad.
+## 5. Severity and old data
+
+`core/policies/status-thresholds.policy.ts` is the only place with limits. Components
+take them from `AppConfigService` and call `getSeverity()`, `getInverseSeverity()` or
+`getRatioSeverity()`. A missing reading is `normal`: unknown is not the same as bad.
 
 What a severity looks like is a separate concern, in
 `shared/severity-visuals.ts` (label, color, background, icon). The
@@ -153,37 +134,23 @@ agent-state equivalent is `shared/status-visuals.ts`. Rules for both:
 
 ### 5.1 Stale data
 
-`core/policies/freshness.policy.ts` decides when data is too old to be
-presented as current: after three missed polls in a row
-(`MISSED_POLLS_BEFORE_STALE`, also the point at which `PollingDataSource`
-reports the connection as lost).
+`core/policies/freshness.policy.ts` decides when data is too old to be presented as
+current: after three missed polls in a row (`MISSED_POLLS_BEFORE_STALE`, also the
+point at which `PollingDataSource` reports the connection as lost).
 
-- `DashboardStoreService.resourceStatus` holds a `ResourceStatus`
-  (`loading`/`fresh`/`stale` plus the time of the last good load) **per
-  resource**, because one endpoint can fail while the rest work.
-- `DashboardComponent` passes each module the status of the resource that
-  feeds it; the two modules with two sources use `combineStatus()`.
-- `PanelComponent` shows it: the numbers stay up, dimmed and without color,
-  and the heading row says since when. `FooterComponent` says "Live, but
-  some data is out of date" rather than plain "Live".
-
-A new module needs a `status` input passed on to its `app-panel`.
+- `BoardStore.statusOf()` gives the status of any set of resources, because one
+  request can fail while the rest work. `BoardComponent` asks it for what `uses` says.
+- `PanelComponent` shows it: the numbers stay up, dimmed and without color, and the
+  heading says since when. The footer says "Live, but some data is out of date".
 
 ## 6. Component design
 
-- Every dashboard module (§1) is a standalone component,
-  `ChangeDetectionStrategy.OnPush`, with signal `input()`s. Only
-  `DashboardComponent` (the shell) reads the store; every other module
-  receives data via inputs.
-- `TopAgentTracker` (`core/state/top-agent-tracker.ts`) is a plain
-  class, not a DI singleton — each Top Inbound/Outbound Agent component
-  constructs and owns its own instance via `TopAgentBase` (see §1), so
-  there's no shared mutable state between the two modules. It tracks a
-  running high-water mark (only rises, resets every 24h) and persists to
-  `localStorage` so a page refresh doesn't lose the day's max.
-- Design tokens (`shared/styles/_tokens.scss`, `_typography.scss`) are
-  the only source of colors/spacing/type — nothing hardcoded
-  per-component. Lengths are in `rem` so that they scale (see §9).
+- Every component is standalone, `OnPush`, and gets its data through signal `input()`s.
+- Colors, spacing and type come from `shared/styles/` only. Lengths are in `rem`, so
+  that they scale (§8).
+- **Top Inbound and Top Outbound Agent are two components in one card.** They share
+  `TopAgentBase`, which needs its `@Directive()`: Angular only registers the `input()`s
+  of a base class that has one. Without it the build fails with `NG8002`.
 
 ### 6.1 Signals gotchas (learned the hard way — see `docs/CHANGELOG.md`)
 
@@ -247,127 +214,84 @@ these are rules, not taste:
 
 ## 7. Testing
 
-Jasmine/Karma specs cover mappers, the severity and freshness policies,
-`TopAgentTracker`/`TopAgentBase`, `AppConfigService`, `PollingDataSource`
-(error/backoff behavior), `DashboardStoreService`, and dashboard
-components. Run with `npm test` (interactive) or `npm run test:ci`
-(headless, CI-friendly, with coverage; fails below the floor in
-`karma.conf.js`). See `SETUP.md` for what's
-real vs. mocked.
+Specs sit next to the code, and use the sample data in `src/app/testing/`. They cover
+the translation of every response, the settings, the policies, the store, every module
+and the editor. `npm run test:ci` fails below the floor in `karma.conf.js`.
 
-CI (`.github/workflows/ci.yml`) runs formatting, lint with no warnings
-allowed, the icon check, tests, a production build that fails above the size
-budgets in `angular.json`, and a check that the built page keeps to its own
-security policy (§13). A separate job fails on any known vulnerability in a
+`app-config.spec.ts` also reads the settings file of every company, so a misspelled
+name fails there and not on the wall.
+
+CI (`.github/workflows/ci.yml`) runs formatting, lint with no warnings allowed, the
+icon check, tests, a production build within the size budgets in `angular.json`, and
+the security check (§12). A separate job fails on any known vulnerability in a
 production package.
 
-## 8. Multi-language (Farsi + English, RTL)
+## 8. Layout: one screen, no scrolling
 
-Built (Transloco + `en`/`fa` translation files + RTL toggle) but not
-wired into this release — the imports and provider are present but
-commented out in `app.config.ts`, which also documents the exact
-3-step re-enable process.
+- The board is exactly as tall as the screen, and nothing on it scrolls.
+- **Everything scales with the screen from one place**: the root font size in
+  `_typography.scss` follows the viewport (18px at 1920x1080, 36px at 4K, never below
+  14px), and every length is in `rem`. A `px` length will look too small on a 4K wall
+  display.
+- **A module either fills or doesn't** (`fill` in `MODULES`). One that fills shares the
+  spare height of its column and has `height: 100%`. The others are as tall as their
+  content and must not have it: it would be a height that depends on itself. The two
+  host styles are `modules/filling-module.scss` and `modules/compact-module.scss`.
+- **Content that depends on the width of its card uses container queries**, not media
+  queries: a queue's card is one of two or one of five, which the screen can't tell.
+  Keep to `inline-size`: a `container-type: size` on the gauges made every tick of the
+  clock lay them out again.
+- **Agent Summary doesn't scroll either.** It measures how many rows fit at their
+  smallest readable height, and a team too big for one column gets more columns with
+  shorter rows. At 1920x1080 one column holds 17 agents, two hold 34 and three hold 51;
+  past that, names are heavily shortened. Rows never shrink below `MIN_ROW_REM`.
+- **Each queue has its own card with its own numbers.** Nothing is added up or averaged
+  across queues.
+- Below 1000px the columns go below each other and the page scrolls. Filling one screen
+  is a promise for wall displays, not phones.
 
-## 9. Layout — one screen, no page scroll
+## 9. The board editor
 
-The dashboard fills exactly one viewport (any HD–4K display) with no
-page-level scrollbar:
+`editor/` makes a `config.json`. It has no server part, on purpose: nothing in it can
+change what is on a wall, so there is nothing to protect with a login.
 
-- `.dashboard { height: 100dvh; overflow: hidden; }` — nothing can grow
-  taller than the viewport.
-- Every row/column uses `fr`/`flex` proportions, not fixed pixels, so
-  the layout reflows correctly at any resolution.
-- **Everything scales with the screen from one place**: the root font size
-  in `_typography.scss` follows the viewport (18px at 1920x1080, 36px at 4K,
-  never below 14px), and all type, spacing and component sizes are in
-  `rem`. A `px` length anywhere on the board will look too small on a 4K
-  wall display.
-- **Content that depends on the card's width uses container queries**, not
-  media queries: `app-panel` is an inline-size container. The same queue
-  card is one of two or one of five, which the screen width can't tell you.
-  Keep to `inline-size`: a `container-type: size` on the gauges made every tick
-  of the header clock restyle and lay them out again.
-- Each panel component declares `:host { display: block; height: 100%; }`
-  so custom elements (which default to `display: inline`) size
-  correctly inside CSS grid/flex. Call Summary Displays, KPI Metrics and Top
-  Agents deliberately do **not** get `height: 100%`, and pass `[fill]="false"`
-  to `app-panel` for the same reason — see `docs/CHANGELOG.md` for the
-  circular-sizing bug that taught us this. They use `display: grid` instead,
-  which lets a card match its neighbours in the row without a height of its own.
-- **Agent Summary** is the one panel with inherently unbounded
-  content. It does **not** scroll. It measures how many rows fit at their
-  smallest readable height, and a team too big for one column gets more
-  columns with a shorter two-line row, so nobody is cut off or left out. At
-  1920x1080 one column holds 17 agents, two hold 34 and three hold 51; past
-  that, names are heavily shortened. Rows never shrink below `MIN_ROW_REM`.
-- Below 1000px width, columns stack to one and page scrolling is
-  re-enabled (the no-scroll guarantee is a desktop/kiosk-monitor
-  promise, not a mobile one). Panels have no height to share out there, so
-  rows that fill a panel need a flex-basis of `auto`, not `0`.
+- **It is loaded with a plain `import()`** in `main.ts`. `@defer` or a router would add
+  more to what every wall display downloads.
+- **The preview is the real board**, at the size in `rem` of a real screen, scaled down.
+  Not a frame: the security policy forbids those, and should.
+- **Every change goes through the file.** The draft is written as `config.json` and read
+  back by `parseConfig()`, the way a wall does it. So the preview and the list of
+  problems can't differ from what happens there.
+- **The forms are drawn from `MODULES` and `LIMITS`.** They know no module by name.
+- **All moves are functions in `layout/layout.ts`**, shared by dragging and by the arrow
+  buttons.
+- Rows and gaps keep their size while something is dragged, because CDK measures the
+  places to drop only once.
 
-Default board (`DEFAULT_BOARD`):
+## 10. Open items
 
-- **Column 1**: Call Summary Displays → Top Agents (Inbound &
-  Outbound, one shared card) → SLA/CSAT gauges → KPI Metrics
-- **Column 2**: One Queue Displays panel per queue (Sales/Support/
-  Billing) → Agent State / Agent of the Month (side by side)
-- **Column 3**: Agent Summary (full height)
+The meaning of these was assumed, because there is no confirmed contract with the
+backend yet. Each has a `PROVISIONAL` comment in the code. Confirm them before go-live:
 
-## 10. Queue Displays — per-queue, not aggregated
+- **FCR**: what counts as resolved (one contact, or the same day), and the field's name.
+- **The queue's wait and talk times**: "Current wait" is taken to be the longest caller
+  waiting right now, "Longest wait" the longest wait so far, and "AVG Talk Time" the
+  average time to handle a call.
+- **SLA of each queue**: the shape of the response.
+- **Total Calls**: which period the totals cover, so the card doesn't say.
+- **The list of queues**: the board shows as many as the backend sends. The sample data
+  has two.
 
-`QueueListComponent` takes a single `Queue` via its `queue` input and
-renders that one queue's own nine parameters (Inbound, Handled, In
-Queue, Abandons, CWD, MAD, ACT, Ready Agents, SLA) straight off the
-input — no cross-queue math. In Queue and CWD ("Current wait") are the
-large figures at the top, because they are what someone can act on now; the
-other seven are a list below, with a bar under the two that are shares of a
-whole (Handled and SLA). `DashboardComponent`
-`@for`-loops `store.queues()` and renders one `app-queue-list` per
-queue, so each queue (Sales/Support/Billing) gets its own panel with its
-own title (`queue.name`). When the card is narrow (three or more queues),
-each value moves below its label.
+## 11. Next steps
 
-This replaces an earlier aggregated design (sum/max/weighted-average
-across all queues into one "Waiting Queue"/"Serving Queue" pair — see
-`docs/CHANGELOG.md` Pass 3–4 and Pass 9) — confirm with the contributor/
-product owner whether dropping the cross-queue aggregation was
-intentional. `Queue`, `CsqDto`, and `queue.mapper.ts` are unaffected;
-this is a presentation-layer change only.
+1. Confirm §10 with the backend team.
+2. Let the editor save: a small service with a login that keeps a draft and the history
+   of each company's `config.json`, and publishes it.
+3. "New card from a metric": a company picks a number, a label and a limit, without
+   code. Never let anyone paste HTML or code into a board.
+4. End-to-end tests against a real backend.
 
-## 11. Open items / documented assumptions
-
-Fields where a name, definition, or acronym meaning was mocked or
-assumed because no real backend contract exists yet. Each is flagged
-with a `PROVISIONAL` comment at its source — confirm with the
-backend/BFF team before go-live:
-
-- **FCR** (`CustomerServiceMetricsDto.fcr`, `ServiceMetrics.fcrPercent`)
-  — no real backend field exists yet; confirm the real definition
-  (single-contact vs. same-day resolution) and field name.
-- **CWD / MAD / ACT** (`QueueTimingStatsDto`) — assumed meanings:
-  - CWD = Current Wait Duration (longest caller waiting right now)
-  - MAD = Max Abandon Duration (longest wait before an abandon)
-  - ACT = Average Call Time (average total handled-call duration)
-
-  Confirm these against the real UCCX/BFF contract.
-
-- **Per-queue SLA** (`CsqDto.serviceMetrics`) — shape is unconfirmed
-  against a real backend.
-- **Total Calls** (`TotalCallSummaryDto`) — which period the totals cover is
-  unconfirmed, so the card doesn't say.
-- **Queue list** — still `Sales`, `Support`, `Billing` from the fixture;
-  confirm the full CSQ list isn't fixed at three.
-
-## 12. Roadmap
-
-1. Confirm the open items in §11 against a real backend contract.
-2. Wire `WebSocketDataSource` once the BFF supports push (§4) — no
-   frontend rework needed beyond the provider swap.
-3. Re-enable Transloco (§8) once language requirements are confirmed.
-4. Add Playwright E2E coverage against a real/staging BFF (current
-   tests cover the mapper/policy/component layer only).
-
-## 13. Security
+## 12. Security
 
 - **The page carries a strict Content Security Policy** (`src/index.html`). It
   may only run code from, and talk to, the server it came from; inline scripts,
@@ -375,10 +299,12 @@ backend/BFF team before go-live:
   text turned into HTML or script, except by Angular's own sanitizer.
 - **Pictures are the one exception** and may come from any server, because the
   address of an agent's photo arrives with the data.
-- **Script and style files have integrity hashes**, so a browser refuses one
-  that was altered after the build.
-- **No runtime package was needed for the design.** Fonts and icons are built
-  into the app; nothing comes from another company's server.
+- **The board's script and style files have integrity hashes**, so a browser refuses one
+  that was altered after the build. The editor's file has none, as it loads later.
+- **Nothing comes from another company's server.** Fonts and icons are built into the
+  app.
+- **`config.json` is data, never code.** Titles are shown as text, and a module can only
+  be one that is in the build.
 - `npm run security:check` fails if a built page breaks the policy, for example
   after an Angular update starts adding an inline script.
 
