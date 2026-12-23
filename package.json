@@ -9,6 +9,7 @@
     "prestart": "npm run icons",
     "start": "ng serve",
     "build": "ng build",
+    "release": "node scripts/release.mjs",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI --code-coverage",
     "icons": "node scripts/build-icons.mjs",
