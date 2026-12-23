@@ -1,5 +1,10 @@
-import { ResourceStatus } from '../models/domain';
-import { combineStatus, FRESH_STATUS, LOADING_STATUS, toResourceStatus } from './freshness.policy';
+import {
+  combineStatus,
+  FRESH_STATUS,
+  LOADING_STATUS,
+  ResourceStatus,
+  toResourceStatus,
+} from './freshness.policy';
 
 describe('freshness.policy', () => {
   const earlier = new Date('2026-07-21T08:00:00Z');
@@ -18,20 +23,20 @@ describe('freshness.policy', () => {
 
   describe('combineStatus', () => {
     it('is fresh when everything is', () => {
-      expect(combineStatus(FRESH_STATUS, FRESH_STATUS)).toEqual(FRESH_STATUS);
+      expect(combineStatus([FRESH_STATUS, FRESH_STATUS])).toEqual(FRESH_STATUS);
     });
 
     it('is stale when any source is, dated by the oldest', () => {
-      expect(combineStatus(FRESH_STATUS, stale(later), stale(earlier))).toEqual(stale(earlier));
+      expect(combineStatus([FRESH_STATUS, stale(later), stale(earlier)])).toEqual(stale(earlier));
     });
 
     it('does not let a source that never loaded mark a healthy one stale', () => {
-      expect(combineStatus(stale(null), FRESH_STATUS)).toEqual(FRESH_STATUS);
+      expect(combineStatus([stale(null), FRESH_STATUS])).toEqual(FRESH_STATUS);
     });
 
     it('reports no data only when nothing has loaded', () => {
-      expect(combineStatus(stale(null), stale(null))).toEqual(stale(null));
-      expect(combineStatus(LOADING_STATUS, LOADING_STATUS)).toEqual(LOADING_STATUS);
+      expect(combineStatus([stale(null), stale(null)])).toEqual(stale(null));
+      expect(combineStatus([LOADING_STATUS, LOADING_STATUS])).toEqual(LOADING_STATUS);
     });
   });
 });

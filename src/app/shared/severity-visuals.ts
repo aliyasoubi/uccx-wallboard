@@ -1,4 +1,4 @@
-import { Severity } from '../core/models/domain';
+import { Severity } from '../core/models';
 
 export interface SeverityVisual {
   label: string;

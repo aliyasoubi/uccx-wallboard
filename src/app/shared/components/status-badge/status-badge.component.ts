@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { AgentStatus } from '../../../core/models/domain';
+import { AgentStatus } from '../../../core/models';
 import { AGENT_STATUS_VISUALS } from '../../status-visuals';
 
 @Component({

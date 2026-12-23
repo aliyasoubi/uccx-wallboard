@@ -1,0 +1,73 @@
+// The board fills exactly one screen and nothing on it scrolls. Every length is in
+// rem, and the size of a rem follows the screen (_typography.scss), so a 4K display
+// shows the same board as a 1080p one, twice as large.
+:host {
+  --board-gap: var(--space-3);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--board-gap);
+  height: 100dvh;
+  padding: var(--space-3) var(--space-4);
+  overflow: hidden;
+}
+
+.columns {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: var(--column-widths);
+  gap: var(--board-gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--board-gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+// As tall as its content, unless a module in it fills (core/config/modules.ts). Then
+// it takes the height that is left.
+//
+// Its modules, and each queue's card, become equal columns. Never `auto-fit` with a
+// minimum width here: that put two queues below each other, each with half the
+// height, and cut off their last values.
+.row {
+  flex: 0 0 auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--board-gap);
+  min-height: 0;
+
+  > * {
+    min-width: 0;
+    min-height: 0;
+  }
+}
+
+.row--fill {
+  flex: 1 1 auto;
+}
+
+// Too narrow for columns next to each other. They go below each other instead, and
+// the page scrolls: filling one screen is a promise for wall displays, not phones.
+@media (max-width: 1000px) {
+  :host {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .row {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+}

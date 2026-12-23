@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { AgentStateSummary, AgentStatus } from '../../../core/models/domain';
+import { AgentStateSummary, AgentStatus } from '../../../core/models';
 import { AGENT_STATUS_VISUALS } from '../../status-visuals';
 
 interface Segment {
@@ -28,7 +28,7 @@ const STATES = [
   styleUrl: './agent-state-donut.component.scss',
 })
 export class AgentStateDonutComponent {
-  readonly summary = input<AgentStateSummary | null>(null);
+  readonly summary = input<AgentStateSummary>();
 
   readonly total = computed(() => {
     const s = this.summary();

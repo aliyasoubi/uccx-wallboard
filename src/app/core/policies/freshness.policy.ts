@@ -1,17 +1,22 @@
-import { ResourceStatus } from '../models/domain';
-
-// Consecutive missed polls before data stops being presented as current. One
-// number for both a single dead endpoint (DashboardStoreService) and a full
-// outage (PollingDataSource): a missed beat or two is a blip, not an outage.
-export const MISSED_POLLS_BEFORE_STALE = 3;
-
-export const FRESH_STATUS: ResourceStatus = { freshness: 'fresh', lastUpdated: null };
-export const LOADING_STATUS: ResourceStatus = { freshness: 'loading', lastUpdated: null };
+/** How current the data behind a card is. */
+export interface ResourceStatus {
+  freshness: 'loading' | 'fresh' | 'stale';
+  /** For stale data, when it was last right. Null if it never loaded. */
+  lastUpdated: Date | null;
+}
 
 export interface ResourceHealth {
   missedPolls: number;
   lastUpdated: Date | null;
 }
+
+// How many polls in a row have to fail before old numbers stop passing for current
+// ones. The same for one failing request and for a lost connection.
+export const MISSED_POLLS_BEFORE_STALE = 3;
+
+export const NEVER_LOADED: ResourceHealth = { missedPolls: 0, lastUpdated: null };
+export const FRESH_STATUS: ResourceStatus = { freshness: 'fresh', lastUpdated: null };
+export const LOADING_STATUS: ResourceStatus = { freshness: 'loading', lastUpdated: null };
 
 export function toResourceStatus(health: ResourceHealth, offline: boolean): ResourceStatus {
   if (offline || health.missedPolls >= MISSED_POLLS_BEFORE_STALE) {
@@ -20,18 +25,17 @@ export function toResourceStatus(health: ResourceHealth, offline: boolean): Reso
   return health.lastUpdated ? FRESH_STATUS : LOADING_STATUS;
 }
 
-// For a panel fed by several resources. Any outdated value on screen makes the
-// panel stale, dated by the oldest one. A resource that never loaded already
-// shows as "—" in its own cell, so it doesn't mark its healthy neighbours stale.
-export function combineStatus(first: ResourceStatus, ...rest: ResourceStatus[]): ResourceStatus {
-  const all = [first, ...rest];
-  const outdated = all
-    .filter((s) => s.freshness === 'stale' && s.lastUpdated)
+// For a card with data from several requests. One outdated value makes it stale,
+// dated by the oldest. Data that never loaded shows as "—" in its own place and
+// doesn't make the numbers next to it stale.
+export function combineStatus(statuses: ResourceStatus[]): ResourceStatus {
+  const outdated = statuses
+    .filter((status) => status.freshness === 'stale' && status.lastUpdated)
     .sort((a, b) => a.lastUpdated!.getTime() - b.lastUpdated!.getTime());
   return (
     outdated[0] ??
-    all.find((s) => s.freshness === 'fresh') ??
-    all.find((s) => s.freshness === 'stale') ??
-    first
+    statuses.find((status) => status.freshness === 'fresh') ??
+    statuses.find((status) => status.freshness === 'stale') ??
+    LOADING_STATUS
   );
 }

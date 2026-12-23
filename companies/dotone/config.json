@@ -1,4 +1,5 @@
 {
+  "title": "DotOne Trip Wallboard",
   "apiBaseUrl": "/api/v1/wallboard",
   "pollIntervalMs": 1000,
   "board": {

@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ResourceStatus } from '../../../core/models/domain';
-import { FRESH_STATUS } from '../../../core/policies/freshness.policy';
+import { FRESH_STATUS, ResourceStatus } from '../../../core/policies/freshness.policy';
 
 // The card every dashboard module renders inside: surface, heading row, and
 // the loading / empty / stale states, so no module styles or words its own.

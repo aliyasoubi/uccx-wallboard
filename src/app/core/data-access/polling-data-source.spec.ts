@@ -3,12 +3,12 @@ import { Subject, of, throwError } from 'rxjs';
 import { PollingDataSource } from './polling-data-source';
 import { BffClientService } from './bff-client.service';
 import { AppConfigService } from '../config/app-config.service';
-import { AppConfig } from '../config/app-config.model';
+import { AppConfig } from '../config/app-config';
 import { ConnectionState } from './data-source.token';
-import { DashboardSnapshot } from '../models/domain';
+import { Snapshot } from './resources';
 
 describe('PollingDataSource', () => {
-  const dummySnapshot = {} as DashboardSnapshot;
+  const dummySnapshot = {} as Snapshot;
   let fetchSnapshotSpy: jasmine.Spy;
   let dataSource: PollingDataSource;
 
@@ -34,14 +34,12 @@ describe('PollingDataSource', () => {
   });
 
   afterEach(() => {
-    // Stop the interval so no test leaks a pending timer into the next one.
-    dataSource?.ngOnDestroy();
     jasmine.clock().uninstall();
   });
 
   it('fetches immediately on subscribe rather than waiting a full interval', () => {
     setup(1000);
-    const snapshots: DashboardSnapshot[] = [];
+    const snapshots: Snapshot[] = [];
     const sub = dataSource.updates$.subscribe((s) => snapshots.push(s));
 
     jasmine.clock().tick(0);
@@ -115,7 +113,7 @@ describe('PollingDataSource', () => {
     );
 
     const states: ConnectionState[] = [];
-    const snapshots: DashboardSnapshot[] = [];
+    const snapshots: Snapshot[] = [];
     const subState = dataSource.connectionState$.subscribe((s) => states.push(s));
     const subUpdates = dataSource.updates$.subscribe((s) => snapshots.push(s));
 
@@ -140,10 +138,10 @@ describe('PollingDataSource', () => {
   // "Live" indefinitely without ever actually receiving new data.
   it('does not cancel an in-flight fetch when the next poll tick fires (exhaustMap, not switchMap)', () => {
     setup(1000);
-    const slowFetch = new Subject<DashboardSnapshot>();
+    const slowFetch = new Subject<Snapshot>();
     fetchSnapshotSpy.and.callFake(() => slowFetch.asObservable());
 
-    const snapshots: DashboardSnapshot[] = [];
+    const snapshots: Snapshot[] = [];
     const sub = dataSource.updates$.subscribe((s) => snapshots.push(s));
 
     jasmine.clock().tick(0); // tick #1 starts the slow fetch
@@ -170,7 +168,7 @@ describe('PollingDataSource', () => {
   // with no path back to "error" and no way to recover.
   it('times out a fetch that never resolves, so it does not block all future ticks forever', () => {
     setup(1000);
-    fetchSnapshotSpy.and.callFake(() => new Subject<DashboardSnapshot>().asObservable());
+    fetchSnapshotSpy.and.callFake(() => new Subject<Snapshot>().asObservable());
     spyOn(console, 'error');
 
     const states: ConnectionState[] = [];

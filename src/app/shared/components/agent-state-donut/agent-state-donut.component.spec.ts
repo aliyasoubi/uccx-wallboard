@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AgentStateDonutComponent } from './agent-state-donut.component';
-import { AgentStatus } from '../../../core/models/domain';
+import { AgentStatus } from '../../../core/models';
 import { AGENT_STATUS_VISUALS } from '../../status-visuals';
 
 describe('AgentStateDonutComponent', () => {

@@ -1,7 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ResourceStatus } from '../../../core/models/domain';
-import { FRESH_STATUS, LOADING_STATUS } from '../../../core/policies/freshness.policy';
+import {
+  FRESH_STATUS,
+  LOADING_STATUS,
+  ResourceStatus,
+} from '../../../core/policies/freshness.policy';
 import { PanelComponent } from './panel.component';
 
 @Component({

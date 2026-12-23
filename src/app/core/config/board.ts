@@ -1,29 +1,6 @@
-import { ResourceKey } from '../models/domain';
-
-interface BoardModule {
-  /** The data it shows. Decides what is requested, and when its card is stale. */
-  uses: ResourceKey[];
-  /** True to share the column's spare height, false to be as tall as its content. */
-  fill: boolean;
-}
-
-// Every module a board can show, by the name used in assets/config.json. To add
-// one: list it here, then give it a @case in dashboard.component.html. The build
-// fails until both are done.
-export const BOARD_MODULES = {
-  'calls-summary': { uses: ['callSummary', 'outboundStats'], fill: false },
-  'top-agents': { uses: ['agents'], fill: false },
-  sla: { uses: ['serviceMetrics'], fill: true },
-  csat: { uses: ['serviceMetrics'], fill: true },
-  kpi: { uses: ['callSummary', 'serviceMetrics'], fill: false },
-  queues: { uses: ['queues'], fill: true },
-  'agent-state': { uses: ['agentStateSummary'], fill: false },
-  'agent-of-month': { uses: ['agentsOfMonth'], fill: false },
-  'call-totals': { uses: ['totalCallSummary'], fill: false },
-  'agent-summary': { uses: ['agents'], fill: true },
-} satisfies Record<string, BoardModule>;
-
-export type ModuleName = keyof typeof BOARD_MODULES;
+import { ResourceKey } from '../data-access/resources';
+import { MODULE_NAMES, ModuleName, moduleInfo } from './modules';
+import { Report, toList, toObject } from './parsing';
 
 export interface BoardColumn {
   /** Relative to the other columns: 2 is twice as wide as 1. */
@@ -44,55 +21,57 @@ export const DEFAULT_BOARD: Board = {
   ],
 };
 
-export function resourcesOn(board: Board): Set<ResourceKey> {
-  const modules = board.columns.flatMap((column) => column.rows.flat());
-  return new Set(modules.flatMap((name): ResourceKey[] => BOARD_MODULES[name].uses));
+export function modulesOn(board: Board): ModuleName[] {
+  return board.columns.flatMap((column) => column.rows.flat());
 }
 
-// config.json is edited by hand, so nothing in it is trusted: a mistake costs
-// the one module or width it is in, and the rest of the board still shows.
-export function parseBoard(raw: unknown): Board {
+/** The data that the modules on the board show. */
+export function resourcesOn(board: Board): Set<ResourceKey> {
+  return new Set(modulesOn(board).flatMap((name) => moduleInfo(name).uses));
+}
+
+/** The "board" block of a config file. */
+export function parseBoard(raw: unknown, report: Report): Board {
   if (raw === undefined) return DEFAULT_BOARD;
 
-  const columns = toArray((raw as { columns?: unknown } | null)?.columns)
-    .map(parseColumn)
+  const placed = new Set<unknown>();
+  const place = (name: unknown): name is ModuleName => {
+    if (!MODULE_NAMES.includes(name as ModuleName)) {
+      report(
+        `board has an unknown module ${JSON.stringify(name)}, which is left out. ` +
+          `Known: ${MODULE_NAMES.join(', ')}`,
+      );
+      return false;
+    }
+    if (placed.has(name)) {
+      report(`board has ${JSON.stringify(name)} twice, so only the first one shows`);
+      return false;
+    }
+    placed.add(name);
+    return true;
+  };
+
+  const columns = toList(toObject(raw, 'board', report)['columns'])
+    .map((value): BoardColumn => {
+      const column = toObject(value, 'A column of the board', report);
+      return {
+        width: parseWidth(column['width'], report),
+        // A row is a list of modules, or just the name when it holds only one.
+        rows: toList(column['rows'])
+          .map((row) => [row].flat().filter(place))
+          .filter((row) => row.length > 0),
+      };
+    })
     .filter((column) => column.rows.length > 0);
   if (columns.length > 0) return { columns };
 
-  console.warn('[AppConfigService] Ignoring board, it has no modules to show. Using the default');
+  report('board has no modules to show, so the default board is used');
   return DEFAULT_BOARD;
 }
 
-function parseColumn(raw: unknown): BoardColumn {
-  const column = raw as { width?: unknown; rows?: unknown } | null;
-  return {
-    width: validWidth(column?.width),
-    // A row is a list of modules, or just the name when it holds only one.
-    rows: toArray(column?.rows)
-      .map((row) => [row].flat().filter(isModuleName))
-      .filter((row) => row.length > 0),
-  };
-}
-
-function toArray(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : [];
-}
-
-function validWidth(value: unknown): number {
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value;
-  if (value !== undefined) {
-    console.warn(
-      `[AppConfigService] Ignoring invalid board column width (${JSON.stringify(value)}), using 1`,
-    );
-  }
+function parseWidth(raw: unknown, report: Report): number {
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) return raw;
+  if (raw !== undefined)
+    report(`A column width of ${JSON.stringify(raw)} is not possible, so it is 1`);
   return 1;
-}
-
-function isModuleName(value: unknown): value is ModuleName {
-  if (typeof value === 'string' && Object.hasOwn(BOARD_MODULES, value)) return true;
-  console.warn(
-    `[AppConfigService] Ignoring unknown board module ${JSON.stringify(value)}. ` +
-      `Available: ${Object.keys(BOARD_MODULES).join(', ')}`,
-  );
-  return false;
 }

@@ -1,0 +1,26 @@
+<app-panel
+  [heading]="heading()"
+  icon="ti-trophy"
+  [status]="status()"
+  [emptyText]="winners().length === 0 ? 'No winner yet' : ''"
+>
+  <!-- In order of rank here, so it is read out that way. The podium puts the
+       first place in the middle. -->
+  <ol class="winners" [class.podium]="winners().length > 1">
+    @for (agent of winners(); track agent.agentId) {
+      <li class="winner">
+        <div class="portrait">
+          <app-avatar
+            [size]="$first ? 'lg' : 'md'"
+            [name]="agent.name"
+            [photoUrl]="agent.photoUrl"
+          />
+          @if (winners().length > 1) {
+            <span class="rank">{{ $index + 1 }}</span>
+          }
+        </div>
+        <span class="name" dir="auto">{{ agent.name ?? '—' }}</span>
+      </li>
+    }
+  </ol>
+</app-panel>

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Severity } from '../../../core/models/domain';
+import { Severity } from '../../../core/models';
 import { SEVERITY_VISUALS } from '../../severity-visuals';
 
 @Component({
@@ -13,7 +13,6 @@ export class MetricTileComponent {
   readonly value = input.required<string | number>();
   /** Drives color from the shared severity map, nothing hardcoded per call site. */
   readonly severity = input<Severity>('normal');
-  readonly size = input<'md' | 'lg'>('md');
   /** Optional Tabler icon class (e.g. 'ti-phone-incoming'). */
   readonly icon = input<string>('');
   /** Icon color while severity is normal. Not a severity token: those mean "needs attention". */

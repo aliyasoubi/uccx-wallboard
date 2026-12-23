@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ResourceStatus, Severity } from '../../../core/models/domain';
-import { FRESH_STATUS } from '../../../core/policies/freshness.policy';
+import { Severity } from '../../../core/models';
+import { FRESH_STATUS, ResourceStatus } from '../../../core/policies/freshness.policy';
 import { getInverseSeverity, Thresholds } from '../../../core/policies/status-thresholds.policy';
 import { SEVERITY_VISUALS } from '../../severity-visuals';
 import { MeterComponent } from '../meter/meter.component';

@@ -1,4 +1,4 @@
-import { AgentStatus } from '../core/models/domain';
+import { AgentStatus } from '../core/models';
 
 export interface StatusVisual {
   label: string;

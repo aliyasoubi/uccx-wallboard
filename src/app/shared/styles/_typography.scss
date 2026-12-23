@@ -22,7 +22,6 @@
   --font-size-heading: 1.2rem;
   --font-size-title: 1.75rem;
   --font-size-metric: 2.5rem;
-  --font-size-metric-lg: 3.25rem;
 }
 
 // The whole board scales with the screen from here. All type, spacing and
@@ -34,7 +33,7 @@
 // keeps the no-scroll layout inside the screen on wide and tall displays alike.
 // The 14px floor covers small screens, and is also what lets browser zoom
 // still enlarge the text. Below 1000px the layout stacks and scrolls (see
-// dashboard.component.scss), so ordinary browser sizing applies there.
+// board.component.scss), so ordinary browser sizing applies there.
 @media (min-width: 1001px) {
   :root {
     font-size: max(14px, min(0.9375vw, 1.6667vh));

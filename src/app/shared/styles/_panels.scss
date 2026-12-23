@@ -23,11 +23,3 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
-// The minimum has to stay under a quarter of column 1. A larger one wraps
-// Calls Summary onto a second row and starves the gauges below it.
-@mixin tile-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
-  gap: var(--space-3);
-}

@@ -1,10 +1,16 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { DashboardComponent } from './features/dashboard/dashboard.component';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { BoardComponent } from './board/board.component';
+import { AppConfigService } from './core/config/app-config.service';
 
 @Component({
   selector: 'app-root',
-  imports: [DashboardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<app-dashboard />`,
+  imports: [BoardComponent],
+  template: '<app-board />',
 })
-export class AppComponent {}
+export class AppComponent {
+  constructor() {
+    inject(Title).setTitle(inject(AppConfigService).config().title);
+  }
+}

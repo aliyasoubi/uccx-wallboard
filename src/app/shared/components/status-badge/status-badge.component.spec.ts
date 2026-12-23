@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StatusBadgeComponent } from './status-badge.component';
-import { AgentStatus } from '../../../core/models/domain';
+import { AgentStatus } from '../../../core/models';
 import { AGENT_STATUS_VISUALS } from '../../status-visuals';
 
 describe('StatusBadgeComponent', () => {

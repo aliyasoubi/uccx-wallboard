@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Severity } from '../../../core/models/domain';
+import { Severity } from '../../../core/models';
 
 // A semicircular dial.
 //

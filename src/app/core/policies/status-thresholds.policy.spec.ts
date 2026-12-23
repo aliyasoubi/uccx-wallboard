@@ -1,8 +1,8 @@
 import {
+  DEFAULT_STATUS_THRESHOLDS,
   getInverseSeverity,
   getRatioSeverity,
   getSeverity,
-  DEFAULT_STATUS_THRESHOLDS,
 } from './status-thresholds.policy';
 
 describe('status-thresholds.policy', () => {
@@ -74,7 +74,7 @@ describe('status-thresholds.policy', () => {
   });
 
   it('treats a missing reading as normal in every direction, since unknown is not bad', () => {
-    for (const missing of [null, undefined, NaN] as unknown as number[]) {
+    for (const missing of [null, undefined, NaN]) {
       expect(getSeverity(missing, { warning: 30, critical: 60 })).toBe('normal');
       expect(getInverseSeverity(missing, { warning: 80, critical: 50 })).toBe('normal');
       expect(getRatioSeverity(missing, 100, { warning: 0.05, critical: 0.1 })).toBe('normal');
