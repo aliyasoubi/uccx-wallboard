@@ -1,10 +1,13 @@
 <div class="panel">
-  <app-meter
+  <app-threshold-gauge
     label="CSAT"
     icon="ti-mood-smile"
     [value]="hasData() ? metrics()!.csatScore : 0"
     [max]="maxScore"
     [displayValue]="displayValue()"
-    [colorVar]="csatColor()"
+    [thresholds]="thresholds()"
+    direction="higher-is-better"
+    [severity]="csatSeverity()"
+    [hasData]="hasData()"
   />
 </div>

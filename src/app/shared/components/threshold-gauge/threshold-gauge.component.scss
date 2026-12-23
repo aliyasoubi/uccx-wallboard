@@ -1,0 +1,89 @@
+// display:block + width/height:100% so this fills its flex/grid cell
+// (custom elements default to inline). Width matters here specifically
+// because the parent `.panel` is a row flexbox with `justify-content:
+// center` — without an explicit width this host shrinks to its own content
+// (the "SLA"/"CSAT" label's few characters) instead of filling the panel.
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: var(--space-1);
+}
+
+.gauge-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+}
+
+.gauge-icon {
+  font-size: 1em;
+}
+
+// Width-driven sizing only: an `aspect-ratio`'d SVG needs just a definite
+// width, not the height-from-parent-plus-aspect-ratio dance the old
+// full-ring meter needed (see docs/CHANGELOG.md for the regression that
+// caused) — a half-circle is naturally shorter than it is wide, so it fits
+// a variable-height flex row without fighting it.
+.gauge-body {
+  position: relative;
+  width: min(100%, 260px);
+  container-type: inline-size;
+}
+
+.gauge-svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+}
+
+.zone-arc {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.marker {
+  stroke: var(--color-surface-1);
+  stroke-width: 2;
+  transition:
+    cx var(--motion-medium) var(--motion-easing),
+    cy var(--motion-medium) var(--motion-easing);
+}
+
+.gauge-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  // Pulls the readout up against the arc's flat baseline instead of
+  // leaving the dead space a full 2:1 box would put below a half circle.
+  margin-top: calc(-1 * var(--space-3));
+}
+
+.gauge-value {
+  font-family: var(--font-family-mono);
+  font-weight: 600;
+  font-size: clamp(1rem, 13cqw, 1.75rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge-status {
+  font-size: clamp(0.6rem, 5cqw, 0.75rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}

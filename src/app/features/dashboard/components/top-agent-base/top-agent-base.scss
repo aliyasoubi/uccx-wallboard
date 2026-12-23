@@ -7,6 +7,10 @@
 }
 
 .panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-2);
   background: var(--color-surface-1);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -20,46 +24,129 @@
   overflow: hidden;
 }
 
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title-icon-wrap {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-elevated);
+  border-radius: var(--radius-sm);
+}
+
+.title-icon {
+  font-size: 1rem;
+}
+
 // --font-size-label, matching Agent of the Month's eyebrow: at heading size
 // "Top Inbound Agent" wrapped to two lines in this narrow panel and pushed
 // the card 15px past its cell. It's a label anyway — the count below is the
 // hero, and the two "top agent" cards now read consistently.
 .title {
-  margin: 0 0 var(--space-1);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-label);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   color: var(--color-text-secondary);
 }
 
-.title-icon {
-  font-size: 1em;
+.leader {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.agent-avatar {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-elevated);
+  background: var(--color-status-accent-bg);
+  color: var(--color-status-accent);
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.agent-info,
+.score {
+  min-width: 0;
+}
+
+.agent-name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.agent-meta,
+.unit {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+}
+
+.agent-meta {
+  margin: 2px 0 0;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
 }
 
 .value {
-  margin: 0;
   font-family: var(--font-family-mono);
-  font-size: var(--font-size-metric);
+  font-size: clamp(1.45rem, 2.1vw, var(--font-size-metric));
   // The default line box on a 35px metric adds ~7px of leading this panel
   // doesn't have to spare at 1280x720; a single number needs no leading.
-  line-height: 1.1;
-  font-weight: 600;
+  line-height: 1;
+  font-weight: 700;
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
 }
 
-.agent-name {
-  margin: 2px 0 0;
-  font-size: var(--font-size-body);
-  color: var(--color-text-primary);
+.unit {
+  margin-top: 2px;
+}
+
+.empty-state {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+
+  i {
+    font-size: 1.1rem;
+  }
 }
 
 .empty {
   margin: 0;
   font-size: var(--font-size-body);
-  color: var(--color-text-muted);
 }

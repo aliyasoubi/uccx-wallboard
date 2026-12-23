@@ -1,4 +1,4 @@
-import { Directive, effect, input, signal } from '@angular/core';
+import { Directive, computed, effect, input, signal } from '@angular/core';
 import { Agent } from '../../../../core/models/domain';
 import {
   AgentMetricSource,
@@ -40,6 +40,17 @@ export abstract class TopAgentBase {
 
   private readonly _top = signal<TopAgentSnapshot | null>(null);
   readonly top = this._top.asReadonly();
+
+  readonly initials = computed(() => {
+    const name = this.top()?.agentName;
+    if (!name) return '?';
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join('');
+  });
 
   private trackerInstance: TopAgentTracker | null = null;
 

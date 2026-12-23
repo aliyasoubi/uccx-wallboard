@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ServiceMetrics } from '../../../../core/models/domain';
-import { MeterComponent } from '../../../../shared/components';
+import { ThresholdGaugeComponent } from '../../../../shared/components';
 import { getInverseSeverity } from '../../../../core/policies/status-thresholds.policy';
 import { AppConfigService } from '../../../../core/config/app-config.service';
 
@@ -11,7 +11,7 @@ import { AppConfigService } from '../../../../core/config/app-config.service';
   selector: 'app-customer-satisfaction-gauge',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MeterComponent],
+  imports: [ThresholdGaugeComponent],
   templateUrl: './customer-satisfaction-gauge.component.html',
   styleUrl: './customer-satisfaction-gauge.component.scss',
 })
@@ -33,24 +33,11 @@ export class CustomerSatisfactionGaugeComponent {
     this.hasData() ? this.metrics()!.csatScore.toFixed(1) : '—',
   );
 
+  readonly thresholds = computed(() => this.appConfig.config().thresholds.csatScore);
+
   // Lower is worse for CSAT, so getInverseSeverity (mirrors slaSeverity).
   readonly csatSeverity = computed(() => {
     if (!this.hasData()) return 'normal' as const;
-    return getInverseSeverity(
-      this.metrics()!.csatScore,
-      this.appConfig.config().thresholds.csatScore,
-    );
-  });
-
-  readonly csatColor = computed(() => {
-    if (!this.hasData()) return 'var(--color-text-muted)';
-    switch (this.csatSeverity()) {
-      case 'critical':
-        return 'var(--color-status-critical)';
-      case 'warning':
-        return 'var(--color-status-warning)';
-      default:
-        return 'var(--color-status-accent)';
-    }
+    return getInverseSeverity(this.metrics()!.csatScore, this.thresholds());
   });
 }

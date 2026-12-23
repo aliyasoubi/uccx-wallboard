@@ -39,10 +39,11 @@ describe('SlaGaugeComponent', () => {
     expect(component.slaSeverity()).toBe('critical');
   });
 
-  it('maps severity to the matching color token', () => {
+  it('passes severity through to the gauge, which maps it to the matching color token', () => {
     fixture.componentRef.setInput('metrics', { ...metrics, slaPercent: 40 });
     fixture.detectChanges();
-    expect(component.slaColor()).toBe('var(--color-status-critical)');
+    const value: HTMLElement = fixture.nativeElement.querySelector('.gauge-value');
+    expect(value.style.color).toBe('var(--color-status-critical)');
   });
 
   // Regression guard: the template calls slaPercent.toFixed(1), which throws
@@ -56,7 +57,8 @@ describe('SlaGaugeComponent', () => {
       });
       expect(() => fixture.detectChanges()).not.toThrow();
       expect(component.hasData()).toBeFalse();
-      expect(component.slaColor()).toBe('var(--color-text-muted)');
+      const value: HTMLElement = fixture.nativeElement.querySelector('.gauge-value');
+      expect(value.style.color).toBe('var(--color-text-muted)');
       expect(fixture.nativeElement.textContent).toContain('—');
       expect(fixture.nativeElement.textContent).not.toContain('NaN');
     }

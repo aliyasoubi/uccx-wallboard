@@ -1,0 +1,42 @@
+<div class="gauge">
+  <div class="gauge-header">
+    @if (icon()) {
+      <i class="ti {{ icon() }} gauge-icon" [style.color]="iconColorVar()" aria-hidden="true"></i>
+    }
+    <span class="gauge-label">{{ label() }}</span>
+  </div>
+
+  <div
+    class="gauge-body"
+    role="meter"
+    [attr.aria-label]="label()"
+    [attr.aria-valuemin]="min()"
+    [attr.aria-valuemax]="max()"
+    [attr.aria-valuenow]="value()"
+    [attr.aria-valuetext]="ariaValueText()"
+  >
+    <svg [attr.viewBox]="viewBox" class="gauge-svg" aria-hidden="true">
+      @for (zone of zones(); track zone.key) {
+        <path
+          class="zone-arc"
+          [attr.d]="zone.path"
+          [attr.stroke-width]="strokeWidth"
+          [style.stroke]="zone.colorVar"
+        />
+      }
+      <circle
+        class="marker"
+        [attr.cx]="markerPoint().x"
+        [attr.cy]="markerPoint().y"
+        r="7"
+        [style.fill]="markerColor()"
+      />
+    </svg>
+    <div class="gauge-readout">
+      <span class="gauge-value" [style.color]="markerColor()">{{ displayValue() || value() }}</span>
+      @if (statusLabel()) {
+        <span class="gauge-status" [style.color]="markerColor()">{{ statusLabel() }}</span>
+      }
+    </div>
+  </div>
+</div>

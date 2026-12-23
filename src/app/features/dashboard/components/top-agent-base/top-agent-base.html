@@ -1,12 +1,27 @@
 <div class="panel">
-  <p class="title">
-    <i class="ti {{ icon }} title-icon" [style.color]="iconColorVar" aria-hidden="true"></i>{{ title
-    }}
-  </p>
+  <div class="panel-head">
+    <span class="title-icon-wrap">
+      <i class="ti {{ icon }} title-icon" [style.color]="iconColorVar" aria-hidden="true"></i>
+    </span>
+    <p class="title">{{ title }}</p>
+  </div>
+
   @if (top(); as leader) {
-  <p class="value">{{ leader.value }}</p>
-  <p class="agent-name">{{ leader.agentName }}</p>
+  <div class="leader">
+    <div class="agent-avatar" aria-hidden="true">{{ initials() }}</div>
+    <div class="agent-info">
+      <p class="agent-name">{{ leader.agentName }}</p>
+      <p class="agent-meta">Calls handled</p>
+    </div>
+    <div class="score">
+      <span class="value">{{ leader.value }}</span>
+      <span class="unit">calls</span>
+    </div>
+  </div>
   } @else {
-  <p class="empty">No data yet</p>
+  <div class="empty-state">
+    <i class="ti ti-user-off" aria-hidden="true"></i>
+    <p class="empty">No data yet</p>
+  </div>
   }
 </div>

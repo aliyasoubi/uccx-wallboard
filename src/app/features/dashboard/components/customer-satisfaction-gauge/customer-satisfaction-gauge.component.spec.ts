@@ -41,7 +41,8 @@ describe('CustomerSatisfactionGaugeComponent', () => {
       fixture.detectChanges();
       expect(component.hasData()).toBeFalse();
       expect(component.displayValue()).toBe('—');
-      expect(component.csatColor()).toBe('var(--color-text-muted)');
+      const value: HTMLElement = fixture.nativeElement.querySelector('.gauge-value');
+      expect(value.style.color).toBe('var(--color-text-muted)');
       expect(fixture.nativeElement.textContent).not.toContain('0.0');
       expect(fixture.nativeElement.textContent).not.toContain('NaN');
     }
@@ -54,20 +55,25 @@ describe('CustomerSatisfactionGaugeComponent', () => {
     expect(component.displayValue()).toBe('0.0');
   });
 
-  // Regression guard: CSAT previously rendered a fixed accent blue no matter
-  // the value, so a genuinely poor score looked identical to a great one.
-  it('colors a healthy CSAT score with the accent token', () => {
+  // Regression guard: CSAT used to render a fixed accent blue no matter the
+  // value (a genuinely poor score looked identical to a great one), while
+  // SLA beside it already used green/amber/red. Both gauges now share the
+  // same status-color mapping (see ThresholdGaugeComponent) — CSAT's accent
+  // blue survives only on the icon, as an identity color, not a status one.
+  it('colors a healthy CSAT score with the shared normal/green status token, not a fixed accent', () => {
     fixture.componentRef.setInput('metrics', { ...metrics, csatScore: 4.6 }); // above the 4.0 warning floor
     fixture.detectChanges();
     expect(component.csatSeverity()).toBe('normal');
-    expect(component.csatColor()).toBe('var(--color-status-accent)');
+    const value: HTMLElement = fixture.nativeElement.querySelector('.gauge-value');
+    expect(value.style.color).toBe('var(--color-status-normal)');
   });
 
   it('flags warning severity between the warning and critical floors', () => {
     fixture.componentRef.setInput('metrics', { ...metrics, csatScore: 3.8 }); // default: warning 4.0, critical 3.5
     fixture.detectChanges();
     expect(component.csatSeverity()).toBe('warning');
-    expect(component.csatColor()).toBe('var(--color-status-warning)');
+    const value: HTMLElement = fixture.nativeElement.querySelector('.gauge-value');
+    expect(value.style.color).toBe('var(--color-status-warning)');
   });
 
   it('flags critical severity at or below the critical floor, including a genuine 0.0', () => {
@@ -75,7 +81,8 @@ describe('CustomerSatisfactionGaugeComponent', () => {
       fixture.componentRef.setInput('metrics', { ...metrics, csatScore: score });
       fixture.detectChanges();
       expect(component.csatSeverity()).toBe('critical');
-      expect(component.csatColor()).toBe('var(--color-status-critical)');
+      const value: HTMLElement = fixture.nativeElement.querySelector('.gauge-value');
+      expect(value.style.color).toBe('var(--color-status-critical)');
     }
   });
 

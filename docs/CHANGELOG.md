@@ -678,3 +678,47 @@ previously flagged and deferred.
 
 Verified with `npm run test:ci` (190/190 passing), `npm run lint`,
 `npm run format:check`, and a production build.
+
+## Pass 15 — Threshold gauge redesign for SLA/CSAT
+
+The SLA/CSAT panels used a full-circle progress ring (`MeterComponent`) —
+visually indistinguishable from a download-progress indicator, even
+though SLA/CSAT are measurements against operational thresholds, not a
+percentage of a task completed. Replaced it with `ThresholdGaugeComponent`
+(`shared/components/threshold-gauge/`), a semi-circular gauge with three
+fixed critical/warning/normal color zones sized from the caller's
+`Thresholds`, a marker at the current value, and both a big numeric
+readout and a textual status word (Good/Warning/Critical) — severity is
+never conveyed by color alone. The gauge body exposes `role="meter"` with
+`aria-valuemin/max/now/text`; its SVG is `aria-hidden`, since it's purely
+decorative once the ARIA meter carries the semantics. `MeterComponent` had
+no other callers, so it was deleted rather than kept alongside the
+replacement.
+
+No SLA/CSAT knowledge lives in the new shared component — `SlaGaugeComponent`
+and `CustomerSatisfactionGaugeComponent` remain separate, each still owning
+its own severity computation via the existing `getInverseSeverity()` /
+`status-thresholds.policy.ts`, and pass thresholds + severity + a
+`direction` (`'higher-is-better'` for both today) into the gauge. This also
+fixed a color inconsistency the redesign surfaced: CSAT's "normal" state
+previously rendered in the accent blue token unconditionally, unlike SLA's
+green/amber/red — both now share the same severity-to-color mapping
+(centralized once in `ThresholdGaugeComponent` instead of duplicated in
+each gauge). CSAT's icon keeps its accent-blue identity color; only the
+status/marker/value color is now severity-driven.
+
+Sizing is also simpler than the old ring: the semi-circle is `width:
+100%; aspect-ratio: 2/1`, so its height is derived from the panel's width
+rather than needing height-from-parent-plus-aspect-ratio arithmetic (the
+old ring's approach, and the source of a real layout regression fixed
+earlier — see the SLA/CSAT stacked-breakpoint overlap in `dashboard.component.scss`'s
+`.band--pair`). Confirmed at 1280×720, 1920×1080, and the sub-1000px
+stacked layout — the semicircle's width-driven height means it no longer
+needs the row-height tug-of-war a full ring did.
+
+Small unrelated cleanup found during this pass: `<app-queue-list>` was
+still passed a static `variant="waiting"` attribute, and
+`QueueListComponent` still exported `QueueListVariant` — both dead since
+an earlier pass removed the `variant` input itself. Removed both.
+
+Verified with `npm run test:ci` (199/199 passing) and `npm run lint`.

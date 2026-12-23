@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { ServiceMetrics } from '../../../../core/models/domain';
 import { getInverseSeverity } from '../../../../core/policies/status-thresholds.policy';
 import { AppConfigService } from '../../../../core/config/app-config.service';
-import { MeterComponent } from '../../../../shared/components';
+import { ThresholdGaugeComponent } from '../../../../shared/components';
 
 // Module 7, "SLA Gauge". Split out of the old ServiceMetricsPanelComponent,
 // which bundled SLA + CSAT + calls-waiting into one panel — the spec calls
@@ -13,7 +13,7 @@ import { MeterComponent } from '../../../../shared/components';
   selector: 'app-sla-gauge',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MeterComponent],
+  imports: [ThresholdGaugeComponent],
   templateUrl: './sla-gauge.component.html',
   styleUrl: './sla-gauge.component.scss',
 })
@@ -30,24 +30,11 @@ export class SlaGaugeComponent {
   // the "—" path instead of a false "all clear" or a crash.
   readonly hasData = computed(() => Number.isFinite(this.metrics()?.slaPercent));
 
+  readonly thresholds = computed(() => this.appConfig.config().thresholds.slaPercent);
+
   readonly slaSeverity = computed(() => {
     if (!this.hasData()) return 'normal' as const;
-    return getInverseSeverity(
-      this.metrics()!.slaPercent,
-      this.appConfig.config().thresholds.slaPercent,
-    );
-  });
-
-  readonly slaColor = computed(() => {
-    if (!this.hasData()) return 'var(--color-text-muted)';
-    switch (this.slaSeverity()) {
-      case 'critical':
-        return 'var(--color-status-critical)';
-      case 'warning':
-        return 'var(--color-status-warning)';
-      default:
-        return 'var(--color-status-normal)';
-    }
+    return getInverseSeverity(this.metrics()!.slaPercent, this.thresholds());
   });
 
   readonly maxPercent = SlaGaugeComponent.MAX_PERCENT;

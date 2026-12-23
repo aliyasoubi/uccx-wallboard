@@ -9,10 +9,16 @@
 .tile {
   border: 1px solid var(--color-border-elevated);
   border-radius: var(--radius-md);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: var(--space-2);
+  // Sizes the icon badge off the tile's own width, not the viewport's:
+  // Calls Summary packs 4 tiles per row (narrower) while KPI Metrics packs
+  // 3 (wider) at the same viewport width, and a fixed badge size that fit
+  // the wider tile truncated "Outbound"/"Abandoned" in the narrower one.
+  container-type: inline-size;
   transition:
     background var(--motion-medium) var(--motion-easing),
     border-color var(--motion-medium) var(--motion-easing);
@@ -39,12 +45,24 @@
     box-shadow: 0 0 0 0 transparent;
   }
   to {
-    box-shadow: 0 0 16px 2px var(--color-status-critical-bg);
+    box-shadow: 0 0 14px 1px var(--color-status-critical-bg);
   }
+}
+
+.tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(4px, 3cqw, 8px);
+  min-width: 0;
 }
 
 .label {
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-label);
   color: var(--color-text-secondary);
   text-transform: uppercase;
@@ -55,7 +73,8 @@
   margin: 0;
   font-family: var(--font-family-mono);
   font-size: var(--font-size-metric);
-  font-weight: 600;
+  line-height: 1.05;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
   transition: color var(--motion-medium) var(--motion-easing);
 }
@@ -64,11 +83,21 @@
   font-size: var(--font-size-metric-lg);
 }
 
-// Big, colorful, and placed under the value (not a small inline glyph
-// next to the label) — a deliberate signature flourish per tile rather
-// than a neutral label decoration.
+// Icons identify the metric but no longer compete with the number. Keeping
+// them in a compact header badge produces a calmer wallboard hierarchy.
+.tile-icon-wrap {
+  width: clamp(18px, 20cqw, 28px);
+  height: clamp(18px, 20cqw, 28px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 1px solid var(--color-border-elevated);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-1);
+}
+
 .tile-icon {
-  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  font-size: clamp(0.65rem, 10cqw, 1rem);
   line-height: 1;
-  margin-top: var(--space-1);
 }

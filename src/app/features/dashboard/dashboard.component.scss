@@ -112,8 +112,19 @@
     max-height: 70vh;
   }
 
+  // `.dashboard` drops its definite height above (`height: auto`) so the
+  // page can scroll, which leaves `.column` (a flex column) with no
+  // definite height either. `.band--pair`/`.band--queues` still had
+  // `flex: 1 1 0`/`flex: 1 1 auto` with `min-height: 0`, so growing into a
+  // height-less parent resolved to a genuine 0px box — the gauge/queue
+  // content (sized by its own intrinsic/aspect-ratio rules) then rendered
+  // via `overflow: visible` on top of the next band instead of taking its
+  // own space in the stacked flow. Switch both to size-to-content so they
+  // behave like `.band--summary`/`.band--kpi` already do at this breakpoint.
   .band--pair,
   .band--queues {
     grid-template-columns: 1fr;
+    flex: 0 0 auto;
+    min-height: auto;
   }
 }

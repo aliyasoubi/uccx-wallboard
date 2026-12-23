@@ -5,9 +5,13 @@
   [class.tile--critical]="severity() === 'critical'"
   [style.background]="bgVar()"
 >
-  <p class="label">{{ label() }}</p>
+  <div class="tile-head">
+    <p class="label">{{ label() }}</p>
+    @if (icon()) {
+      <span class="tile-icon-wrap">
+        <i class="ti {{ icon() }} tile-icon" [style.color]="iconColorVar()" aria-hidden="true"></i>
+      </span>
+    }
+  </div>
   <p class="value" [style.color]="colorVar()">{{ value() }}</p>
-  @if (icon()) {
-    <i class="ti {{ icon() }} tile-icon" [style.color]="iconColorVar()" aria-hidden="true"></i>
-  }
 </div>

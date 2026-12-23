@@ -25,7 +25,7 @@ describe('MetricTileComponent', () => {
     expect(fixture.nativeElement.querySelector('i.ti')).toBeNull();
   });
 
-  it('renders the given Tabler icon class, placed after the value (not inline with the label)', () => {
+  it('renders the given Tabler icon class in the header badge, before the value', () => {
     fixture.componentRef.setInput('label', 'Incoming calls');
     fixture.componentRef.setInput('value', 102);
     fixture.componentRef.setInput('icon', 'ti-phone-incoming');
@@ -36,9 +36,11 @@ describe('MetricTileComponent', () => {
     expect(iconEl).not.toBeNull();
 
     const valueEl: HTMLElement = fixture.nativeElement.querySelector('.value');
-    // DOM order: value comes before the icon, matching "icon under the number".
+    // DOM order: the icon now sits in a compact header badge next to the
+    // label, before the value — a big decorative icon under the number
+    // competed with it for attention at wallboard viewing distance.
     const position = valueEl.compareDocumentPosition(iconEl);
-    expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(position & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
   it('colors the icon with the given iconColorVar', () => {

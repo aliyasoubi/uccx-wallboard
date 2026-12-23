@@ -1,6 +1,6 @@
 <div class="donut">
   <div class="ring-wrap">
-    <svg viewBox="0 0 42 42" class="ring">
+    <svg viewBox="0 0 42 42" class="ring" aria-hidden="true">
       <circle cx="21" cy="21" r="15.9" class="track" />
       @for (seg of segments(); track seg.key) {
         <circle
@@ -14,17 +14,27 @@
         />
       }
     </svg>
-    <span class="ring-total">{{ total() }}</span>
+    <div class="ring-center">
+      <span class="ring-total">{{ total() }}</span>
+      <span class="ring-caption">agents</span>
+    </div>
   </div>
+
   <div class="legend">
-    <span class="legend-item" style="color: var(--color-status-normal)">
-      Ready {{ summary()?.ready ?? 0 }}
-    </span>
-    <span class="legend-item" style="color: var(--color-status-accent)">
-      Talking {{ summary()?.talking ?? 0 }}
-    </span>
-    <span class="legend-item" style="color: var(--color-status-critical)">
-      Not ready {{ summary()?.notReady ?? 0 }}
-    </span>
+    <div class="legend-item">
+      <span class="legend-dot" style="background: var(--color-status-normal)"></span>
+      <span class="legend-label">Ready</span>
+      <strong class="legend-value">{{ summary()?.ready ?? 0 }}</strong>
+    </div>
+    <div class="legend-item">
+      <span class="legend-dot" style="background: var(--color-status-accent)"></span>
+      <span class="legend-label">Talking</span>
+      <strong class="legend-value">{{ summary()?.talking ?? 0 }}</strong>
+    </div>
+    <div class="legend-item">
+      <span class="legend-dot" style="background: var(--color-status-critical)"></span>
+      <span class="legend-label">Not ready</span>
+      <strong class="legend-value">{{ summary()?.notReady ?? 0 }}</strong>
+    </div>
   </div>
 </div>

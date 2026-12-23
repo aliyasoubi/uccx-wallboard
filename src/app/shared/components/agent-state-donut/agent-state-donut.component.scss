@@ -10,13 +10,13 @@
 
 .ring-wrap {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: clamp(92px, 7vw, 108px);
+  height: clamp(92px, 7vw, 108px);
   flex-shrink: 0;
 }
 
 // display:block removes the inline baseline gap under the SVG, which made
-// the ring's box ~4px taller than the 84px wrapper and overflowed it.
+// the ring's box a few pixels taller than its wrapper and overflowed it.
 .ring {
   display: block;
   width: 100%;
@@ -24,34 +24,77 @@
   transform: rotate(-90deg);
 }
 
-.ring-total {
+.ring-center {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+.ring-total {
   font-family: var(--font-family-mono);
-  font-size: var(--font-size-heading);
-  font-weight: 600;
+  font-size: clamp(1.2rem, 1.1rem + 0.45vw, 1.65rem);
+  line-height: 1;
+  font-weight: 700;
   color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-caption {
+  margin-top: 3px;
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
 }
 
 .track {
   fill: none;
   stroke: var(--color-surface-2);
-  stroke-width: 6;
+  stroke-width: 5;
 }
 
 .segment {
   fill: none;
-  stroke-width: 6;
+  stroke-width: 5;
   transition: stroke-dasharray var(--motion-medium) var(--motion-easing);
 }
 
 .legend {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.legend-item {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.legend-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-label);
-  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.legend-value {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-body);
+  font-weight: 650;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
 }

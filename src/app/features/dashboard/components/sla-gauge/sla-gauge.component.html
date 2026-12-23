@@ -1,10 +1,13 @@
 <div class="panel">
-  <app-meter
+  <app-threshold-gauge
     label="SLA"
     icon="ti-shield-check"
     [value]="metrics()?.slaPercent ?? 0"
     [max]="maxPercent"
     [displayValue]="hasData() ? metrics()!.slaPercent.toFixed(1) + '%' : '—'"
-    [colorVar]="slaColor()"
+    [thresholds]="thresholds()"
+    direction="higher-is-better"
+    [severity]="slaSeverity()"
+    [hasData]="hasData()"
   />
 </div>
