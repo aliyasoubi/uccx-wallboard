@@ -987,3 +987,21 @@ nothing broke, then restyle.
    on them, under the 4.5:1 minimum, so stale numbers are slightly brighter.
 7. **Icons are pinned to Tabler 3.49.0**, the newest version whose 20 icons look
    exactly as before. From 3.50.0 the critical alert icon has a different shape.
+
+## Pass 22 — A configurable board
+
+Which modules appear, and where, now comes from a `board` block in
+`assets/config.json`, so one build can be a different wallboard for each company
+(`CONFIGURATION.md` §6). The default is the board as it was: screenshots before
+and after are identical at four screen sizes, with 5 and with 30 agents.
+
+1. **One setting, no new parts.** It is read, checked and defaulted by the same
+   service as the rest of `config.json`. Installations without the block keep the
+   default board.
+2. **Only the data in use is requested.** Before, a module left out would still
+   have had its data requested, and a backend without that data would have made
+   the footer report old data all day.
+3. **Cards in one row are equally tall.** KPI Metrics, Calls Summary and Top
+   Agents were shorter than their neighbours when placed beside other modules.
+
+Titles, visible fields and per-module limits are still the same for every company.

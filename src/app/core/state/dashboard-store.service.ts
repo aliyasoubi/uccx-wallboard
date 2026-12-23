@@ -6,16 +6,15 @@ import {
   AgentStateSummary,
   CallDirectionStats,
   CallSummary,
-  DashboardSnapshot,
   Queue,
+  ResourceKey,
   ResourceStatus,
   ServiceMetrics,
 } from '../models/domain';
+import { AppConfigService } from '../config/app-config.service';
+import { resourcesOn } from '../config/board';
 import { ConnectionState, DATA_SOURCE } from '../data-access/data-source.token';
 import { ResourceHealth, toResourceStatus } from '../policies/freshness.policy';
-
-/** Every independently fetched resource, i.e. each nullable snapshot field. */
-export type ResourceKey = Exclude<keyof DashboardSnapshot, 'fetchedAt'>;
 
 const NEVER_LOADED: ResourceHealth = { missedPolls: 0, lastUpdated: null };
 
@@ -35,6 +34,7 @@ function mapResources<A, B>(
 @Injectable({ providedIn: 'root' })
 export class DashboardStoreService {
   private readonly dataSource = inject(DATA_SOURCE);
+  private readonly appConfig = inject(AppConfigService);
 
   private readonly _callSummary = signal<CallSummary | null>(null);
   private readonly _serviceMetrics = signal<ServiceMetrics | null>(null);
@@ -77,8 +77,11 @@ export class DashboardStoreService {
     return mapResources(this._health(), (health) => toResourceStatus(health, offline));
   });
 
+  // Only what the board shows. The rest is never requested, so it always looks stale.
   readonly hasStaleData = computed(() =>
-    Object.values(this.resourceStatus()).some((status) => status.freshness === 'stale'),
+    [...resourcesOn(this.appConfig.config().board)].some(
+      (key) => this.resourceStatus()[key].freshness === 'stale',
+    ),
   );
 
   constructor() {

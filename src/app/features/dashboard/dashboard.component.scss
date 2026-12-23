@@ -26,9 +26,8 @@
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  // Column 3 (Agent Summary) gets a touch more width — it's a name/status
-  // list, the widest content of the three columns.
-  grid-template-columns: 1fr 1.05fr 0.9fr;
+  // Set from the column widths in the board configuration.
+  grid-template-columns: var(--board-columns);
   gap: var(--board-gap);
   min-width: 0;
 }
@@ -41,71 +40,31 @@
   min-width: 0;
 }
 
-// A "band" is one horizontal slice of a column, sharing the column's height
-// equally by default. band--summary/band--kpi are compact tile grids that
-// don't need as much room, so they size to their own content instead.
-.band {
-  min-height: 0;
-  min-width: 0;
-}
-
-.band--summary,
-.band--kpi,
-.band--top-agents {
+// One horizontal slice of a column: as tall as its content, unless it holds a
+// module that fills (BOARD_MODULES), which then takes the height that is left.
+//
+// Its modules, and each queue's card, become equal columns. Never `auto-fit`
+// with a minimum width here: at this size it put two queues in two rows, each
+// with half the height, and cut off their bottom values.
+.row {
   flex: 0 0 auto;
-}
-
-.band--pair {
-  flex: 1 1 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--board-gap);
   min-height: 0;
+
+  > * {
+    min-width: 0;
+    min-height: 0;
+  }
 }
 
-// Queue Displays (title + nine dense stat rows) needs far more vertical
-// room than Agent State/Agent of the Month (both inherently short). A fixed
-// ratio split either overflowed Queue Displays at short viewport heights or
-// left Agent State/Agent of the Month with empty space. Sizing Agent
-// State/Agent of the Month to their own content (flex: 0 0 auto) and
-// letting Queue Displays take the remaining pixels fixes both, driven by
-// actual content height rather than a ratio guess.
-.band--queues {
+.row--fill {
   flex: 1 1 auto;
-  // Overrides .band--pair's fixed 2-column split: the queue list is one
-  // panel PER QUEUE (today: Sales/Support; docs describe up to 3 —
-  // see ARCHITECTURE.md §9/§11), not a fixed pair. A hardcoded `1fr 1fr`
-  // here only happened to look right because the fixture currently has
-  // exactly 2 queues — a 3rd would render alone in an orphaned second row
-  // with empty space beside it.
-  //
-  // `repeat(auto-fit, minmax(...))` was tried first and reverted: at this
-  // column's actual width (~440px in a 3-column 1000-1920px board) any
-  // minmax floor wide enough to hold real queue-panel content (9 stat
-  // rows) also fit only ONE track per row, so 2 queues stacked into 2
-  // rows instead of sitting side by side — each panel then got half its
-  // usual HEIGHT and clipped its bottom rows via `overflow: hidden`.
-  // `--queue-count` (set from `store.queues().length` in the template)
-  // sizes exactly N equal columns instead, so column width is never
-  // guessed from a pixel breakpoint.
-  grid-template-columns: repeat(var(--queue-count, 2), 1fr);
 }
 
-.band--agent-highlights {
-  flex: 0 0 auto;
-}
-
-.band--fill {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-.pair-item {
-  min-width: 0;
-  min-height: 0;
-}
-
-// Below this width, three columns can't stay legible — stack them and
+// Below this width, columns can't stay legible side by side — stack them and
 // allow page scroll. The no-scroll guarantee is a desktop/kiosk-monitor
 // promise, not a phone-portrait one.
 @media (max-width: 1000px) {
@@ -125,11 +84,8 @@
     min-height: 0;
   }
 
-  // Sized by their content here: a `flex: 1 1 0` band has no height to grow
-  // into once the column is auto-height, and collapses to nothing.
-  .band--pair,
-  .band--queues {
-    flex: 0 0 auto;
-    grid-template-columns: 1fr;
+  .row {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
   }
 }

@@ -1,3 +1,4 @@
+import { Board } from './board';
 import { StatusThresholds } from '../policies/status-thresholds.policy';
 
 export interface AppConfig {
@@ -13,4 +14,6 @@ export interface AppConfig {
   // AppConfigService.load(). Always fully populated on `config()` once
   // loaded, so components never need to null-check it.
   thresholds: StatusThresholds;
+  // Which modules the board shows, and where. Optional in the file as well.
+  board: Board;
 }

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { AppConfigService } from './app-config.service';
+import { DEFAULT_BOARD } from './board';
 import { DEFAULT_STATUS_THRESHOLDS } from '../policies/status-thresholds.policy';
 
 describe('AppConfigService', () => {
@@ -46,6 +47,7 @@ describe('AppConfigService', () => {
       apiBaseUrl: 'assets/fixtures',
       pollIntervalMs: 3000,
       thresholds: DEFAULT_STATUS_THRESHOLDS,
+      board: DEFAULT_BOARD,
     });
   });
 
@@ -218,5 +220,15 @@ describe('AppConfigService', () => {
 
     expect(service.config().thresholds.slaPercent).toEqual({ warning: 90, critical: 70 });
     expect(service.config().thresholds.avgWaitSeconds).toEqual({ warning: 20, critical: 40 });
+  });
+
+  it('applies the configured board', async () => {
+    const loadPromise = service.load();
+    httpMock
+      .expectOne('assets/config.json')
+      .flush({ board: { columns: [{ width: 1, rows: ['sla'] }] } });
+    await loadPromise;
+
+    expect(service.config().board).toEqual({ columns: [{ width: 1, rows: [['sla']] }] });
   });
 });

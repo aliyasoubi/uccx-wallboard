@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { DashboardSnapshot } from '../models/domain';
 import { BffClientService } from './bff-client.service';
 import { AppConfigService } from '../config/app-config.service';
+import { Board, DEFAULT_BOARD } from '../config/board';
 
 // BffClientService.base reads environment.useMockFixtures directly from the
 // bundled environment.ts, ahead of anything a test can inject — the
@@ -107,20 +109,24 @@ const AGENT_OF_MONTH_DTO = { agentID: 'A1', photoUrl: '' };
 describe('BffClientService', () => {
   let service: BffClientService;
   let httpMock: HttpTestingController;
+  let board: Board;
 
   beforeEach(() => {
+    board = DEFAULT_BOARD;
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        // Unused while environment.useMockFixtures is true (see ROUTES above),
-        // but every real-mode consumer of AppConfigService.config() should be
-        // able to inject something — a stub documents that dependency instead
-        // of relying on the real service's HTTP-loaded fallback by accident.
+        // apiBaseUrl is unused while environment.useMockFixtures is true (see
+        // ROUTES above). The board decides which routes are requested.
         {
           provide: AppConfigService,
           useValue: {
-            config: () => ({ apiBaseUrl: 'https://bff.example.com/api', pollIntervalMs: 3000 }),
+            config: () => ({
+              apiBaseUrl: 'https://bff.example.com/api',
+              pollIntervalMs: 3000,
+              board,
+            }),
           },
         },
       ],
@@ -178,6 +184,28 @@ describe('BffClientService', () => {
 
   // The behavior Phase 1 exists for: one bad endpoint must not take the
   // other six down with it.
+  // afterEach's verify() fails if anything else was requested.
+  it('requests only the data that the modules on the board use', () => {
+    board = { columns: [{ width: 1, rows: [['sla', 'csat'], ['queues']] }] };
+    let snapshot: DashboardSnapshot | undefined;
+    service.fetchSnapshot().subscribe((value) => (snapshot = value));
+    httpMock.expectOne(ROUTES.serviceMetrics).flush(SERVICE_METRICS_DTO);
+    httpMock.expectOne(ROUTES.queues).flush(QUEUES_DTO);
+
+    expect(snapshot?.serviceMetrics?.slaPercent).toBe(SERVICE_METRICS_DTO.sla);
+    expect(snapshot?.agents).toBeNull();
+  });
+
+  it('requests the roster for Agent of the Month, which takes the name from it', () => {
+    board = { columns: [{ width: 1, rows: [['agent-of-month']] }] };
+    let snapshot: DashboardSnapshot | undefined;
+    service.fetchSnapshot().subscribe((value) => (snapshot = value));
+    httpMock.expectOne(ROUTES.agents).flush(AGENTS_DTO);
+    httpMock.expectOne(ROUTES.agentOfMonth).flush(AGENT_OF_MONTH_DTO);
+
+    expect(snapshot?.agentOfMonth?.name).toBe('Agent A1');
+  });
+
   it('degrades only the field whose endpoint failed, leaving every other field populated', (done) => {
     service.fetchSnapshot().subscribe((snapshot) => {
       expect(snapshot.agentOfMonth).toBeNull();

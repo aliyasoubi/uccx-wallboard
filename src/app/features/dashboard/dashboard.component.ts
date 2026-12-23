@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 // Multi-language disabled for this release — see app.config.ts for how to
 // re-enable. TranslocoModule import and setLang() removed from here too.
+import { AppConfigService } from '../../core/config/app-config.service';
+import { BOARD_MODULES, ModuleName } from '../../core/config/board';
+import { ResourceStatus } from '../../core/models/domain';
 import { DashboardStoreService } from '../../core/state/dashboard-store.service';
 import { combineStatus } from '../../core/policies/freshness.policy';
 import { PanelComponent } from '../../shared/components';
@@ -16,9 +19,10 @@ import { AgentSummaryComponent } from './components/agent-summary/agent-summary.
 import { QueueListComponent } from './components/queue-list/queue-list.component';
 import { TopAgentsComponent } from './components/top-agents/top-agents.component';
 
-// The dashboard shell: reads the store and composes every module. Owns no
-// business logic of its own (no HTTP, no thresholds, no aggregation) — that
-// all lives in core/. See dashboard.component.scss for the layout.
+// The dashboard shell: reads the store, and draws the modules the board
+// configuration asks for (core/config/board.ts). Owns no business logic of its
+// own (no HTTP, no thresholds, no aggregation) — that all lives in core/. See
+// dashboard.component.scss for the layout.
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,14 +45,22 @@ import { TopAgentsComponent } from './components/top-agents/top-agents.component
 })
 export class DashboardComponent {
   readonly store = inject(DashboardStoreService);
+  private readonly appConfig = inject(AppConfigService);
 
-  // The two panels that are each fed by more than one resource.
-  readonly callsStatus = computed(() => {
+  readonly board = computed(() => this.appConfig.config().board);
+  readonly columnWidths = computed(() =>
+    this.board()
+      .columns.map((column) => `${column.width}fr`)
+      .join(' '),
+  );
+
+  fills(row: ModuleName[]): boolean {
+    return row.some((name) => BOARD_MODULES[name].fill);
+  }
+
+  statusOf(name: ModuleName): ResourceStatus {
     const status = this.store.resourceStatus();
-    return combineStatus(status.callSummary, status.outboundStats);
-  });
-  readonly kpiStatus = computed(() => {
-    const status = this.store.resourceStatus();
-    return combineStatus(status.callSummary, status.serviceMetrics);
-  });
+    const [first, ...rest] = BOARD_MODULES[name].uses.map((key) => status[key]);
+    return combineStatus(first, ...rest);
+  }
 }

@@ -161,6 +161,48 @@ Some protections can't be set in the page. Have the web server send:
 - `X-Content-Type-Options: nosniff`.
 - `Strict-Transport-Security: max-age=31536000`, once it runs only over HTTPS.
 
+## 6. Choosing what the board shows
+
+The `board` block in `assets/config.json` says which modules appear and where, so
+each company can have its own board from the same build. Edit it and refresh:
+
+```json
+"board": {
+  "columns": [
+    { "width": 1.6, "rows": ["queues", ["sla", "csat"]] },
+    { "width": 1, "rows": ["agent-summary", "kpi"] }
+  ]
+}
+```
+
+- **Columns** go left to right. `width` is relative: 1.6 is 1.6 times as wide as 1.
+- **Rows** go top to bottom. A row is one module, or a list of modules to put
+  side by side.
+- Leave a module out and it is gone, and its data is no longer requested.
+
+| Name             | Shows                                   | Height        |
+| ---------------- | --------------------------------------- | ------------- |
+| `calls-summary`  | Incoming, outbound, answered, abandoned | Its content   |
+| `top-agents`     | Best inbound and outbound agent         | Its content   |
+| `kpi`            | FCR, AWD, AHT                           | Its content   |
+| `agent-state`    | Ready, talking, not ready               | Its content   |
+| `agent-of-month` | Agent of the Month                      | Its content   |
+| `sla`            | Service level gauge                     | Fills the gap |
+| `csat`           | Customer satisfaction gauge             | Fills the gap |
+| `queues`         | One card per queue, next to each other  | Fills the gap |
+| `agent-summary`  | The agent list                          | Fills the gap |
+
+**Put at least one module that fills the gap in every column**, or the column
+ends in empty space. `queues` has the most to show: give it a tall row, and look
+at the result on the smallest screen you use.
+
+A mistake never blanks the board. An unknown name is left out, and with no usable
+module at all the default board appears. The browser console says what was wrong.
+Without a `board` block the default board is used, so existing installations need
+no change.
+
+To write a new module, see `docs/ARCHITECTURE.md` §1.1.
+
 ## Changelog
 
 ### This pass

@@ -1,10 +1,9 @@
 @use '../../../../shared/styles/panels';
 
-// display:block only, no height:100% — this band is flex:0 0 auto (sized to
-// its own content, not stretched), and height:100% here would create a
-// circular dependency against the band's own auto-height.
+// No height: 100%. Its row is as tall as its content, so that would be a height
+// that depends on itself. As a grid the card still matches its neighbours.
 :host {
-  display: block;
+  display: grid;
 }
 
 .grid {

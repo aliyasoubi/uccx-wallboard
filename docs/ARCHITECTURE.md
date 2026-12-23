@@ -59,6 +59,28 @@ HTTP/store knowledge, reused across modules):
 | `AgentStateDonutComponent`                | Ready/Talking/Not ready split                                                                |
 | `FormatDurationPipe`                      | Seconds to `m:ss`                                                                            |
 
+### 1.1 Which modules are on the board
+
+The `board` block in `assets/config.json` lists the modules and their places
+(`CONFIGURATION.md` §6). `core/config/board.ts` checks it, and
+`DashboardComponent` draws it.
+
+To add a module, or a company's own version of an existing one:
+
+1. Write the component. It gets everything through `input()`, like the others.
+2. Add its name to `BOARD_MODULES` in `core/config/board.ts`, with the data it
+   uses and whether it fills spare height.
+3. Give it a `@case` in `dashboard.component.html`.
+4. Use its name in that company's `config.json`.
+
+The template picks modules with `@switch`, not from a list of component classes,
+because that way the compiler checks every input. `@default never` fails the build
+if step 3 is forgotten. A company's own version is a new module with its own name.
+Don't add company checks inside a shared one.
+
+`uses` is why a module can simply be left out: data that no module uses is not
+requested, and doesn't count as out of date in the footer.
+
 ## 2. Tech stack
 
 | Concern        | Choice                                                      | Rationale                                                                          |
@@ -91,7 +113,8 @@ it at a real BFF is a config change — see `CONFIGURATION.md`.
 interval) both read from `AppConfigService.config()`, not from the
 compiled `environment.ts`. `useMockFixtures` stays a build-time
 `environment.ts` flag; `apiBaseUrl`, `pollIntervalMs`, and the
-`thresholds` block are all runtime-editable via `assets/config.json`.
+`thresholds` and `board` blocks are all runtime-editable via
+`assets/config.json`.
 Full instructions in `CONFIGURATION.md`.
 
 ## 4. Data layer — DataSource abstraction
@@ -238,7 +261,7 @@ wired into this release — the imports and provider are present but
 commented out in `app.config.ts`, which also documents the exact
 3-step re-enable process.
 
-## 9. Layout — fixed 3-column wallboard, no page scroll
+## 9. Layout — one screen, no page scroll
 
 The dashboard fills exactly one viewport (any HD–4K display) with no
 page-level scrollbar:
@@ -259,12 +282,12 @@ page-level scrollbar:
   of the header clock restyle and lay them out again.
 - Each panel component declares `:host { display: block; height: 100%; }`
   so custom elements (which default to `display: inline`) size
-  correctly inside CSS grid/flex. The three content-sized bands (Call
-  Summary Displays, KPI Metrics, Top Agents) deliberately do **not** get
-  `height: 100%`, and pass `[fill]="false"` to `app-panel` for the same
-  reason — see `docs/CHANGELOG.md` for the circular-sizing bug that taught
-  us this.
-- **Agent Summary** (column 3) is the one panel with inherently unbounded
+  correctly inside CSS grid/flex. Call Summary Displays, KPI Metrics and Top
+  Agents deliberately do **not** get `height: 100%`, and pass `[fill]="false"`
+  to `app-panel` for the same reason — see `docs/CHANGELOG.md` for the
+  circular-sizing bug that taught us this. They use `display: grid` instead,
+  which lets a card match its neighbours in the row without a height of its own.
+- **Agent Summary** is the one panel with inherently unbounded
   content. It does **not** scroll. It measures how many rows fit at their
   smallest readable height, and a team too big for one column gets more
   columns with a shorter two-line row, so nobody is cut off or left out. At
@@ -275,7 +298,7 @@ page-level scrollbar:
   promise, not a mobile one). Panels have no height to share out there, so
   rows that fill a panel need a flex-basis of `auto`, not `0`.
 
-Column layout:
+Default board (`DEFAULT_BOARD`):
 
 - **Column 1**: Call Summary Displays → Top Agents (Inbound &
   Outbound, one shared card) → SLA/CSAT gauges → KPI Metrics

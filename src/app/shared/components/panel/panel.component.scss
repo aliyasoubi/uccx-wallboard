@@ -1,7 +1,9 @@
 @use '../../styles/panels';
 
+// A grid, so the card is as tall as its neighbours in the row without a height
+// of its own.
 :host {
-  display: block;
+  display: grid;
   min-width: 0;
   min-height: 0;
 }

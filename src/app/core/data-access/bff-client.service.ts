@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { catchError, forkJoin, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AppConfigService } from '../config/app-config.service';
+import { resourcesOn } from '../config/board';
 import {
   mapAgentOfMonth,
   mapAgents,
@@ -48,31 +49,46 @@ export class BffClientService {
   // WHOLE forkJoin and no widget on the board updated that tick, even the
   // six that fetched fine. See dashboard-snapshot.model.ts for how that
   // null propagates into per-field graceful degradation instead.
+  //
+  // A resource that no module on the board uses is not requested at all, so a
+  // company can leave out a module whose data its backend doesn't have.
   fetchSnapshot(): Observable<DashboardSnapshot> {
+    const used = resourcesOn(this.appConfig.config().board);
     return forkJoin({
-      agents: this.getOrNull<AgentDto[]>('agents', 'AgentStates.json', '/agents'),
+      agents: this.getOrNull<AgentDto[]>(
+        // Agent of the Month takes the winner's name from the roster.
+        used.has('agents') || used.has('agentOfMonth'),
+        'agents',
+        'AgentStates.json',
+        '/agents',
+      ),
       inboundCallStats: this.getOrNull<InboundCallStatsDto>(
+        used.has('callSummary'),
         'inboundCallStats',
         'InboundCallStats.json',
         '/inbound-call-stats',
       ),
       outboundCallStats: this.getOrNull<OutboundCallStatsDto>(
+        used.has('outboundStats'),
         'outboundCallStats',
         'OutboundCallStats.json',
         '/outbound-call-stats',
       ),
       serviceMetrics: this.getOrNull<CustomerServiceMetricsDto>(
+        used.has('serviceMetrics'),
         'serviceMetrics',
         'CustomerServiceMetrics.json',
         '/service-metrics',
       ),
       agentStateCounts: this.getOrNull<AgentStateCountsDto>(
+        used.has('agentStateSummary'),
         'agentStateCounts',
         'AgentStateStats.json',
         '/agent-state-counts',
       ),
-      queues: this.getOrNull<CsqDto[]>('queues', 'CsqStats.json', '/csqs'),
+      queues: this.getOrNull<CsqDto[]>(used.has('queues'), 'queues', 'CsqStats.json', '/csqs'),
       agentOfMonth: this.getOrNull<AgentOfMonthDto>(
+        used.has('agentOfMonth'),
         'agentOfMonth',
         'AgentOfMonth.json',
         '/agent-of-month',
@@ -145,10 +161,12 @@ export class BffClientService {
   }
 
   private getOrNull<T>(
+    needed: boolean,
     fieldName: string,
     fixtureFile: string,
     realPath: string,
   ): Observable<T | null> {
+    if (!needed) return of(null);
     return this.http.get<T>(this.endpoint(fixtureFile, realPath)).pipe(
       catchError((err) => {
         console.error(`[BffClientService] Failed to load "${fieldName}" this poll`, err);

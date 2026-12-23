@@ -1,83 +1,74 @@
-@let status = store.resourceStatus();
 <div class="dashboard">
   <app-header />
 
-  <main class="board">
-    <!-- Column 1: call volume -> top performers -> service gauges -> KPIs -->
-    <section class="column column--1">
-      <app-call-summary-displays
-        class="band band--summary"
-        [summary]="store.callSummary()"
-        [inboundStats]="store.inboundStats()"
-        [outboundStats]="store.outboundStats()"
-        [status]="callsStatus()"
-      />
-
-      <app-top-agents
-        class="band band--top-agents"
-        [agents]="store.agents()"
-        [status]="status.agents"
-      />
-
-      <div class="band band--pair">
-        <app-sla-gauge
-          class="pair-item"
-          [metrics]="store.serviceMetrics()"
-          [status]="status.serviceMetrics"
-        />
-        <app-customer-satisfaction-gauge
-          class="pair-item"
-          [metrics]="store.serviceMetrics()"
-          [status]="status.serviceMetrics"
-        />
-      </div>
-
-      <app-kpi-metrics
-        class="band band--kpi"
-        [summary]="store.callSummary()"
-        [serviceMetrics]="store.serviceMetrics()"
-        [status]="kpiStatus()"
-      />
-    </section>
-
-    <!-- Column 2: queue health (waiting/serving) -> agent state -> agent of the month -->
-    <section class="column column--2">
-      <div class="band band--pair band--queues" [style.--queue-count]="store.queues().length || 1">
-        @for (queue of store.queues(); track queue.name) {
-          <app-queue-list class="pair-item" [queue]="queue" [status]="status.queues" />
-        } @empty {
-          <app-panel
-            class="pair-item"
-            heading="Queues"
-            icon="ti-list-details"
-            emptyText="No queues"
-            [status]="status.queues"
-          />
+  <!-- Which modules appear, and where, comes from "board" in assets/config.json. -->
+  <main class="board" [style.--board-columns]="columnWidths()">
+    @for (column of board().columns; track $index) {
+      <div class="column">
+        @for (row of column.rows; track $index) {
+          <div class="row" [class.row--fill]="fills(row)">
+            @for (module of row; track $index) {
+              @switch (module) {
+                @case ('calls-summary') {
+                  <app-call-summary-displays
+                    [summary]="store.callSummary()"
+                    [inboundStats]="store.inboundStats()"
+                    [outboundStats]="store.outboundStats()"
+                    [status]="statusOf(module)"
+                  />
+                }
+                @case ('top-agents') {
+                  <app-top-agents [agents]="store.agents()" [status]="statusOf(module)" />
+                }
+                @case ('sla') {
+                  <app-sla-gauge [metrics]="store.serviceMetrics()" [status]="statusOf(module)" />
+                }
+                @case ('csat') {
+                  <app-customer-satisfaction-gauge
+                    [metrics]="store.serviceMetrics()"
+                    [status]="statusOf(module)"
+                  />
+                }
+                @case ('kpi') {
+                  <app-kpi-metrics
+                    [summary]="store.callSummary()"
+                    [serviceMetrics]="store.serviceMetrics()"
+                    [status]="statusOf(module)"
+                  />
+                }
+                @case ('queues') {
+                  <!-- One card per queue, side by side. -->
+                  @for (queue of store.queues(); track queue.name) {
+                    <app-queue-list [queue]="queue" [status]="statusOf(module)" />
+                  } @empty {
+                    <app-panel
+                      heading="Queues"
+                      icon="ti-list-details"
+                      emptyText="No queues"
+                      [status]="statusOf(module)"
+                    />
+                  }
+                }
+                @case ('agent-state') {
+                  <app-agent-state
+                    [summary]="store.agentStateSummary()"
+                    [status]="statusOf(module)"
+                  />
+                }
+                @case ('agent-of-month') {
+                  <app-agent-of-month [agent]="store.agentOfMonth()" [status]="statusOf(module)" />
+                }
+                @case ('agent-summary') {
+                  <app-agent-summary [agents]="store.agents()" [status]="statusOf(module)" />
+                }
+                <!-- Fails the build when a module in BOARD_MODULES has no case here. -->
+                @default never;
+              }
+            }
+          </div>
         }
       </div>
-
-      <div class="band band--pair band--agent-highlights">
-        <app-agent-state
-          class="pair-item"
-          [summary]="store.agentStateSummary()"
-          [status]="status.agentStateSummary"
-        />
-        <app-agent-of-month
-          class="pair-item"
-          [agent]="store.agentOfMonth()"
-          [status]="status.agentOfMonth"
-        />
-      </div>
-    </section>
-
-    <!-- Column 3: agent summary, full height -->
-    <section class="column column--3">
-      <app-agent-summary
-        class="band band--fill"
-        [agents]="store.agents()"
-        [status]="status.agents"
-      />
-    </section>
+    }
   </main>
 
   <app-footer

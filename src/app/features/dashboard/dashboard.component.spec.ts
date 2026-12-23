@@ -1,8 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReplaySubject } from 'rxjs';
+import { AppConfigService } from '../../core/config/app-config.service';
+import { Board, DEFAULT_BOARD } from '../../core/config/board';
 import { ConnectionState, DATA_SOURCE } from '../../core/data-access/data-source.token';
 import { AgentStatus, DashboardSnapshot } from '../../core/models/domain';
+import { DEFAULT_STATUS_THRESHOLDS } from '../../core/policies/status-thresholds.policy';
 import { DashboardComponent } from './dashboard.component';
 
 const snapshot: DashboardSnapshot = {
@@ -48,19 +52,22 @@ const snapshot: DashboardSnapshot = {
   fetchedAt: '2026-07-21T08:00:00.000Z',
 };
 
-describe('DashboardComponent stale data', () => {
+describe('DashboardComponent', () => {
+  const config = signal({ thresholds: DEFAULT_STATUS_THRESHOLDS, board: DEFAULT_BOARD });
   let updates$: ReplaySubject<DashboardSnapshot>;
   let connectionState$: ReplaySubject<ConnectionState>;
   let fixture: ComponentFixture<DashboardComponent>;
 
   beforeEach(async () => {
     localStorage.clear();
+    config.update((current) => ({ ...current, board: DEFAULT_BOARD }));
     updates$ = new ReplaySubject(1);
     connectionState$ = new ReplaySubject(1);
     await TestBed.configureTestingModule({
       imports: [DashboardComponent],
       providers: [
         provideHttpClient(),
+        { provide: AppConfigService, useValue: { config } },
         { provide: DATA_SOURCE, useValue: { updates$, connectionState$ } },
       ],
     }).compileComponents();
@@ -74,6 +81,10 @@ describe('DashboardComponent stale data', () => {
     for (let i = 0; i < times; i++) updates$.next({ ...snapshot, ...overrides });
     fixture.detectChanges();
   };
+  const show = (columns: Board['columns']) =>
+    config.update((current) => ({ ...current, board: { columns } }));
+  const headings = (within: ParentNode = fixture.nativeElement): string[] =>
+    [...within.querySelectorAll('.panel h2')].map((h) => h.textContent!.trim());
   const stalePanels = (): string[] =>
     [...fixture.nativeElement.querySelectorAll('.panel--stale h2')].map((h) =>
       h.textContent.trim(),
@@ -113,6 +124,45 @@ describe('DashboardComponent stale data', () => {
 
   it('shows a placeholder card instead of an empty column before queues load', () => {
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.band--queues').textContent).toContain('Loading…');
+    const queues = [...fixture.nativeElement.querySelectorAll('.panel')].find(
+      (panel) => panel.querySelector('h2').textContent.trim() === 'Queues',
+    );
+    expect(queues.textContent).toContain('Loading…');
+  });
+
+  it('draws the default board', () => {
+    poll();
+    const columns = [...fixture.nativeElement.querySelectorAll('.column')];
+    expect(columns.map((column) => headings(column))).toEqual([
+      ['Calls Summary', 'Top Agents', 'SLA', 'CSAT', 'KPI Metrics'],
+      ['Sales', 'Agent State', 'Agent of the Month'],
+      ['Agent Summary'],
+    ]);
+  });
+
+  it('draws only the configured modules, in their order, with the configured widths', () => {
+    show([
+      { width: 2, rows: [['queues', 'csat']] },
+      { width: 1, rows: [['agent-state'], ['sla']] },
+    ]);
+    poll();
+    expect(headings()).toEqual(['Sales', 'CSAT', 'Agent State', 'SLA']);
+    const board = fixture.nativeElement.querySelector('.board');
+    expect(board.style.getPropertyValue('--board-columns')).toBe('2fr 1fr');
+  });
+
+  it('gives spare height to the rows whose modules fill it', () => {
+    show([{ width: 1, rows: [['kpi'], ['agent-state', 'sla']] }]);
+    poll();
+    const rows = [...fixture.nativeElement.querySelectorAll('.row')];
+    expect(rows.map((row) => row.classList.contains('row--fill'))).toEqual([false, true]);
+  });
+
+  // Its data is not requested, so it never arrives. That is not an outage.
+  it('does not report old data for a module the board leaves out', () => {
+    show([{ width: 1, rows: [['sla']] }]);
+    poll({ agentOfMonth: null, queues: null, agents: null }, 4);
+    expect(stalePanels()).toEqual([]);
+    expect(fixture.nativeElement.textContent).not.toContain('out of date');
   });
 });

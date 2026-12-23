@@ -1,9 +1,8 @@
-// display:block only, NO height:100% — this card's content (title + two
-// short stat columns) is compact, so it sizes to itself and leaves the rest
-// of column 1 to the SLA/CSAT gauges, which benefit from the room. With
-// height:100% it filled the column and squashed those gauges to a sliver.
+// No height: 100%. The card is compact, so it is as tall as its content and
+// leaves the rest of the column to modules that need the room. As a grid it
+// still matches its neighbours in the same row.
 :host {
-  display: block;
+  display: grid;
 }
 
 // Two equal columns. minmax(0, 1fr), not 1fr: a long agent name must

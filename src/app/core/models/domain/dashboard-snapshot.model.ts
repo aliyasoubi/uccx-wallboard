@@ -27,3 +27,6 @@ export interface DashboardSnapshot {
   outboundStats: CallDirectionStats | null;
   fetchedAt: string; // ISO timestamp — always set, even on a partial poll
 }
+
+/** Every independently fetched resource, i.e. each nullable snapshot field. */
+export type ResourceKey = Exclude<keyof DashboardSnapshot, 'fetchedAt'>;
