@@ -146,12 +146,73 @@ describe('QueueListComponent', () => {
     expect(byLabel['SLA']).toBe('critical');
   });
 
+  // Regression guard: `null <= critical` is true in JavaScript, so a queue with
+  // no SLA reading showed its "--%" placeholder in critical red.
+  it('does not flag a missing SLA as critical', () => {
+    for (const bad of [null, undefined, NaN]) {
+      fixture.componentRef.setInput('queue', buildQueue({ slaPercent: bad as unknown as number }));
+      fixture.detectChanges();
+      const sla = component.stats().find((s) => s.label === 'SLA');
+      expect(sla?.value).toBe('--%');
+      expect(sla?.severity).toBe('normal');
+    }
+  });
+
+  it('flags In queue from the callsWaiting threshold', () => {
+    const severityFor = (callsWaiting: number) => {
+      fixture.componentRef.setInput('queue', buildQueue({ callsWaiting }));
+      fixture.detectChanges();
+      return component.stats().find((s) => s.label === 'In queue')?.severity;
+    };
+    expect(severityFor(2)).toBe('normal'); // default: warning 3, critical 6
+    expect(severityFor(3)).toBe('warning');
+    expect(severityFor(25)).toBe('critical');
+  });
+
+  it('marks a flagged value with a labelled icon, not with color alone', () => {
+    fixture.componentRef.setInput('queue', buildQueue({ slaPercent: 10 }));
+    fixture.detectChanges();
+    const icons: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('.stat-value i')];
+    expect(icons.map((i) => i.getAttribute('aria-label'))).toEqual(['Critical']);
+  });
+
   it('never causes horizontal overflow: renders as a single-column list of rows, not a multi-column grid', () => {
     fixture.componentRef.setInput('queue', buildQueue());
     fixture.detectChanges();
     const list: HTMLElement = fixture.nativeElement.querySelector('.stat-list');
     expect(list.children.length).toBe(9);
     expect(getComputedStyle(list).flexDirection).toBe('column');
+  });
+
+  // Regression guard: with three queues side by side, "11875 (95%)" and
+  // "1:10:10" ran off the edge of the card and were cut off.
+  it('keeps long values inside a card as narrow as one of three queues', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    host.style.cssText = 'display: block; width: 150px; height: 600px';
+    fixture.componentRef.setInput(
+      'queue',
+      buildQueue({ totalCalls: 12500, handledCalls: 11875, currentWaitSeconds: 4210 }),
+    );
+    fixture.detectChanges();
+    const list = host.querySelector('.stat-list')!.getBoundingClientRect();
+    for (const value of Array.from(host.querySelectorAll('.stat-value'))) {
+      const box = value.getBoundingClientRect();
+      expect(box.right)
+        .withContext(value.textContent!.trim())
+        .toBeLessThanOrEqual(list.right + 0.5);
+    }
+  });
+
+  // Regression guard: rows with a zero flex-basis collapsed to nothing in the
+  // stacked layout below 1000px, where the card has no fixed height.
+  it('keeps its rows readable when the card has no height to fill', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    host.style.cssText = 'display: block; width: 700px; height: auto';
+    fixture.componentRef.setInput('queue', buildQueue());
+    fixture.detectChanges();
+    for (const row of Array.from(host.querySelectorAll('.stat'))) {
+      expect(row.clientHeight).toBeGreaterThanOrEqual(16);
+    }
   });
 
   it('does not throw and returns no stats when no queue is set', () => {

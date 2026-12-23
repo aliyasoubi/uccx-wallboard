@@ -7,12 +7,13 @@
 // latter is the same hex as --color-surface-2, so pairing them made the
 // outline invisible and left normal-severity tiles with no edge at all.
 .tile {
-  border: 1px solid var(--color-border-elevated);
+  container-type: inline-size;
+  border: var(--border-width) solid var(--color-border-elevated);
   border-radius: var(--radius-md);
-  padding: var(--space-4);
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   transition:
     background var(--motion-medium) var(--motion-easing),
     border-color var(--motion-medium) var(--motion-easing);
@@ -39,36 +40,53 @@
     box-shadow: 0 0 0 0 transparent;
   }
   to {
-    box-shadow: 0 0 16px 2px var(--color-status-critical-bg);
+    box-shadow: 0 0 1rem 0.125rem var(--color-status-critical-bg);
   }
 }
 
 .label {
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-label);
   color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+}
+
+// Shrinks a long value to the tile instead of letting it spill over the edge.
+// A monospace digit is about 0.62em wide, so this is the largest size at which
+// --value-chars of them still fit across the tile.
+.value-row {
+  --value-size: var(--font-size-metric);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  // Keeps every tile in a row the same height when one of them shrinks.
+  min-height: calc(var(--value-size) * 1.2);
+  font-size: min(var(--value-size), calc(100cqi / (var(--value-chars, 1) * 0.62)));
+}
+
+.tile--lg .value-row {
+  --value-size: var(--font-size-metric-lg);
 }
 
 .value {
   margin: 0;
   font-family: var(--font-family-mono);
-  font-size: var(--font-size-metric);
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   transition: color var(--motion-medium) var(--motion-easing);
 }
 
-.tile--lg .value {
-  font-size: var(--font-size-metric-lg);
+.alert-icon {
+  font-size: 0.6em;
 }
 
-// Big, colorful, and placed under the value (not a small inline glyph
-// next to the label) — a deliberate signature flourish per tile rather
-// than a neutral label decoration.
+// Under the value and large on purpose: it identifies the tile from a
+// distance, where the label is too small to read.
 .tile-icon {
-  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  font-size: var(--size-icon-lg);
   line-height: 1;
-  margin-top: var(--space-1);
 }

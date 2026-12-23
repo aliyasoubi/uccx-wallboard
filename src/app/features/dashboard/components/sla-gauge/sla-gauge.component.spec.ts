@@ -1,16 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { SlaGaugeComponent } from './sla-gauge.component';
+import { GaugePanelComponent } from '../../../../shared/components';
 import { ServiceMetrics } from '../../../../core/models/domain';
 import { AppConfigService } from '../../../../core/config/app-config.service';
 import { DEFAULT_STATUS_THRESHOLDS } from '../../../../core/policies/status-thresholds.policy';
 
 const metrics: ServiceMetrics = { slaPercent: 94.6, csatScore: 4.6, fcrPercent: 79.8 };
 
+function gaugeOf(fixture: ComponentFixture<SlaGaugeComponent>): GaugePanelComponent {
+  return fixture.debugElement.query(By.directive(GaugePanelComponent)).componentInstance;
+}
+
 describe('SlaGaugeComponent', () => {
   let fixture: ComponentFixture<SlaGaugeComponent>;
-  let component: SlaGaugeComponent;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -18,7 +23,6 @@ describe('SlaGaugeComponent', () => {
       providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     fixture = TestBed.createComponent(SlaGaugeComponent);
-    component = fixture.componentInstance;
   });
 
   it('renders the SLA percentage', () => {
@@ -30,19 +34,19 @@ describe('SlaGaugeComponent', () => {
   it('is "normal" severity well above the default warning floor', () => {
     fixture.componentRef.setInput('metrics', metrics); // 94.6%, default warning floor is 80
     fixture.detectChanges();
-    expect(component.slaSeverity()).toBe('normal');
+    expect(gaugeOf(fixture).severity()).toBe('normal');
   });
 
   it('is "critical" severity at or below the default critical floor', () => {
     fixture.componentRef.setInput('metrics', { ...metrics, slaPercent: 40 }); // default critical floor is 50
     fixture.detectChanges();
-    expect(component.slaSeverity()).toBe('critical');
+    expect(gaugeOf(fixture).severity()).toBe('critical');
   });
 
   it('maps severity to the matching color token', () => {
     fixture.componentRef.setInput('metrics', { ...metrics, slaPercent: 40 });
     fixture.detectChanges();
-    expect(component.slaColor()).toBe('var(--color-status-critical)');
+    expect(gaugeOf(fixture).colorVar()).toBe('var(--color-status-critical)');
   });
 
   // Regression guard: the template calls slaPercent.toFixed(1), which throws
@@ -55,8 +59,8 @@ describe('SlaGaugeComponent', () => {
         slaPercent: bad as unknown as number,
       });
       expect(() => fixture.detectChanges()).not.toThrow();
-      expect(component.hasData()).toBeFalse();
-      expect(component.slaColor()).toBe('var(--color-text-muted)');
+      expect(gaugeOf(fixture).hasData()).toBeFalse();
+      expect(gaugeOf(fixture).colorVar()).toBe('var(--color-text-muted)');
       expect(fixture.nativeElement.textContent).toContain('—');
       expect(fixture.nativeElement.textContent).not.toContain('NaN');
     }
@@ -65,7 +69,7 @@ describe('SlaGaugeComponent', () => {
   it('still treats a genuine 0% SLA as real data, not as missing', () => {
     fixture.componentRef.setInput('metrics', { ...metrics, slaPercent: 0 });
     fixture.detectChanges();
-    expect(component.hasData()).toBeTrue();
+    expect(gaugeOf(fixture).hasData()).toBeTrue();
     expect(fixture.nativeElement.textContent).toContain('0.0%');
   });
 
@@ -92,6 +96,6 @@ describe('SlaGaugeComponent', () => {
     customFixture.componentRef.setInput('metrics', metrics);
     customFixture.detectChanges();
 
-    expect(customFixture.componentInstance.slaSeverity()).toBe('critical');
+    expect(gaugeOf(customFixture).severity()).toBe('critical');
   });
 });

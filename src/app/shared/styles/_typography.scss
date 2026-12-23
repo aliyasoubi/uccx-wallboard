@@ -13,10 +13,27 @@
   --font-family-base: 'Inter', system-ui, -apple-system, sans-serif;
   --font-family-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
 
-  // Fluid scale via clamp() — bounded, unlike raw vw/vh sizing.
-  --font-size-label: clamp(0.7rem, 0.65rem + 0.2vw, 0.8rem);
-  --font-size-body: clamp(0.85rem, 0.8rem + 0.2vw, 0.95rem);
-  --font-size-metric: clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem);
-  --font-size-metric-lg: clamp(2rem, 1.4rem + 2vw, 3.25rem);
-  --font-size-heading: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  // Type scale. Plain rem: the root font size below does the scaling.
+  --font-size-label: 0.875rem;
+  --font-size-body: 1rem;
+  --font-size-heading: 1.2rem;
+  --font-size-title: 1.75rem;
+  --font-size-metric: 2.25rem;
+  --font-size-metric-lg: 3rem;
+}
+
+// The whole board scales with the screen from here. All type, spacing and
+// component sizes are in rem, so a 4K wall display shows the 1080p layout at
+// twice the size. Previously each size was capped on its own, and a 4K screen
+// got the same 12.8px labels as a laptop, surrounded by empty space.
+//
+// 0.9375vw and 1.6667vh both come to 18px at 1920x1080. Taking the smaller
+// keeps the no-scroll layout inside the screen on wide and tall displays alike.
+// The 14px floor covers small screens, and is also what lets browser zoom
+// still enlarge the text. Below 1000px the layout stacks and scrolls (see
+// dashboard.component.scss), so ordinary browser sizing applies there.
+@media (min-width: 1001px) {
+  :root {
+    font-size: max(14px, min(0.9375vw, 1.6667vh));
+  }
 }

@@ -1,0 +1,120 @@
+@use '../../styles/panels';
+
+:host {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+}
+
+// Opt-in, because a content-sized band with a height: 100% child is the
+// circular sizing bug from docs/CHANGELOG.md Pass 1.
+:host(.fill),
+:host(.fill) .panel {
+  height: 100%;
+}
+
+// A size container, so content can size itself to the card it is in rather
+// than to the screen: the same queue panel is one of two or one of five.
+.panel {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-4);
+  overflow: hidden;
+  background: var(--color-surface-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+}
+
+.panel-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  // Fixed row height: a chip appearing must not push the content down.
+  min-height: var(--size-panel-head);
+  margin-bottom: var(--space-2);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-heading);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.panel-icon {
+  flex: none;
+  color: var(--color-status-accent);
+}
+
+// The ellipsis has to be on the text's own element. On the flex row above it,
+// text-overflow does nothing and the heading is cut off mid-letter.
+.panel-heading-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  transition: filter var(--motion-medium) var(--motion-easing);
+}
+
+.panel-message {
+  margin: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-text-muted);
+}
+
+// Colorless, so an old red or green can't read as a current alarm or a current
+// all-clear, with the numbers dimmed from white. Not a fade over the whole card:
+// one strong enough to notice took the small labels down to 2:1 contrast, and
+// old numbers still have to be readable.
+.panel--stale {
+  border-color: var(--color-status-warning);
+
+  .panel-body {
+    --color-text-primary: var(--color-text-muted);
+    color: var(--color-text-primary);
+    filter: grayscale(1);
+  }
+}
+
+.stale-chip {
+  @include panels.chip;
+  color: var(--color-status-warning);
+  background: var(--color-status-warning-bg);
+}
+
+// In a narrow card the heading matters most: with three queues side by side it
+// is the only thing saying which queue this is. So the chip gives up its words
+// first and then its time (both still announced to screen readers), and the
+// decorative icon goes too.
+@container (max-width: 20rem) {
+  .stale-words {
+    @include panels.visually-hidden;
+  }
+}
+
+@container (max-width: 12rem) {
+  .panel-icon {
+    display: none;
+  }
+}
+
+@container (max-width: 9rem) {
+  .stale-time {
+    @include panels.visually-hidden;
+  }
+}

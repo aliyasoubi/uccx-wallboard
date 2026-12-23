@@ -7,15 +7,6 @@
   display: block;
 }
 
-// Chrome shared with Calls Summary — see shared/styles/_panels.scss.
-.group-card {
-  @include panels.group-card;
-}
-
-.section-label {
-  @include panels.section-label;
-}
-
 .grid {
   @include panels.tile-grid;
 }

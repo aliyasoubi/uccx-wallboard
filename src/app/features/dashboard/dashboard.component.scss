@@ -1,15 +1,16 @@
 // Wallboard shell: fills exactly one viewport, nothing scrolls (not the
 // page, not any component), and it scales fluidly instead of jumping
-// between fixed breakpoints. Three techniques: `height: 100dvh` +
-// `overflow: hidden` on the shell so the page can never grow past the
-// screen; every row/column sized with `fr`/`flex` (proportional, not fixed
+// between fixed breakpoints. Four techniques: a root font size tied to the
+// screen (_typography.scss), which every rem on the board follows;
+// `height: 100dvh` + `overflow: hidden` on the shell so the page can never
+// grow past the screen; every row/column sized with `fr`/`flex` (proportional, not fixed
 // pixels) so 1920x1080 and 3840x2160 both work without a separate "4K
 // version"; and Agent Summary's rows shrink-to-fit rather than scroll (see
 // agent-summary.component.scss for the trade-off that implies at scale).
 
 .dashboard {
-  --board-gap: clamp(0.5rem, 0.6vw, 1rem);
-  --board-padding: clamp(0.5rem, 0.8vw, 1.25rem);
+  --board-gap: var(--space-3);
+  --board-padding: var(--space-3) var(--space-4);
 
   height: 100vh;
   height: 100dvh;
@@ -124,14 +125,11 @@
     min-height: 0;
   }
 
-  .band--fill {
-    // Caps Agent Summary's shrink-to-fit rows to a sane size instead of
-    // stretching to fill an entire unbounded, scrolling page.
-    max-height: 70vh;
-  }
-
+  // Sized by their content here: a `flex: 1 1 0` band has no height to grow
+  // into once the column is auto-height, and collapses to nothing.
   .band--pair,
   .band--queues {
+    flex: 0 0 auto;
     grid-template-columns: 1fr;
   }
 }

@@ -1,7 +1,8 @@
+@let status = store.resourceStatus();
 <div class="dashboard">
   <app-header />
 
-  <div class="board">
+  <main class="board">
     <!-- Column 1: call volume -> top performers -> service gauges -> KPIs -->
     <section class="column column--1">
       <app-call-summary-displays
@@ -9,19 +10,33 @@
         [summary]="store.callSummary()"
         [inboundStats]="store.inboundStats()"
         [outboundStats]="store.outboundStats()"
+        [status]="callsStatus()"
       />
 
-      <app-top-agents class="band band--top-agents" [agents]="store.agents()" />
+      <app-top-agents
+        class="band band--top-agents"
+        [agents]="store.agents()"
+        [status]="status.agents"
+      />
 
       <div class="band band--pair">
-        <app-sla-gauge class="pair-item" [metrics]="store.serviceMetrics()" />
-        <app-customer-satisfaction-gauge class="pair-item" [metrics]="store.serviceMetrics()" />
+        <app-sla-gauge
+          class="pair-item"
+          [metrics]="store.serviceMetrics()"
+          [status]="status.serviceMetrics"
+        />
+        <app-customer-satisfaction-gauge
+          class="pair-item"
+          [metrics]="store.serviceMetrics()"
+          [status]="status.serviceMetrics"
+        />
       </div>
 
       <app-kpi-metrics
         class="band band--kpi"
         [summary]="store.callSummary()"
         [serviceMetrics]="store.serviceMetrics()"
+        [status]="kpiStatus()"
       />
     </section>
 
@@ -29,21 +44,45 @@
     <section class="column column--2">
       <div class="band band--pair band--queues" [style.--queue-count]="store.queues().length || 1">
         @for (queue of store.queues(); track queue.name) {
-          <app-queue-list class="pair-item" [queue]="queue" />
+          <app-queue-list class="pair-item" [queue]="queue" [status]="status.queues" />
+        } @empty {
+          <app-panel
+            class="pair-item"
+            heading="Queues"
+            icon="ti-list-details"
+            emptyText="No queues"
+            [status]="status.queues"
+          />
         }
       </div>
 
       <div class="band band--pair band--agent-highlights">
-        <app-agent-state class="pair-item" [summary]="store.agentStateSummary()" />
-        <app-agent-of-month class="pair-item" [agent]="store.agentOfMonth()" />
+        <app-agent-state
+          class="pair-item"
+          [summary]="store.agentStateSummary()"
+          [status]="status.agentStateSummary"
+        />
+        <app-agent-of-month
+          class="pair-item"
+          [agent]="store.agentOfMonth()"
+          [status]="status.agentOfMonth"
+        />
       </div>
     </section>
 
     <!-- Column 3: agent summary, full height -->
     <section class="column column--3">
-      <app-agent-summary class="band band--fill" [agents]="store.agents()" />
+      <app-agent-summary
+        class="band band--fill"
+        [agents]="store.agents()"
+        [status]="status.agents"
+      />
     </section>
-  </div>
+  </main>
 
-  <app-footer [connectionState]="store.connectionState()" [lastUpdated]="store.lastUpdated()" />
+  <app-footer
+    [connectionState]="store.connectionState()"
+    [lastUpdated]="store.lastUpdated()"
+    [hasStaleData]="store.hasStaleData()"
+  />
 </div>

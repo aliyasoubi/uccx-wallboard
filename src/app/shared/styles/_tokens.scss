@@ -29,7 +29,25 @@
   --color-status-critical: #e5636b;
   --color-status-critical-bg: rgba(229, 99, 107, 0.12);
   --color-status-accent: #5b8def;
-  --color-status-accent-bg: rgba(91, 141, 239, 0.12);
+  // Fainter than its siblings: at 0.12 accent text on it is 4.29:1, under the
+  // 4.5:1 minimum for small text. At 0.08 it is 4.56:1.
+  --color-status-accent-bg: rgba(91, 141, 239, 0.08);
+  // For states that are neither good nor bad (an agent who is Not Ready).
+  // Checked against --color-status-normal and --color-status-accent, which it
+  // sits beside in the Agent State donut: distinguishable from both, including
+  // with color-blind vision, and 4.89:1 as text on --color-surface-2.
+  --color-status-neutral: #9b9fa5;
+  --color-status-neutral-bg: rgba(155, 159, 165, 0.14);
+
+  // Call direction is an identity, not a state, so it must not borrow a
+  // severity color (Outbound used to be warning amber). It is blue against
+  // gray because no extra hue is clearly different from both the accent blue
+  // and critical red; the arrow icon and the label do the real work.
+  --color-direction-inbound: var(--color-status-accent);
+  --color-direction-outbound: var(--color-status-neutral);
+
+  // Every length below is in rem so that it scales with the screen; see the
+  // root font size in _typography.scss.
 
   // Spacing scale
   --space-1: 0.25rem;
@@ -37,18 +55,27 @@
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-5: 1.5rem;
-  --space-6: 2rem;
 
   // Radii
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-pill: 999px;
+
+  // Component sizes
+  --border-width: max(1px, 0.0625rem);
+  --size-avatar: 2.125rem;
+  --size-avatar-lg: 3.25rem;
+  --size-donut: 5.5rem;
+  --size-dot: 0.5rem;
+  --size-icon-lg: 2.25rem;
+  --size-panel-head: 1.75rem;
+  --size-row-max: 3.75rem;
 
   // Elevation
-  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.28), 0 10px 24px -12px rgba(2, 6, 16, 0.65);
+  --shadow-panel:
+    0 0.0625rem 0.125rem rgba(0, 0, 0, 0.28), 0 0.625rem 1.5rem -0.75rem rgba(2, 6, 16, 0.65);
 
   // Motion
-  --motion-fast: 150ms;
   --motion-medium: 300ms;
   --motion-pulse: 900ms;
   --motion-easing: cubic-bezier(0.4, 0, 0.2, 1);
@@ -56,7 +83,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --motion-fast: 0ms;
     --motion-medium: 0ms;
     --motion-pulse: 0ms;
   }

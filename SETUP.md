@@ -13,8 +13,8 @@ Then open http://localhost:4200.
   instead of calling a live backend. The dashboard polls them (interval set
   by `assets/config.json`'s `pollIntervalMs`, 3s by default) and re-renders
   through the same store/signal pipeline a real backend would use.
-- **Provisional/mocked fields** — see README.md §9 for the full list and
-  the reasoning behind each. Short version: `fcr` (KPI Metrics), `timings`
+- **Provisional/mocked fields** — see `docs/ARCHITECTURE.md` §11 for the full
+  list and the reasoning behind each. Short version: `fcr` (KPI Metrics), `timings`
   / CWD-MAD-ACT (Queue Displays), and per-queue `serviceMetrics`/SLA are
   all mocked in the fixtures pending a confirmed backend contract. Each is
   marked `PROVISIONAL` in a comment at its DTO.
@@ -40,7 +40,7 @@ WebSocketDataSource }`.
 
 ## Module reference
 
-See README.md §1 for the full table mapping each of the 12 required
+See `docs/ARCHITECTURE.md` §1 for the full table mapping each of the 12 required
 dashboard modules (Call Summary Displays, Top Inbound/Outbound Agent,
 Agent Summary, Agent of the Month, Agent State, SLA Gauge, Customer
 Satisfaction, KPI Metrics, Queue Displays, Header, Footer) to its component
@@ -53,12 +53,8 @@ npm test           # interactive, Karma launches a real Chrome window
 npm run test:ci     # headless single run with coverage (CI-friendly)
 ```
 
-`angular.json` previously had no `test` architect target at all — `ng test`
-didn't work out of the box. That's fixed (`karma.conf.js` +
-`tsconfig.spec.json` added).
-
-Current coverage: 109 specs, all passing, ~90% statement / ~89% function
-coverage. Covers:
+`test:ci` prints the coverage and fails below the floor set in
+`karma.conf.js`. Among other things, the specs cover:
 
 - Every function in `core/mappers/*`, including the previously-dropped
   `Agent.inboundCalls`/`outboundCalls` mapping and the previously-unmapped
@@ -76,7 +72,7 @@ coverage. Covers:
 - `AgentSummaryComponent` — direct regression test that every agent in the
   input array renders as its own row with its own data, addressing the
   originally reported "only the first list item works" symptom (which
-  wasn't reproducible against this codebase — see README.md §11.4).
+  wasn't reproducible against this codebase).
 - `AppConfigService`, `DashboardStoreService`, and most of the new/changed
   dashboard components (`HeaderComponent`'s clock, `FooterComponent`'s
   status text, `QueueListComponent`'s per-queue, unaggregated
@@ -85,8 +81,17 @@ coverage. Covers:
   per-direction wiring, `CallSummaryDisplaysComponent`).
 - `MetricTileComponent`'s optional `icon` input — renders when provided,
   stays absent (backward compatible) when not.
+- `DashboardComponent` — each panel is marked stale when, and only when, the
+  endpoint that feeds it keeps failing.
 
-Not yet covered (lower priority — pure composition/layout, no logic of
-their own): `DashboardComponent` itself, `SlaGaugeComponent` /
-`CustomerSatisfactionGaugeComponent` / `KpiMetricsComponent` beyond what's
-exercised indirectly, `AgentOfMonthComponent`.
+## Before you push
+
+CI runs these; all of them have to pass:
+
+```bash
+npm run format:check
+npm run lint
+npm run icons:check   # if this fails: npm run icons, then commit the result
+npm run test:ci
+npm run build
+```

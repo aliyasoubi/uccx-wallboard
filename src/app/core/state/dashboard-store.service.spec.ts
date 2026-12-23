@@ -82,12 +82,6 @@ describe('DashboardStoreService', () => {
     expect(store.lastUpdated()).toEqual(new Date(snapshot.fetchedAt));
   });
 
-  it('derives readyAgentsCount from the current agent roster', () => {
-    updates$.next(buildSnapshot());
-    // One of the two seeded agents is Ready, the other Talking.
-    expect(store.readyAgentsCount()).toBe(1);
-  });
-
   it('updates connectionState from the DataSource connectionState$ stream', () => {
     connectionState$.next('stale');
     expect(store.connectionState()).toBe('stale');
@@ -197,6 +191,62 @@ describe('DashboardStoreService', () => {
 
       updates$.next(buildSnapshot({ agents: [] }));
       expect(store.agents()).toEqual([]);
+    });
+  });
+
+  describe('resourceStatus', () => {
+    const FIRST = '2026-07-21T08:00:00.000Z';
+    const poll = (overrides: Partial<DashboardSnapshot>, times = 1) => {
+      for (let i = 0; i < times; i++) updates$.next(buildSnapshot(overrides));
+    };
+
+    it('is loading until the first snapshot, then fresh', () => {
+      expect(store.resourceStatus().queues.freshness).toBe('loading');
+      poll({});
+      expect(store.resourceStatus().queues.freshness).toBe('fresh');
+      expect(store.hasStaleData()).toBeFalse();
+    });
+
+    it('marks only the failing resource stale, dated by its last good load', () => {
+      poll({ fetchedAt: FIRST });
+      poll({ queues: null, fetchedAt: '2026-07-21T08:05:00.000Z' }, 3);
+
+      const status = store.resourceStatus();
+      expect(status.queues).toEqual({ freshness: 'stale', lastUpdated: new Date(FIRST) });
+      expect(status.agents.freshness).toBe('fresh');
+      expect(store.hasStaleData()).toBeTrue();
+    });
+
+    it('rides out a blip shorter than the missed-poll limit', () => {
+      poll({});
+      poll({ queues: null }, 2);
+      expect(store.resourceStatus().queues.freshness).toBe('fresh');
+    });
+
+    it('recovers as soon as the resource loads again', () => {
+      poll({});
+      poll({ queues: null }, 5);
+      poll({});
+      expect(store.resourceStatus().queues.freshness).toBe('fresh');
+      expect(store.hasStaleData()).toBeFalse();
+    });
+
+    // A full outage emits no snapshots at all, so missed polls can't be
+    // counted; the connection state has to carry it.
+    it('marks everything stale when the connection is lost, and clears it on recovery', () => {
+      poll({ fetchedAt: FIRST });
+      connectionState$.next('error');
+      const statuses = Object.values(store.resourceStatus());
+      expect(statuses.every((s) => s.freshness === 'stale')).toBeTrue();
+      expect(store.resourceStatus().agents.lastUpdated).toEqual(new Date(FIRST));
+
+      connectionState$.next('live');
+      expect(store.hasStaleData()).toBeFalse();
+    });
+
+    it('has no date for a resource that never loaded', () => {
+      poll({ queues: null }, 3);
+      expect(store.resourceStatus().queues).toEqual({ freshness: 'stale', lastUpdated: null });
     });
   });
 });

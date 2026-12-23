@@ -15,6 +15,7 @@ import {
 } from 'rxjs';
 import { DashboardSnapshot } from '../models/domain';
 import { AppConfigService } from '../config/app-config.service';
+import { MISSED_POLLS_BEFORE_STALE } from '../policies/freshness.policy';
 import { BffClientService } from './bff-client.service';
 import { ConnectionState, DataSource } from './data-source.token';
 
@@ -24,10 +25,6 @@ import { ConnectionState, DataSource } from './data-source.token';
 // response doesn't trip it, but short enough that a genuinely stuck
 // connection surfaces as 'stale'/'error' within a few ticks.
 const FETCH_TIMEOUT_MS = 8000;
-
-// Consecutive failed/timed-out ticks before escalating from 'stale' to
-// 'error' — a couple of missed beats reads as a blip, not an outage.
-const FAILURES_BEFORE_ERROR = 3;
 
 // Phase 1 implementation of DataSource (see README §4/§9 for the
 // WebSocketDataSource that replaces this later behind the same interface).
@@ -64,7 +61,7 @@ export class PollingDataSource implements DataSource, OnDestroy {
         catchError((err) => {
           this.consecutiveFailures++;
           this.connectionState.next(
-            this.consecutiveFailures >= FAILURES_BEFORE_ERROR ? 'error' : 'stale',
+            this.consecutiveFailures >= MISSED_POLLS_BEFORE_STALE ? 'error' : 'stale',
           );
           console.error('[PollingDataSource] fetch failed', err);
           return of(null);

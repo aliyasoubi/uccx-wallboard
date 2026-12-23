@@ -81,6 +81,6 @@ export const TOP_AGENT_ICONS: Record<CallDirection, string> = {
 };
 
 export const TOP_AGENT_ICON_COLOR_VARS: Record<CallDirection, string> = {
-  inbound: 'var(--color-status-accent)',
-  outbound: 'var(--color-status-warning)',
+  inbound: 'var(--color-direction-inbound)',
+  outbound: 'var(--color-direction-outbound)',
 };

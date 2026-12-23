@@ -103,4 +103,27 @@ describe('MetricTileComponent', () => {
     const valueEl: HTMLElement = fixture.nativeElement.querySelector('.value');
     expect(valueEl.style.color).toBe('var(--color-status-critical)');
   });
+
+  it('names the severity with an icon as well as a color, and only when there is one', () => {
+    fixture.componentRef.setInput('label', 'AWD');
+    fixture.componentRef.setInput('value', '0:50');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert-icon')).toBeNull();
+
+    fixture.componentRef.setInput('severity', 'warning');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert-icon').getAttribute('aria-label')).toBe(
+      'Warning',
+    );
+  });
+
+  it('shrinks a long value to stay inside a narrow tile', () => {
+    fixture.nativeElement.style.cssText = 'display: block; width: 100px';
+    fixture.componentRef.setInput('label', 'Incoming');
+    fixture.componentRef.setInput('value', '1:23:45:67');
+    fixture.componentRef.setInput('severity', 'critical');
+    fixture.detectChanges();
+    const tile: HTMLElement = fixture.nativeElement.querySelector('.tile');
+    expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth);
+  });
 });

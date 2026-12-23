@@ -1,22 +1,20 @@
-<div class="queue-list">
-  <p class="title"><i class="ti ti-list-details title-icon" aria-hidden="true"></i>{{ title() }}</p>
-
-  @if (!hasData()) {
-    <p class="empty">No data</p>
-  } @else {
-    <div class="stat-list">
-      @for (stat of stats(); track stat.label) {
-        <div class="stat">
-          <span class="stat-label">{{ stat.label }}</span>
-          <span
-            class="stat-value"
-            [class.stat-value--warning]="stat.severity === 'warning'"
-            [class.stat-value--critical]="stat.severity === 'critical'"
-          >
-            {{ stat.value }}
-          </span>
-        </div>
-      }
-    </div>
-  }
-</div>
+<app-panel
+  [heading]="title()"
+  icon="ti-list-details"
+  [status]="status()"
+  [emptyText]="hasData() ? '' : 'No data'"
+>
+  <dl class="stat-list">
+    @for (stat of stats(); track stat.label) {
+      <div class="stat">
+        <dt class="stat-label">{{ stat.label }}</dt>
+        <dd class="stat-value" [style.color]="alertOf(stat)?.colorVar">
+          @if (alertOf(stat); as alert) {
+            <i class="ti {{ alert.icon }}" role="img" [attr.aria-label]="alert.label"></i>
+          }
+          {{ stat.value }}
+        </dd>
+      </div>
+    }
+  </dl>
+</app-panel>

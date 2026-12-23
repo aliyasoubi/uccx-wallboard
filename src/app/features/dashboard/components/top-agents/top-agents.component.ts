@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Agent } from '../../../../core/models/domain';
+import { Agent, ResourceStatus } from '../../../../core/models/domain';
+import { FRESH_STATUS } from '../../../../core/policies/freshness.policy';
+import { PanelComponent } from '../../../../shared/components';
 import { TopInboundAgentComponent } from '../top-inbound-agent/top-inbound-agent.component';
 import { TopOutboundAgentComponent } from '../top-outbound-agent/top-outbound-agent.component';
 
@@ -14,10 +16,11 @@ import { TopOutboundAgentComponent } from '../top-outbound-agent/top-outbound-ag
   selector: 'app-top-agents',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TopInboundAgentComponent, TopOutboundAgentComponent],
+  imports: [PanelComponent, TopInboundAgentComponent, TopOutboundAgentComponent],
   templateUrl: './top-agents.component.html',
   styleUrl: './top-agents.component.scss',
 })
 export class TopAgentsComponent {
   readonly agents = input<Agent[]>([]);
+  readonly status = input<ResourceStatus>(FRESH_STATUS);
 }

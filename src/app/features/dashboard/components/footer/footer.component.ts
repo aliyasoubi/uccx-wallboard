@@ -27,6 +27,11 @@ const AGE_TICK_MS = 1000;
 export class FooterComponent {
   readonly connectionState = input<ConnectionState>('connecting');
   readonly lastUpdated = input<Date | null>(null);
+  readonly hasStaleData = input<boolean>(false);
+
+  // Connected, but at least one resource keeps failing. Plain "Live" would
+  // vouch for numbers that are no longer being updated.
+  readonly isPartial = computed(() => this.connectionState() === 'live' && this.hasStaleData());
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly _now = signal(new Date());

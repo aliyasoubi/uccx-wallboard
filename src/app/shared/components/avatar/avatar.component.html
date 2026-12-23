@@ -1,0 +1,17 @@
+@if (showPhoto()) {
+  <img
+    class="avatar photo"
+    [class.avatar--lg]="size() === 'lg'"
+    [src]="photoUrl()"
+    alt=""
+    (error)="onPhotoError()"
+  />
+} @else {
+  <span
+    class="avatar initials"
+    [class.avatar--lg]="size() === 'lg'"
+    [style.color]="colorVar()"
+    [style.background]="bgVar()"
+    >{{ initials() }}</span
+  >
+}

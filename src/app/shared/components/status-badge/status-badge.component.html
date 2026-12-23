@@ -1,4 +1,9 @@
-<span class="badge" [style.color]="visual().colorVar" [style.background]="visual().bgVar">
+<span
+  class="badge"
+  [class.badge--plain]="appearance() === 'plain'"
+  [style.color]="visual().colorVar"
+  [style.background]="appearance() === 'plain' ? null : visual().bgVar"
+>
   <i
     class="ti {{ visual().icon }} badge-icon"
     [style.color]="visual().colorVar"

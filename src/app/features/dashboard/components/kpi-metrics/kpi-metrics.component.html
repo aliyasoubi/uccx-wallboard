@@ -1,5 +1,4 @@
-<div class="group-card">
-  <p class="section-label">KPI Metrics</p>
+<app-panel heading="KPI Metrics" icon="ti-chart-bar" [fill]="false" [status]="status()">
   <div class="grid">
     <app-metric-tile
       label="FCR"
@@ -22,4 +21,4 @@
       [severity]="callsWaitingSeverity()"
     /> -->
   </div>
-</div>
+</app-panel>

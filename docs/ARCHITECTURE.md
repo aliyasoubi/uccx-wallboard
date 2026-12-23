@@ -45,9 +45,19 @@ if that class has itself been processed as a Directive or Component;
 skipping this decorator builds fine but fails template type-checking in
 every subclass (`NG8002`).
 
-Shared, non-feature-specific primitives (no HTTP/store knowledge, reused
-across modules): `MetricTileComponent`, `StatusBadgeComponent`,
-`MeterComponent`, `AgentStateDonutComponent`, `FormatDurationPipe`.
+Shared, non-feature-specific primitives (`shared/components/`; no
+HTTP/store knowledge, reused across modules):
+
+| Primitive                                 | What it owns                                                                                 |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `PanelComponent` (`app-panel`)            | The card: surface, heading row, and the loading/empty/stale states. Every module renders one |
+| `GaugePanelComponent` (`app-gauge-panel`) | A panel holding one "lower is worse" score. SLA and CSAT are only sets of inputs to it       |
+| `MeterComponent` (`app-meter`)            | The dial alone                                                                               |
+| `MetricTileComponent` (`app-metric-tile`) | One labelled number, with its severity look                                                  |
+| `AvatarComponent` (`app-avatar`)          | Photo, or initials when there is none or it fails to load                                    |
+| `StatusBadgeComponent`                    | An agent's state as a pill                                                                   |
+| `AgentStateDonutComponent`                | Ready/Talking/Not ready split                                                                |
+| `FormatDurationPipe`                      | Seconds to `m:ss`                                                                            |
 
 ## 2. Tech stack
 
@@ -60,6 +70,7 @@ across modules): `MetricTileComponent`, `StatusBadgeComponent`,
 | Backend        | BFF (Backend-for-Frontend) layer                   | Frontend never talks directly to the raw telephony/reporting system                |
 | Runtime config | `assets/config.json`, loaded via `APP_INITIALIZER` | API address / poll interval / thresholds editable on a deployed server, no rebuild |
 | Styling        | SCSS + CSS custom properties as design tokens      | Single palette/type-scale source of truth                                          |
+| Icons          | Tabler, cut down to the icons in use               | Self-hosted, 4 KB instead of 460 KB; see §6.2                                      |
 | Testing        | Jasmine/Karma                                      | See §6                                                                             |
 | Tooling        | Angular CLI (esbuild), ESLint (`npm run lint`)     | Standard, low-maintenance                                                          |
 
@@ -96,7 +107,36 @@ components changes.
 threshold numbers live (SLA, CSAT, FCR, abandon ratio, wait times,
 etc.), sourced from `assets/config.json`'s `thresholds` block.
 Components call `getSeverity()` / `getInverseSeverity()` /
-`getRatioSeverity()` rather than hardcoding thresholds inline.
+`getRatioSeverity()` rather than hardcoding thresholds inline. A missing
+or non-numeric reading is `normal`: unknown is not the same as bad.
+
+What a severity looks like is a separate concern, in
+`shared/severity-visuals.ts` (label, color, background, icon). The
+agent-state equivalent is `shared/status-visuals.ts`. Rules for both:
+
+- **Warning and critical colors mean "needs attention" and nothing else.**
+  A tile's own identity color (`--color-direction-inbound`/`-outbound`)
+  must not be one of them, and Not Ready is neutral gray, not red.
+- **Severity is never shown by color alone.** Warning and critical
+  always come with an icon that has a text label.
+
+### 5.1 Stale data
+
+`core/policies/freshness.policy.ts` decides when data is too old to be
+presented as current: after three missed polls in a row
+(`MISSED_POLLS_BEFORE_STALE`, also the point at which `PollingDataSource`
+reports the connection as lost).
+
+- `DashboardStoreService.resourceStatus` holds a `ResourceStatus`
+  (`loading`/`fresh`/`stale` plus the time of the last good load) **per
+  resource**, because one endpoint can fail while the rest work.
+- `DashboardComponent` passes each module the status of the resource that
+  feeds it; the two modules with two sources use `combineStatus()`.
+- `PanelComponent` shows it: the numbers stay up, dimmed and without color,
+  and the heading row says since when. `FooterComponent` says "Live, but
+  some data is out of date" rather than plain "Live".
+
+A new module needs a `status` input passed on to its `app-panel`.
 
 ## 6. Component design
 
@@ -112,7 +152,7 @@ Components call `getSeverity()` / `getInverseSeverity()` /
   `localStorage` so a page refresh doesn't lose the day's max.
 - Design tokens (`shared/styles/_tokens.scss`, `_typography.scss`) are
   the only source of colors/spacing/type — nothing hardcoded
-  per-component.
+  per-component. Lengths are in `rem` so that they scale (see §9).
 
 ### 6.1 Signals gotchas (learned the hard way — see `docs/CHANGELOG.md`)
 
@@ -129,14 +169,39 @@ touching signal/effect code anywhere in this app:
    will never recompute even after `x` becomes populated. Have the
    effect write into a plain owned `signal()` instead.
 
+### 6.2 Icons
+
+Icons are Tabler font icons: `<i class="ti ti-users" aria-hidden="true"></i>`.
+`scripts/build-icons.mjs` finds every icon name in the templates and
+TypeScript and writes a font with only those to `shared/icons/`. It runs
+before `npm start`; after adding an icon while the dev server is running, run
+`npm run icons`. CI fails if the committed font is out of date.
+
+Write icon names out in full. One assembled at runtime (`'ti-' + name`) is
+invisible to the script and will be missing from the font.
+
+### 6.3 Accessibility
+
+- Every card has a real heading, the gauges are `role="meter"`, and the
+  roster is a table. Its explicit ARIA roles are needed: it is laid out with
+  grid, which can make browsers drop the built-in table semantics.
+- Text needs 4.5:1 contrast against what is behind it, including the tinted
+  status backgrounds and the stale state.
+
 ## 7. Testing
 
-Jasmine/Karma specs cover mappers, the severity policy,
+Jasmine/Karma specs cover mappers, the severity and freshness policies,
 `TopAgentTracker`/`TopAgentBase`, `AppConfigService`, `PollingDataSource`
 (error/backoff behavior), `DashboardStoreService`, and dashboard
 components. Run with `npm test` (interactive) or `npm run test:ci`
-(headless, CI-friendly, with coverage). See `SETUP.md` for what's
+(headless, CI-friendly, with coverage; fails below the floor in
+`karma.conf.js`). See `SETUP.md` for what's
 real vs. mocked.
+
+CI (`.github/workflows/ci.yml`) runs formatting, lint with no warnings
+allowed, the icon check, tests, and a production build that fails above the
+size budgets in `angular.json`. A separate job fails on critical security
+advisories in production packages.
 
 ## 8. Multi-language (Farsi + English, RTL)
 
@@ -154,23 +219,31 @@ page-level scrollbar:
   taller than the viewport.
 - Every row/column uses `fr`/`flex` proportions, not fixed pixels, so
   the layout reflows correctly at any resolution.
+- **Everything scales with the screen from one place**: the root font size
+  in `_typography.scss` follows the viewport (18px at 1920x1080, 36px at 4K,
+  never below 14px), and all type, spacing and component sizes are in
+  `rem`. A `px` length anywhere on the board will look too small on a 4K
+  wall display.
+- **Content that depends on the card's width uses container queries**, not
+  media queries: `app-panel` is an inline-size container. The same queue
+  card is one of two or one of five, which the screen width can't tell you.
 - Each panel component declares `:host { display: block; height: 100%; }`
   so custom elements (which default to `display: inline`) size
-  correctly inside CSS grid/flex. The two content-sized bands (Call
-  Summary Displays, KPI Metrics) deliberately do **not** get
-  `height: 100%` — see `docs/CHANGELOG.md` for the circular-sizing bug
-  that taught us this.
+  correctly inside CSS grid/flex. The three content-sized bands (Call
+  Summary Displays, KPI Metrics, Top Agents) deliberately do **not** get
+  `height: 100%`, and pass `[fill]="false"` to `app-panel` for the same
+  reason — see `docs/CHANGELOG.md` for the circular-sizing bug that taught
+  us this.
 - **Agent Summary** (column 3) is the one panel with inherently unbounded
-  content. It does **not** scroll internally — rows instead shrink to fit
-  whatever height the panel has (`flex: 1` per row, capped by a
-  `max-height`), so N agents always exactly fill the space rather than a
-  scrollbar hiding the rows that don't fit. See
-  `agent-summary.component.scss` for the trade-off that implies at very
-  large roster sizes, and `docs/CHANGELOG.md` Pass 8 for why internal
-  scrolling was replaced with shrink-to-fit.
+  content. It does **not** scroll. It measures how many rows fit at their
+  smallest readable height, and a team too big for one column gets more
+  columns with a shorter two-line row, so nobody is cut off or left out. At
+  1920x1080 one column holds 17 agents, two hold 34 and three hold 51; past
+  that, names are heavily shortened. Rows never shrink below `MIN_ROW_REM`.
 - Below 1000px width, columns stack to one and page scrolling is
   re-enabled (the no-scroll guarantee is a desktop/kiosk-monitor
-  promise, not a mobile one).
+  promise, not a mobile one). Panels have no height to share out there, so
+  rows that fill a panel need a flex-basis of `auto`, not `0`.
 
 Column layout:
 
@@ -188,7 +261,8 @@ Queue, Abandons, CWD, MAD, ACT, Ready Agents, SLA) as a single-column
 list, straight off the input — no cross-queue math. `DashboardComponent`
 `@for`-loops `store.queues()` and renders one `app-queue-list` per
 queue, so each queue (Sales/Support/Billing) gets its own panel with its
-own title (`queue.name`).
+own title (`queue.name`). When the card is narrow (three or more queues),
+each value moves below its label.
 
 This replaces an earlier aggregated design (sum/max/weighted-average
 across all queues into one "Waiting Queue"/"Serving Queue" pair — see
@@ -227,3 +301,5 @@ backend/BFF team before go-live:
 3. Re-enable Transloco (§8) once language requirements are confirmed.
 4. Add Playwright E2E coverage against a real/staging BFF (current
    tests cover the mapper/policy/component layer only).
+5. Upgrade Angular. 18 is out of support, and its open high-severity
+   advisories are only fixed in later major versions.

@@ -4,20 +4,18 @@ import { AgentOfMonthComponent } from './agent-of-month.component';
 
 describe('AgentOfMonthComponent', () => {
   let fixture: ComponentFixture<AgentOfMonthComponent>;
-  let component: AgentOfMonthComponent;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [AgentOfMonthComponent] }).compileComponents();
     fixture = TestBed.createComponent(AgentOfMonthComponent);
-    component = fixture.componentInstance;
   });
 
   it('shows the em-dash fallback name and "?" initials when no agent is set', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('—');
-    expect(
-      fixture.debugElement.query(By.css('.photo--fallback')).nativeElement.textContent.trim(),
-    ).toBe('?');
+    expect(fixture.debugElement.query(By.css('.initials')).nativeElement.textContent.trim()).toBe(
+      '?',
+    );
   });
 
   it('renders the photo when a URL is supplied', () => {
@@ -28,16 +26,16 @@ describe('AgentOfMonthComponent', () => {
     });
     fixture.detectChanges();
     expect(fixture.debugElement.query(By.css('img.photo'))).not.toBeNull();
-    expect(fixture.debugElement.query(By.css('.photo--fallback'))).toBeNull();
+    expect(fixture.debugElement.query(By.css('.initials'))).toBeNull();
   });
 
   it('renders initials instead of a broken <img> when photoUrl is empty', () => {
     fixture.componentRef.setInput('agent', { agentId: 'A1', name: 'John Smith', photoUrl: '' });
     fixture.detectChanges();
     expect(fixture.debugElement.query(By.css('img.photo'))).toBeNull();
-    expect(
-      fixture.debugElement.query(By.css('.photo--fallback')).nativeElement.textContent.trim(),
-    ).toBe('JS');
+    expect(fixture.debugElement.query(By.css('.initials')).nativeElement.textContent.trim()).toBe(
+      'JS',
+    );
   });
 
   // Regression guard: a non-empty photoUrl only says a URL was supplied, not
@@ -53,13 +51,13 @@ describe('AgentOfMonthComponent', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.query(By.css('img.photo'))).not.toBeNull();
 
-    component.onPhotoError();
+    fixture.debugElement.query(By.css('img.photo')).triggerEventHandler('error');
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.css('img.photo'))).toBeNull();
-    expect(
-      fixture.debugElement.query(By.css('.photo--fallback')).nativeElement.textContent.trim(),
-    ).toBe('JS');
+    expect(fixture.debugElement.query(By.css('.initials')).nativeElement.textContent.trim()).toBe(
+      'JS',
+    );
   });
 
   // A poll can hand this component a new agent (a new photoUrl) at any
@@ -72,7 +70,7 @@ describe('AgentOfMonthComponent', () => {
       photoUrl: 'https://example.com/broken.jpg',
     });
     fixture.detectChanges();
-    component.onPhotoError();
+    fixture.debugElement.query(By.css('img.photo')).triggerEventHandler('error');
     fixture.detectChanges();
     expect(fixture.debugElement.query(By.css('img.photo'))).toBeNull();
 
@@ -84,6 +82,6 @@ describe('AgentOfMonthComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.css('img.photo'))).not.toBeNull();
-    expect(fixture.debugElement.query(By.css('.photo--fallback'))).toBeNull();
+    expect(fixture.debugElement.query(By.css('.initials'))).toBeNull();
   });
 });

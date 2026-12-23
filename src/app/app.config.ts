@@ -1,6 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
 import { APP_INITIALIZER, ApplicationConfig, inject } from '@angular/core';
-import { provideAnimations } from '@angular/platform-browser/animations';
 // import { provideTransloco } from '@ngneat/transloco';
 import { PollingDataSource } from './core/data-access/polling-data-source';
 import { DATA_SOURCE } from './core/data-access/data-source.token';
@@ -18,7 +17,6 @@ import { AppConfigService } from './core/config/app-config.service';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideHttpClient(),
-    provideAnimations(),
     // provideTransloco({
     //   config: {
     //     availableLangs: ['en', 'fa'],

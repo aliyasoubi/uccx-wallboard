@@ -104,29 +104,34 @@ describe('CallSummaryDisplaysComponent', () => {
     expect(customFixture.componentInstance.abandonedSeverity()).toBe('critical');
   });
 
-  it('gives each of the four tiles its related icon, each with a distinct color', () => {
+  it('gives each of the four tiles its related icon', () => {
     fixture.componentRef.setInput('summary', summary);
-    fixture.componentRef.setInput('inboundStats', null);
-    fixture.componentRef.setInput('outboundStats', null);
     fixture.detectChanges();
-    const el = fixture.nativeElement;
+    const el: HTMLElement = fixture.nativeElement;
+    for (const icon of ['incoming', 'outgoing', 'check', 'x']) {
+      expect(el.querySelector(`i.ti-phone-${icon}`))
+        .withContext(icon)
+        .not.toBeNull();
+    }
+  });
 
-    const incoming: HTMLElement = el.querySelector('i.ti-phone-incoming');
-    const outgoing: HTMLElement = el.querySelector('i.ti-phone-outgoing');
-    const answered: HTMLElement = el.querySelector('i.ti-phone-check');
-    const abandoned: HTMLElement = el.querySelector('i.ti-phone-x');
+  // Regression guard: Outbound was always warning amber and Abandoned always
+  // critical red, so the board looked alarmed on a perfectly good day.
+  it('uses severity colors on icons only when a tile has something to flag', () => {
+    const colorOf = (icon: string): string =>
+      (fixture.nativeElement.querySelector(`i.ti-phone-${icon}`) as HTMLElement).style.color;
 
-    expect(incoming).not.toBeNull();
-    expect(outgoing).not.toBeNull();
-    expect(answered).not.toBeNull();
-    expect(abandoned).not.toBeNull();
+    fixture.componentRef.setInput('summary', summary); // 17 of 500 abandoned: normal
+    fixture.detectChanges();
+    for (const icon of ['incoming', 'outgoing', 'check', 'x']) {
+      expect(colorOf(icon))
+        .withContext(icon)
+        .not.toMatch(/warning|critical/);
+    }
 
-    const colors = [
-      incoming.style.color,
-      outgoing.style.color,
-      answered.style.color,
-      abandoned.style.color,
-    ];
-    expect(new Set(colors).size).toBe(4); // all four distinct
+    fixture.componentRef.setInput('summary', { ...summary, totalCalls: 100, abandonedCalls: 15 });
+    fixture.detectChanges();
+    expect(colorOf('x')).toBe('var(--color-status-critical)');
+    expect(colorOf('outgoing')).not.toMatch(/warning|critical/);
   });
 });

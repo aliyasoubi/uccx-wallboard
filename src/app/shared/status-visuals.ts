@@ -9,12 +9,12 @@ export interface StatusVisual {
 }
 
 // Single source of truth for how each agent status is represented visually —
-// shared by StatusBadgeComponent and AgentSummaryComponent's avatars so the
-// two always agree. Status meaning is never color-only: label text always
+// shared by StatusBadgeComponent, AgentSummaryComponent's avatars and
+// AgentStateDonutComponent so they always agree. Status meaning is never color-only: label text always
 // accompanies the color (a11y requirement).
 //
-// Not Ready uses --color-text-secondary, not --color-status-neutral: the
-// latter measured 3.19:1 on --color-surface-2, below WCAG AA's 4.5:1 floor.
+// Not Ready is neutral, never critical red: a break or a meeting is not an
+// alarm, and red has to keep meaning that something needs attention.
 export const AGENT_STATUS_VISUALS: Record<AgentStatus, StatusVisual> = {
   [AgentStatus.Ready]: {
     label: 'Ready',
@@ -30,8 +30,8 @@ export const AGENT_STATUS_VISUALS: Record<AgentStatus, StatusVisual> = {
   },
   [AgentStatus.NotReady]: {
     label: 'Not ready',
-    colorVar: 'var(--color-text-secondary)',
-    bgVar: 'var(--color-surface-2)',
+    colorVar: 'var(--color-status-neutral)',
+    bgVar: 'var(--color-status-neutral-bg)',
     icon: 'ti-player-pause',
   },
 };

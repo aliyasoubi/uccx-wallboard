@@ -60,4 +60,23 @@ describe('FooterComponent', () => {
     const footer: HTMLElement = fixture.nativeElement.querySelector('.footer');
     expect(footer.classList).toContain('footer--error');
   });
+
+  // Regression guard: one dead endpoint used to leave the footer on a plain
+  // "Live" while that panel's numbers were no longer being updated.
+  it('does not claim to be simply live while some data is out of date', () => {
+    fixture.componentRef.setInput('connectionState', 'live');
+    fixture.componentRef.setInput('hasStaleData', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('some data is out of date');
+    expect(fixture.nativeElement.querySelector('.footer--stale')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.dot--live')).toBeNull();
+  });
+
+  it('keeps the "Connection lost" message during a full outage, where all data is stale', () => {
+    fixture.componentRef.setInput('connectionState', 'error');
+    fixture.componentRef.setInput('hasStaleData', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Connection lost');
+    expect(fixture.nativeElement.textContent).not.toContain('some data');
+  });
 });

@@ -4,7 +4,7 @@
 
 .header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   flex-wrap: wrap;
@@ -15,7 +15,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font-size: var(--font-size-metric);
+  font-size: var(--font-size-title);
+  line-height: 1.2;
   font-weight: 700;
   color: var(--color-text-primary);
 }
@@ -33,13 +34,13 @@
 }
 
 .clock {
-  font-size: var(--font-size-heading);
+  font-size: var(--font-size-title);
   font-weight: 600;
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .date {
-  font-size: var(--font-size-label);
+  font-size: var(--font-size-body);
   color: var(--color-text-secondary);
 }

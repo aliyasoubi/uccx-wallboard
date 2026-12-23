@@ -1,13 +1,6 @@
-<div class="card">
-  @if (showPhoto()) {
-    <img [src]="agent()!.photoUrl" alt="" class="photo" (error)="onPhotoError()" />
-  } @else {
-    <div class="photo photo--fallback">{{ initials() }}</div>
-  }
-  <div class="info">
-    <p class="eyebrow">
-      <i class="ti ti-trophy title-icon" aria-hidden="true"></i>Agent of the month
-    </p>
+<app-panel heading="Agent of the Month" icon="ti-trophy" [status]="status()">
+  <div class="content">
+    <app-avatar size="lg" [name]="agent()?.name" [photoUrl]="agent()?.photoUrl" />
     <p class="name">{{ agent()?.name ?? '—' }}</p>
   </div>
-</div>
+</app-panel>

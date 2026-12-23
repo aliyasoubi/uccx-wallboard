@@ -1,14 +1,14 @@
 <footer
   class="footer"
-  [class.footer--stale]="connectionState() === 'stale'"
+  [class.footer--stale]="connectionState() === 'stale' || isPartial()"
   [class.footer--error]="connectionState() === 'error'"
 >
   <div class="status">
     <span
       class="dot"
       [class.dot--connecting]="connectionState() === 'connecting'"
-      [class.dot--live]="connectionState() === 'live'"
-      [class.dot--stale]="connectionState() === 'stale'"
+      [class.dot--live]="connectionState() === 'live' && !isPartial()"
+      [class.dot--stale]="connectionState() === 'stale' || isPartial()"
       [class.dot--error]="connectionState() === 'error'"
     ></span>
     <span class="status-text" aria-live="polite">
@@ -17,7 +17,11 @@
           System status: Connecting…
         }
         @case ('live') {
-          System status: Live
+          @if (isPartial()) {
+            System status: Live, but some data is out of date
+          } @else {
+            System status: Live
+          }
         }
         @case ('stale') {
           System status: Reconnecting…
@@ -31,7 +35,7 @@
   @if (lastUpdated(); as updated) {
     <span class="updated">
       Updated {{ ageText() }}
-      <span class="updated-time">({{ updated | date: 'shortTime' }})</span>
+      <span class="updated-time">({{ updated | date: 'HH:mm' }})</span>
     </span>
   }
 </footer>

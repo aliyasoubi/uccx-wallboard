@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Queue, Severity } from '../../../../core/models/domain';
+import { Queue, ResourceStatus, Severity } from '../../../../core/models/domain';
+import { FRESH_STATUS } from '../../../../core/policies/freshness.policy';
 import {
   getInverseSeverity,
   getRatioSeverity,
@@ -7,7 +8,9 @@ import {
   StatusThresholds,
 } from '../../../../core/policies/status-thresholds.policy';
 import { AppConfigService } from '../../../../core/config/app-config.service';
+import { PanelComponent } from '../../../../shared/components';
 import { formatDurationSeconds } from '../../../../shared/pipes/format-duration.pipe';
+import { SEVERITY_VISUALS, SeverityVisual } from '../../../../shared/severity-visuals';
 
 /** Shown in place of a percentage that has no meaningful value (0 of 0 calls). */
 const PERCENT_PLACEHOLDER = '--%';
@@ -22,6 +25,7 @@ interface QueueStat {
   selector: 'app-queue-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PanelComponent],
   templateUrl: './queue-list.component.html',
   styleUrl: './queue-list.component.scss',
 })
@@ -29,6 +33,7 @@ export class QueueListComponent {
   private readonly appConfig = inject(AppConfigService);
 
   readonly queue = input<Queue | undefined>(undefined);
+  readonly status = input<ResourceStatus>(FRESH_STATUS);
 
   readonly title = computed(() => this.queue()?.name ?? '');
 
@@ -41,6 +46,11 @@ export class QueueListComponent {
     }
     return [];
   });
+
+  /** The severity's look, or null for a value with nothing to flag. */
+  alertOf(stat: QueueStat): SeverityVisual | null {
+    return stat.severity === 'normal' ? null : SEVERITY_VISUALS[stat.severity];
+  }
 
   // Percentage of handled calls, or the placeholder when the queue has taken
   // no calls at all — 0/0 is NaN, which used to reach the wallboard as
@@ -62,7 +72,11 @@ export class QueueListComponent {
     return [
       { label: 'Inbound', value: `${q.totalCalls}`, severity: 'normal' },
       { label: 'Handled', value: this.handledPercent(q), severity: 'normal' },
-      { label: 'In queue', value: `${q.callsWaiting}`, severity: 'normal' },
+      {
+        label: 'In queue',
+        value: `${q.callsWaiting}`,
+        severity: getSeverity(q.callsWaiting, thresholds.callsWaiting),
+      },
       { label: 'Abandons', value: `${q.abandonedCalls}`, severity: abandonedSeverity },
       // Display labels only, renamed from CWD/MWD for readability — the
       // underlying field meanings are still provisional (see Queue domain
@@ -81,7 +95,7 @@ export class QueueListComponent {
       { label: 'Ready', value: `${q.agentStates.ready}`, severity: 'normal' },
       // toFixed on a missing/null slaPercent throws rather than rendering
       // badly, which would take the whole panel down — same guard as
-      // SlaGaugeComponent.hasData.
+      // GaugePanelComponent.reading.
       {
         label: 'SLA',
         value: Number.isFinite(q.slaPercent) ? `${q.slaPercent.toFixed(1)}%` : PERCENT_PLACEHOLDER,

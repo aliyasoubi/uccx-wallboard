@@ -12,7 +12,7 @@
 // of the border/shadow each used to carry.
 .direction-column {
   padding: 0 0 0 var(--space-3);
-  border-left: 3px solid var(--accent, var(--color-status-accent));
+  border-left: 0.1875rem solid var(--accent, var(--color-status-accent));
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -56,7 +56,7 @@
 }
 
 .agent-name {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: var(--font-size-body);
   color: var(--color-text-primary);
   overflow: hidden;

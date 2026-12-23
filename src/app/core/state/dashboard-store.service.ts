@@ -6,10 +6,29 @@ import {
   AgentStateSummary,
   CallDirectionStats,
   CallSummary,
+  DashboardSnapshot,
   Queue,
+  ResourceStatus,
   ServiceMetrics,
 } from '../models/domain';
 import { ConnectionState, DATA_SOURCE } from '../data-access/data-source.token';
+import { ResourceHealth, toResourceStatus } from '../policies/freshness.policy';
+
+/** Every independently fetched resource, i.e. each nullable snapshot field. */
+export type ResourceKey = Exclude<keyof DashboardSnapshot, 'fetchedAt'>;
+
+const NEVER_LOADED: ResourceHealth = { missedPolls: 0, lastUpdated: null };
+
+function mapResources<A, B>(
+  source: Record<ResourceKey, A>,
+  project: (value: A, key: ResourceKey) => B,
+): Record<ResourceKey, B> {
+  const keys = Object.keys(source) as ResourceKey[];
+  return Object.fromEntries(keys.map((key) => [key, project(source[key], key)])) as Record<
+    ResourceKey,
+    B
+  >;
+}
 
 // Single source of truth for dashboard data. Components read signals from
 // here — no component ever calls HTTP or the DataSource directly.
@@ -28,6 +47,17 @@ export class DashboardStoreService {
   private readonly _lastUpdated = signal<Date | null>(null);
   private readonly _connectionState = signal<ConnectionState>('connecting');
 
+  private readonly _health = signal<Record<ResourceKey, ResourceHealth>>({
+    callSummary: NEVER_LOADED,
+    serviceMetrics: NEVER_LOADED,
+    agentStateSummary: NEVER_LOADED,
+    agents: NEVER_LOADED,
+    queues: NEVER_LOADED,
+    agentOfMonth: NEVER_LOADED,
+    inboundStats: NEVER_LOADED,
+    outboundStats: NEVER_LOADED,
+  });
+
   readonly callSummary = this._callSummary.asReadonly();
   readonly serviceMetrics = this._serviceMetrics.asReadonly();
   readonly agentStateSummary = this._agentStateSummary.asReadonly();
@@ -39,10 +69,16 @@ export class DashboardStoreService {
   readonly lastUpdated = this._lastUpdated.asReadonly();
   readonly connectionState = this._connectionState.asReadonly();
 
-  // Derived state, computed once and reused by every component that needs
-  // it — this is what replaces the duplicated inline logic from the old app.
-  readonly readyAgentsCount = computed(
-    () => this.agents().filter((a) => a.status === 'ready').length,
+  // The signals above hold their last good value when an endpoint fails, which
+  // keeps the board populated but would otherwise pass old numbers off as live.
+  // This says which of them are still current, so each panel can show it.
+  readonly resourceStatus = computed<Record<ResourceKey, ResourceStatus>>(() => {
+    const offline = this.connectionState() === 'error';
+    return mapResources(this._health(), (health) => toResourceStatus(health, offline));
+  });
+
+  readonly hasStaleData = computed(() =>
+    Object.values(this.resourceStatus()).some((status) => status.freshness === 'stale'),
   );
 
   constructor() {
@@ -51,8 +87,8 @@ export class DashboardStoreService {
       // DashboardSnapshot) — null means "this resource failed to load THIS
       // tick", not "the real value is empty". Skipping the .set() call for
       // a null field leaves that signal at whatever it already held, so one
-      // bad endpoint dims only its own widgets instead of blanking the
-      // whole board. A signal only ever regresses to empty/null when its
+      // bad endpoint dims only its own widgets (see resourceStatus) instead
+      // of blanking the whole board. A signal only ever regresses to empty/null when its
       // OWN field genuinely reports empty data, never as a side effect of
       // an unrelated field failing.
       if (snapshot.callSummary !== null) this._callSummary.set(snapshot.callSummary);
@@ -68,7 +104,15 @@ export class DashboardStoreService {
       // fetchedAt always advances, even on a partial poll — see FooterComponent's
       // staleness display, which is about "did we hear from the BFF at all
       // recently", not "is every widget's data fresh".
-      this._lastUpdated.set(new Date(snapshot.fetchedAt));
+      const fetchedAt = new Date(snapshot.fetchedAt);
+      this._lastUpdated.set(fetchedAt);
+      this._health.update((health) =>
+        mapResources(health, (previous, key) =>
+          snapshot[key] === null
+            ? { ...previous, missedPolls: previous.missedPolls + 1 }
+            : { missedPolls: 0, lastUpdated: fetchedAt },
+        ),
+      );
     });
 
     this.dataSource.connectionState$.pipe(takeUntilDestroyed()).subscribe((state) => {

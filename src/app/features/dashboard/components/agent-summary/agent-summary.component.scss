@@ -1,112 +1,86 @@
-// display:block + height:100% so this panel fills its grid/flex cell
-// (custom elements default to inline).
+@use '../../../../shared/styles/panels';
+
+// --header-row and --min-row are set by the component, which also needs them
+// to work out how many columns a team takes.
 :host {
+  // One column template for .head-row and every .row, so the header and the
+  // data can't drift out of alignment. minmax(0, Nfr) rather than plain Nfr is
+  // what lets a long agent name ellipsize instead of widening the row.
+  --roster-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 0.6fr);
+
   display: block;
   height: 100%;
   min-height: 0;
 }
 
+// The element the component measures. Its height comes from the panel, never
+// from the rows in it, or adding a column would change the measurement.
 .roster {
-  // One column template shared by .header-row and every .row via this
-  // custom property. Single source of truth: the header and the data
-  // rows can never drift out of alignment with each other, which four
-  // independently-declared column widths would risk over time.
-  // minmax(0, Nfr) (not plain Nfr) is deliberate — it's what lets a long
-  // agent name ellipsize instead of forcing the row wider than the panel,
-  // the same overflow trap agent-of-month/top-agent-base were hardened
-  // against elsewhere.
-  --roster-columns: minmax(0, 2.1fr) minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 0.55fr);
+  flex: 1 1 auto;
+  min-height: 0;
+}
 
-  background: var(--color-surface-1);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-panel);
-  padding: var(--space-4);
+.table {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 
-.title {
-  margin: 0 0 var(--space-3);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-heading);
-  font-weight: 600;
+.head {
+  flex: none;
 }
 
-.title-icon {
-  color: var(--color-status-accent);
-  font-size: 1.05em;
-}
-
-.header-row {
+.head-row,
+.row {
   display: grid;
   grid-template-columns: var(--roster-columns);
-  gap: var(--space-3);
-  padding: 0 0 var(--space-2);
+  align-items: center;
+  column-gap: var(--space-2);
+  line-height: 1.2;
+}
+
+.head-row {
+  height: var(--header-row);
   font-size: var(--font-size-label);
-  font-weight: 600;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  flex: 0 0 auto;
 }
 
-.header-calls {
-  text-align: end;
-}
-
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
+// Filled top to bottom, then left to right. Rows grow into spare height, but
+// only so far: a team of five shouldn't stretch over the whole panel.
+.body {
   flex: 1 1 auto;
   min-height: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(var(--min-row), var(--size-row-max)));
+  column-gap: var(--space-5);
 }
 
 .row {
-  // max-height caps how far rows grow with a small roster (otherwise they'd
-  // stretch to fill 1/N of the whole panel, leaving dead space around each
-  // avatar). flex-shrink (min-height: 0) still lets a large roster's rows
-  // shrink together below that cap to preserve the no-scroll guarantee.
-  flex: 1 1 0;
-  min-height: 0;
-  max-height: 3.75rem;
-  display: grid;
-  grid-template-columns: var(--roster-columns);
-  align-items: center;
-  gap: var(--space-3);
-  padding-block: var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-  overflow: hidden;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+th,
+td {
+  padding: 0;
+  min-width: 0;
+  font-weight: 600;
+  text-align: start;
+}
+
+.numeric {
+  text-align: end;
 }
 
 .identity {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--font-size-label);
-  font-weight: 600;
-  flex-shrink: 0;
+  gap: var(--space-2);
 }
 
 .name {
   font-size: var(--font-size-body);
-  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -115,42 +89,73 @@
 .duration,
 .calls {
   font-family: var(--font-family-mono);
-  font-size: var(--font-size-label);
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.calls {
-  text-align: end;
-}
-
-// The online count moved from a muted footer line into a pill on the
-// title row — a live headcount is a status, and statuses on this board
-// read as chips (status badges, severity tints), not as fine print.
-.count-pill {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface-2);
-  font-size: var(--font-size-label);
-  font-weight: 500;
+  font-size: var(--font-size-body);
+  font-weight: 400;
   color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.count-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-status-normal);
-  flex-shrink: 0;
+// Several columns: name and calls on one line, state and duration below. The
+// column headers have nothing to line up with, so they are only announced.
+.table--compact {
+  .head {
+    @include panels.visually-hidden;
+  }
+
+  .row {
+    container-type: inline-size;
+    // The middle column lets the name run on past the start of a duration that
+    // is wider than the call count above it.
+    grid-template:
+      'name name calls'
+      'state duration duration' / minmax(0, 1fr) auto auto;
+    align-content: center;
+  }
+
+  .identity {
+    grid-area: name;
+  }
+
+  .calls {
+    grid-area: calls;
+  }
+
+  .state {
+    grid-area: state;
+  }
+
+  .duration {
+    grid-area: duration;
+  }
+
+  .calls,
+  .duration {
+    font-size: var(--font-size-label);
+  }
 }
 
-.empty {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-body);
+.unit {
+  font-family: var(--font-family-base);
+}
+
+// Three or more columns: the word costs about a third of the name's width.
+@container (max-width: 12rem) {
+  .unit {
+    @include panels.visually-hidden;
+  }
+}
+
+.count-chip {
+  @include panels.chip;
+  gap: var(--space-2);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+}
+
+.count-dot {
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: 50%;
+  background: var(--color-status-normal);
 }

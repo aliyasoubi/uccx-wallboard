@@ -1,15 +1,10 @@
-<div class="panel">
-  <app-meter
-    label="SLA"
-    icon="ti-shield-check"
-    [value]="metrics()?.slaPercent ?? 0"
-    [max]="maxPercent"
-    [displayValue]="hasData() ? metrics()!.slaPercent.toFixed(1) + '%' : '—'"
-    [colorVar]="slaColor()"
-    [iconBgVar]="slaIconBg()"
-    [severity]="slaSeverity()"
-    [statusLabel]="statusLabel()"
-    [warningValue]="warningValue()"
-    [criticalValue]="criticalValue()"
-  />
-</div>
+<app-gauge-panel
+  heading="SLA"
+  icon="ti-shield-check"
+  [value]="metrics()?.slaPercent"
+  [max]="maxPercent"
+  unit="%"
+  [thresholds]="thresholds()"
+  [severityLabels]="severityLabels"
+  [status]="status()"
+/>

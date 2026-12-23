@@ -57,7 +57,12 @@ export const INVERSE_SEVERITY_METRICS: ReadonlySet<keyof StatusThresholds> = new
   'csatScore',
 ]);
 
+// A missing reading is unknown, not bad, so both directions return 'normal' for
+// anything non-finite. Guarded here rather than per component because the
+// failure is silent: `null <= critical` is true in JavaScript, which painted a
+// queue's absent SLA ("--%") in critical red.
 export function getSeverity(value: number, thresholds: Thresholds): Severity {
+  if (!Number.isFinite(value)) return 'normal';
   if (value >= thresholds.critical) return 'critical';
   if (value >= thresholds.warning) return 'warning';
   return 'normal';
@@ -66,6 +71,7 @@ export function getSeverity(value: number, thresholds: Thresholds): Severity {
 // For metrics where LOWER is worse (e.g. SLA%) — critical/warning are floors,
 // not ceilings, so the comparison direction flips.
 export function getInverseSeverity(value: number, thresholds: Thresholds): Severity {
+  if (!Number.isFinite(value)) return 'normal';
   if (value <= thresholds.critical) return 'critical';
   if (value <= thresholds.warning) return 'warning';
   return 'normal';

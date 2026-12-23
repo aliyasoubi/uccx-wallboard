@@ -1,8 +1,6 @@
-<div class="panel">
-  <p class="panel-title"><i class="ti ti-user-star title-icon" aria-hidden="true"></i>Top Agents</p>
-
+<app-panel heading="Top Agents" icon="ti-user-star" [fill]="false" [status]="status()">
   <div class="columns">
     <app-top-inbound-agent class="column-item" [agents]="agents()" />
     <app-top-outbound-agent class="column-item" [agents]="agents()" />
   </div>
-</div>
+</app-panel>

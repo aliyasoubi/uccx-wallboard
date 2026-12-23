@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 // Multi-language disabled for this release — see app.config.ts for how to
 // re-enable. TranslocoModule import and setLang() removed from here too.
 import { DashboardStoreService } from '../../core/state/dashboard-store.service';
+import { combineStatus } from '../../core/policies/freshness.policy';
+import { PanelComponent } from '../../shared/components';
 import { HeaderComponent } from './components/header/header.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { CallSummaryDisplaysComponent } from './components/call-summary-displays/call-summary-displays.component';
@@ -33,10 +35,21 @@ import { TopAgentsComponent } from './components/top-agents/top-agents.component
     AgentStateComponent,
     AgentSummaryComponent,
     QueueListComponent,
+    PanelComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent {
   readonly store = inject(DashboardStoreService);
+
+  // The two panels that are each fed by more than one resource.
+  readonly callsStatus = computed(() => {
+    const status = this.store.resourceStatus();
+    return combineStatus(status.callSummary, status.outboundStats);
+  });
+  readonly kpiStatus = computed(() => {
+    const status = this.store.resourceStatus();
+    return combineStatus(status.callSummary, status.serviceMetrics);
+  });
 }

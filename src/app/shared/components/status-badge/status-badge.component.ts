@@ -20,6 +20,9 @@ export class StatusBadgeComponent {
   // isn't backed by the severity/status model.
   readonly reason = input<string | null>(null);
 
+  /** 'plain' drops the pill, for dense rows with no room for its padding. */
+  readonly appearance = input<'pill' | 'plain'>('pill');
+
   readonly visual = computed(() => {
     const base = AGENT_STATUS_VISUALS[this.status()];
     const reason = this.reason();

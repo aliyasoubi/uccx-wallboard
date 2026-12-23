@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { getRatioSeverity } from '../../../../core/policies/status-thresholds.policy';
 import { AppConfigService } from '../../../../core/config/app-config.service';
-import { CallDirectionStats, CallSummary } from '../../../../core/models/domain';
-import { MetricTileComponent } from '../../../../shared/components';
+import { CallDirectionStats, CallSummary, ResourceStatus } from '../../../../core/models/domain';
+import { FRESH_STATUS } from '../../../../core/policies/freshness.policy';
+import { MetricTileComponent, PanelComponent } from '../../../../shared/components';
 
 // Module 1, "Call Summary Displays": Abandoned / Incoming / Outbound / Answered.
 //
@@ -13,7 +14,7 @@ import { MetricTileComponent } from '../../../../shared/components';
   selector: 'app-call-summary-displays',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MetricTileComponent],
+  imports: [MetricTileComponent, PanelComponent],
   templateUrl: './call-summary-displays.component.html',
   styleUrl: './call-summary-displays.component.scss',
 })
@@ -23,6 +24,7 @@ export class CallSummaryDisplaysComponent {
   readonly summary = input<CallSummary | null>(null);
   readonly inboundStats = input<CallDirectionStats | null>(null);
   readonly outboundStats = input<CallDirectionStats | null>(null);
+  readonly status = input<ResourceStatus>(FRESH_STATUS);
 
   readonly abandonedSeverity = computed(() => {
     const s = this.summary();

@@ -1,0 +1,22 @@
+:host {
+  display: block;
+  flex: none;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: var(--font-size-label);
+  font-weight: 600;
+}
+
+.avatar--lg {
+  width: var(--size-avatar-lg);
+  height: var(--size-avatar-lg);
+  font-size: var(--font-size-heading);
+}

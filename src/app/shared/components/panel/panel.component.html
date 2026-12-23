@@ -1,0 +1,34 @@
+<section
+  class="panel"
+  [class.panel--stale]="isStale()"
+  [attr.aria-busy]="isLoading() ? 'true' : null"
+>
+  <header class="panel-head">
+    <h2 class="panel-heading">
+      @if (icon()) {
+        <i class="ti {{ icon() }} panel-icon" aria-hidden="true"></i>
+      }
+      <span class="panel-heading-text">{{ heading() }}</span>
+    </h2>
+    @if (isStale()) {
+      <span class="stale-chip">
+        <i class="ti ti-clock-exclamation" aria-hidden="true"></i>
+        @if (status().lastUpdated; as since) {
+          <span class="stale-words">Stale since</span>
+          <span class="stale-time">{{ since | date: 'HH:mm' }}</span>
+        } @else {
+          No data
+        }
+      </span>
+    } @else {
+      <ng-content select="[panelAside]" />
+    }
+  </header>
+  <div class="panel-body">
+    @if (message()) {
+      <p class="panel-message">{{ message() }}</p>
+    } @else {
+      <ng-content />
+    }
+  </div>
+</section>

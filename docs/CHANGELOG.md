@@ -828,14 +828,14 @@ and `shared/` (lint/tests/`tsc --noEmit` were already clean going in).
    `Number.isFinite`, matching the SLA/CSAT pattern; added the same
    NaN/undefined/null regression test the SLA gauge already had.
 2. **Queue Displays' grid was hardcoded to exactly 2 columns.**
-   `.band--queues` inherited `.band--pair`'s `grid-template-columns: 1fr
-   1fr`, but Queue Displays renders one panel *per queue*
+   `.band--queues` inherited `.band--pair`'s
+   `grid-template-columns: 1fr 1fr`, but Queue Displays renders one panel _per queue_
    (§9/§11 — docs describe up to 3: Sales/Support/Billing), not a fixed
    pair. This only looked correct because `CsqStats.json` currently has
    exactly 2 queues (Sales, Support — Billing isn't actually in the
    fixture); a 3rd queue would have rendered alone in an orphaned second
-   row with empty space beside it. First attempt used `repeat(auto-fit,
-   minmax(240px, 1fr))` — reverted after checking it in the browser: at
+   row with empty space beside it. First attempt used
+   `repeat(auto-fit, minmax(240px, 1fr))` — reverted after checking it in the browser: at
    this column's real width (~440px), no minmax floor wide enough for a
    9-stat-row panel's content also left room for 2 tracks, so the 2
    real queues collapsed into ONE column and stacked into two rows
@@ -854,3 +854,103 @@ and `shared/` (lint/tests/`tsc --noEmit` were already clean going in).
    silent no-op. Removed both.
 
 Verified with `npm run test:ci` and `npm run lint`.
+
+## Pass 18 — Agent of the Month matches Agent State's panel chrome
+
+Every panel on the board follows the same shape — an icon+label header bar
+on top, content below (Queue Displays' `.title`, Top Agents' `.panel-title`,
+Calls Summary/KPI Metrics' `.section-label`, Agent Summary's `.title`, even
+SLA/CSAT's header row baked into the shared `<app-meter>`) — except
+`AgentOfMonthComponent`, which instead folded its "Agent of the month" label
+into a small eyebrow line beside the photo. That was the one visible
+inconsistency next to its literal row-mate, `AgentStateComponent`, which
+already used the standard header-on-top shape (`.band--agent-highlights` in
+`dashboard.component.html` renders the two side by side).
+
+1. **Restructured to `.panel-shell` / `.panel-title` / content**, copying
+   AgentStateComponent's chrome (background, border, radius, shadow,
+   padding, centered content) exactly, so the two cards now read as a
+   matched pair instead of two different card shapes.
+2. **Caught in the browser, not just at the diff:** at this card's actual
+   half-column width, "Agent of the month" (the longest panel-title on the
+   board) wrapped to 2 lines while "Agent state" stayed on 1 — the same
+   failure mode `docs/ARCHITECTURE.md`/root `CLAUDE.md` already document
+   for the Top Inbound/Outbound Agent titles. Added `white-space: nowrap`
+   and ellipsis to both components' `.panel-title` (not just the one that
+   broke) so the pair stays robust regardless of which one has more room
+   at a given column width. Confirmed full text renders unclipped at a
+   realistic 1920×1080 kiosk width, and clips gracefully instead of
+   wrapping at the narrower preview width.
+
+Verified with `npm run test:ci`, `npm run lint`, and in-browser at both a
+narrow preview width and 1920×1080.
+
+## Pass 19 — Shared panels, screen scaling, stale data, severity colors
+
+The first batch from a whole-app UI review.
+
+1. **Shared building blocks.** The card styles were copied from module to
+   module, and the two gauges were the same component written twice.
+   Added `app-panel`, `app-gauge-panel` and `app-avatar`, plus one severity
+   map (`shared/severity-visuals.ts`), and moved every module onto them.
+   `SlaGaugeComponent` and `CustomerSatisfactionGaugeComponent` keep their
+   selectors but are now only inputs to `app-gauge-panel`.
+2. **The board scales with the screen.** Each font size used to be capped
+   separately, so a 4K display showed the same 12.8px labels as a laptop.
+   The root font size now follows the viewport and all sizes are in `rem`:
+   labels are 15.8px at 1080p and 31.5px at 4K, with the same layout.
+3. **Old data no longer looks live.** When one endpoint failed, its numbers
+   stayed up unmarked and the footer still said "Live". Freshness is now
+   tracked per resource. After three missed polls the affected panels dim,
+   lose their color and show the time of their last good data, and the
+   footer says that some data is out of date. A panel that has never loaded
+   says "Loading…" or "Unavailable", not "No activity".
+4. **Gauges.** The value is drawn inside the dial's SVG, so it can no longer
+   outgrow the arc on short screens. Fixed a stray dot at the end of the
+   arc: a dash pattern adding up to exactly 100 restarted on the last point
+   of the path, and the round cap painted it.
+5. **Severity colors only mean severity.** Outbound was always warning amber
+   and Abandoned always critical red, so a normal day looked alarmed.
+   Outbound is now neutral gray, and icons change color only when a
+   threshold is crossed. Not Ready was red in the donut and gray in the
+   roster; it is gray in both. Warning and critical values also carry a
+   labelled icon.
+6. **Missing SLA was shown as critical.** `null <= critical` is true in
+   JavaScript, so a queue without an SLA reading showed `--%` in red. The
+   severity policy now treats a missing reading as normal.
+7. **"In queue" on each queue card is now colored** by the existing
+   `callsWaiting` threshold. It used to stay white however many callers
+   were waiting. The same threshold applies to every queue; if queues need
+   different limits, that is a config change still to be designed.
+8. **Three queues fit.** On a card that narrow, a label and a value such as
+   "11875 (95%)" don't fit side by side, so the value sits below its label.
+9. **Below 1000px** the gauge row and the roster rows collapsed to almost
+   nothing, because they shared out a height the stacked layout doesn't
+   have. Removed the 70vh cap on Agent Summary there, which only clipped
+   larger rosters.
+
+## Pass 20 — Large teams, accessibility, cleanup
+
+The second batch from the UI review.
+
+1. **Large teams are readable.** With 30 agents at 1080p every roster row was
+   cut in half. Agent Summary now measures how many rows fit and adds columns
+   when one isn't enough, with a two-line row that drops the avatar (its color
+   only repeated the state). Tested up to 50 agents, at 1366x768, 1080p and 4K.
+2. **The roster is a real table,** so a screen reader can connect a value to
+   its person and column. It was a list with unrelated text above it. A gauge
+   without a reading is announced as "No data", not as 0.
+3. **Contrast.** An axe scan found the blue "Talking" text on its blue tint at
+   4.3:1, under the 4.5:1 minimum, so the tint is fainter. It also found that
+   Pass 19's fade on stale cards took their labels to about 2:1; stale cards
+   now lose their color and dim only the numbers.
+4. **Icon font from 460 KB to 4 KB.** It held every Tabler icon for the 20 in
+   use. It is now generated (`npm run icons`) and bundled with the styles,
+   which also ends the "Unable to locate stylesheet" build warning.
+5. **Unused code removed:** `@angular/forms`, `@angular/animations`, the
+   `readyAgentsCount` store value and four design tokens. The JavaScript is
+   about 15% smaller. Transloco stays, for the switched-off Farsi/English
+   support (`docs/ARCHITECTURE.md` §8). `@tabler/icons-webfont` is now a dev
+   dependency, which takes its build tools out of the production package list.
+6. **Stricter CI:** formatting, lint warnings, the icon font, a coverage floor,
+   bundle size budgets and critical security advisories now fail the build.

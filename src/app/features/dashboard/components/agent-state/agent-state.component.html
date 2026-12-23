@@ -1,6 +1,3 @@
-<div class="panel-shell">
-  <p class="panel-title">
-    <i class="ti ti-users-group title-icon" aria-hidden="true"></i>Agent state
-  </p>
+<app-panel heading="Agent State" icon="ti-users-group" [status]="status()">
   <app-agent-state-donut [summary]="summary()" />
-</div>
+</app-panel>
