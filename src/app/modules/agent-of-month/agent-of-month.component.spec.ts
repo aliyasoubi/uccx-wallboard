@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AgentOfMonth } from '../../core/models';
-import { buildCard } from '../../testing';
+import { buildCard, loadFonts } from '../../testing';
 import { AgentOfMonthComponent } from './agent-of-month.component';
 
 const winner = (id: number, name: string | null = `Winner ${id}`): AgentOfMonth => ({
@@ -72,6 +72,27 @@ describe('AgentOfMonthComponent', () => {
     expect(leftToRight()).toEqual(['2', '1', '3']);
     show(winner(1), winner(2));
     expect(leftToRight()).toEqual(['1', '2']);
+  });
+
+  // As wide as the card is on the standard board at 1366x768. A name can wrap between two
+  // words, but one long word used to lose its end.
+  it('gives a long name more room than a short one', async () => {
+    await loadFonts();
+    document.body.append(element);
+    element.style.cssText = 'display: grid; width: 17.3rem';
+    show(winner(1, 'John Smith'), winner(2, 'Priya Krishnamurthy'), winner(3, 'Emily Davis'));
+    const names = [...element.querySelectorAll('.name')];
+    const cutOff = names.filter((name) => name.scrollWidth > name.clientWidth);
+    expect(cutOff.map((name) => name.textContent)).toEqual([]);
+
+    // Three that can't all fit are cut off with a "…", and not by the edge of the card.
+    show(...[1, 2, 3].map((id) => winner(id, 'Bartholomew Featherstonehaugh')));
+    const card = element.getBoundingClientRect();
+    for (const person of element.querySelectorAll('.winner')) {
+      const { left, right } = person.getBoundingClientRect();
+      expect(left).toBeGreaterThan(card.left);
+      expect(right).toBeLessThan(card.right);
+    }
   });
 
   it('shows no more than three', () => {

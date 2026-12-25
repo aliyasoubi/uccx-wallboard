@@ -20,15 +20,18 @@
   white-space: nowrap;
 }
 
+// Everybody gets the same width, and more when the longest word of a name needs it. The
+// names are centered, so they can use a part of the padding of the card.
 .podium {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  display: flex;
   gap: var(--space-2);
+  margin-inline: calc(var(--space-3) * -1);
 
   .winner {
+    flex: 1 1 auto;
     flex-direction: column;
     gap: var(--space-1);
+    width: min-content;
   }
 
   // Second of exactly three: to the left of the first.
@@ -55,6 +58,7 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+    min-width: 28cqi;
     max-width: 100%;
     font-size: var(--font-size-label);
     line-height: 1.25;
