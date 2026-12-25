@@ -47,9 +47,12 @@ describe('HeaderComponent', () => {
       expect(fixture.nativeElement.querySelector('.dot--live')).not.toBeNull();
     });
 
+    // Also after a first try that failed: there is no age to count yet.
     it('is not live before the first numbers', () => {
-      expect(show({}).text).toBe('Connecting…');
-      expect(fixture.nativeElement.querySelector('.dot--live')).toBeNull();
+      for (const connection of ['connecting', 'stale', 'live']) {
+        expect(show({ connection })).toEqual({ text: 'Connecting…', icon: undefined });
+        expect(fixture.nativeElement.querySelector('.dot--live')).toBeNull();
+      }
     });
 
     it('counts how old the numbers are when updates are late', () => {

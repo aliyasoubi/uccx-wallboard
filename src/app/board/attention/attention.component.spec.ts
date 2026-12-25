@@ -19,7 +19,7 @@ describe('AttentionComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AttentionComponent);
     element = fixture.nativeElement;
-    show({ attention: NOTHING, connection: 'live' });
+    show({ attention: NOTHING, connection: 'live', lastUpdated: new Date() });
   });
 
   const show = (inputs: Record<string, unknown>) => {
@@ -101,7 +101,8 @@ describe('AttentionComponent', () => {
   });
 
   it('says that the connection is lost, and since when, instead of anything else', () => {
-    show({ connection: 'error', attention: { now: waiting(9), today: waiting(9) } });
+    const attention = { now: waiting(9), today: waiting(9) };
+    show({ connection: 'error', attention, lastUpdated: null });
     expect(texts('.message')).toEqual(['Connection lost.']);
     show({ lastUpdated: new Date(2026, 6, 21, 14, 2) });
     expect(texts('.message')).toEqual(['Connection lost. These numbers are from 14:02.']);
@@ -109,9 +110,13 @@ describe('AttentionComponent', () => {
     expect(light()).toContain('critical');
   });
 
+  // Also after a first try that failed.
   it('claims nothing before the first numbers arrive', () => {
-    show({ connection: 'connecting' });
-    expect(texts('.now')).toEqual(['Connecting…']);
+    for (const connection of ['connecting', 'stale', 'live']) {
+      show({ connection, lastUpdated: null });
+      expect(texts('.now')).toEqual(['Connecting…']);
+      expect(texts('[role="status"]')).toEqual(['']);
+    }
   });
 
   // A number that changes every second would be read out every second.

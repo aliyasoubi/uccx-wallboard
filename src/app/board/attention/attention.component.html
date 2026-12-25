@@ -18,7 +18,7 @@
           These numbers are from {{ since | date: 'HH:mm' }}.
         }
       </p>
-    } @else if (connection() === 'connecting') {
+    } @else if (!lastUpdated()) {
       <p class="message">Connecting…</p>
     } @else {
       @if (now().length > 0) {

@@ -73,7 +73,7 @@ export class AttentionComponent {
   /** For screen readers. Changes with what is wrong, and not with every second. */
   readonly announcement = computed(() => {
     if (this.offline()) return 'Connection lost';
-    if (this.connection() === 'connecting') return '';
+    if (!this.lastUpdated()) return '';
     const flags = this.now().map(({ place, measure }) => `${place}, ${measure.label}`);
     return flags.length > 0 ? `Needs attention: ${flags.join('; ')}` : 'Nothing needs attention';
   });

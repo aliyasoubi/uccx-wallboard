@@ -49,13 +49,13 @@ export class HeaderComponent {
   /** Says when something is wrong, also on a board without the band under it. */
   readonly state = computed(() => {
     const { warning, critical } = SEVERITY_VISUALS;
-    if (this.connection() === 'connecting') return { text: 'Connecting…' };
     if (this.connection() === 'error') return { text: 'Connection lost', alert: critical };
+    const updated = this.lastUpdated();
+    if (!updated) return { text: 'Connecting…' };
 
     // Counts up every second: "Updated 47 s ago" looks like a problem at once, and a
     // fixed time doesn't.
-    const updated = this.lastUpdated()?.getTime() ?? 0;
-    const seconds = Math.round((this._now().getTime() - updated) / 1000);
+    const seconds = Math.round((this._now().getTime() - updated.getTime()) / 1000);
     if (seconds > Math.max(FRESH_SECONDS, (2 * this.pollIntervalMs()) / 1000)) {
       const age = seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min`;
       return { text: `Updated ${age} ago`, alert: warning };
