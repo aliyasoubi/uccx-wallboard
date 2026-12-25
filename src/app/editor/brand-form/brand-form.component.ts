@@ -1,28 +1,46 @@
 import { ChangeDetectionStrategy, Component, computed, model, signal } from '@angular/core';
-import { Brand, DEFAULT_BRAND, readableOnCard } from '../../core/config/brand';
+import { Brand, DEFAULT_BRAND, Faces, readableOnCard } from '../../core/config/brand';
+import { AgentStatus } from '../../core/models';
+import { AvatarComponent } from '../../shared/components';
 
 // The picture becomes part of config.json, and every screen reads that once a minute.
 export const MAX_LOGO_KB = 100;
 
-// The logo and the color of a company.
+// What makes a board look like its company's: logo, color and the pictures of people.
 @Component({
   selector: 'app-brand-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AvatarComponent],
   templateUrl: './brand-form.component.html',
   styleUrls: ['../controls.scss', './brand-form.component.scss'],
 })
 export class BrandFormComponent {
   readonly brand = model.required<Brand>();
 
+  protected readonly faces: { value: Faces; label: string }[] = [
+    { value: 'animals', label: 'Animals' },
+    { value: 'initials', label: 'Initials' },
+  ];
+  /** One of each state, to show what the choice means. */
+  protected readonly examples = [
+    { id: 'example-1', name: 'Emily Davis', status: AgentStatus.Ready },
+    { id: 'example-2', name: 'John Smith', status: AgentStatus.Talking },
+    { id: 'example-3', name: 'Sarah Johnson', status: AgentStatus.NotReady },
+  ];
+
   protected readonly logoProblem = signal('');
-  protected readonly isDefault = computed(
-    () =>
-      this.brand().logo === DEFAULT_BRAND.logo &&
-      this.brand().color.toLowerCase() === DEFAULT_BRAND.color,
-  );
+  protected readonly isDefault = computed(() => {
+    const { logo, color, faces } = this.brand();
+    const usual = DEFAULT_BRAND;
+    return logo === usual.logo && color.toLowerCase() === usual.color && faces === usual.faces;
+  });
   protected readonly isLightened = computed(
     () => readableOnCard(this.brand().color) !== this.brand().color.toLowerCase(),
   );
+
+  protected setFaces(faces: Faces): void {
+    this.change({ faces });
+  }
 
   protected setColor({ target }: Event): void {
     this.change({ color: (target as HTMLInputElement).value });

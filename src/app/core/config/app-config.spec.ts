@@ -1,5 +1,6 @@
 import dotone from '../../../../companies/dotone/config.json';
 import { DEFAULT_CONFIG, parseConfig, toConfigFile } from './app-config';
+import { defaultSettings, settingsOf } from './card-settings';
 
 describe('parseConfig', () => {
   let report: jasmine.Spy;
@@ -22,9 +23,10 @@ describe('parseConfig', () => {
     const config = parseConfig(
       {
         title: 'Our Wallboard',
-        brand: { logo: 'assets/ours.svg', color: '#7c3aed' },
+        brand: { logo: 'assets/ours.svg', color: '#7c3aed', faces: 'initials' },
         apiBaseUrl: 'https://bff.example.com/api',
         pollIntervalMs: 5000,
+        attention: false,
         thresholds: { slaPercent: { warning: 90, critical: 70 } },
         board: { columns: [{ rows: ['sla'] }] },
         modules: { sla: { title: 'Service level' } },
@@ -32,16 +34,26 @@ describe('parseConfig', () => {
       report,
     );
     expect(config.title).toBe('Our Wallboard');
-    expect(config.brand).toEqual({ logo: 'assets/ours.svg', color: '#7c3aed' });
+    expect(config.brand).toEqual({
+      logo: 'assets/ours.svg',
+      color: '#7c3aed',
+      faces: 'initials',
+    });
     expect(config.apiBaseUrl).toBe('https://bff.example.com/api');
     expect(config.pollIntervalMs).toBe(5000);
+    expect(config.attention).toBeFalse();
     expect(config.thresholds).toEqual({
       ...DEFAULT_CONFIG.thresholds,
       slaPercent: { warning: 90, critical: 70 },
     });
     expect(config.board).toEqual({ columns: [{ width: 1, rows: [['sla']] }] });
-    expect(config.modules.sla.title).toBe('Service level');
+    expect(settingsOf(config.modules, 'sla').title).toBe('Service level');
     expect(report).not.toHaveBeenCalled();
+  });
+
+  it('switches something on or off only for true and false', () => {
+    expect(parseConfig({ attention: 'no' }, report).attention).toBeTrue();
+    expect(report).toHaveBeenCalledTimes(1);
   });
 
   it('says so when a setting is misspelled', () => {
@@ -108,34 +120,42 @@ describe('toConfigFile', () => {
 
   it('writes a file that gives the same config again', () => {
     const config = parseConfig(dotone, fail);
+    config.attention = false;
     config.thresholds = { ...config.thresholds, csatScore: { warning: 4.5, critical: 4 } };
-    config.brand = { logo: 'assets/ours.svg', color: '#7c3aed' };
-    const { queues } = config.modules;
-    const labels = { ...queues.labels, 'talk-time': 'Handle time' };
+    config.brand = { logo: 'assets/ours.svg', color: '#7c3aed', faces: 'initials' };
+    config.board.columns[0].rows.push(['queues:vip']);
+    const usual = defaultSettings('queues');
     config.modules = {
       ...config.modules,
-      queues: { title: 'Lines', fields: ['sla', 'ready'], labels },
+      queues: {
+        ...usual,
+        title: 'Lines',
+        fields: ['sla', 'ready'],
+        labels: { ...usual.labels, 'talk-time': 'Handle time' },
+      },
+      'queues:vip': {
+        ...usual,
+        choices: { view: 'table' },
+        only: ['VIP'],
+        limits: { callsWaiting: { warning: 1, critical: 2 } },
+      },
     };
     expect(throughAFile(toConfigFile(config))).toEqual(config);
   });
 
-  it('leaves out limits and modules that are as usual', () => {
+  it('leaves out everything that is as usual', () => {
     const file = JSON.parse(JSON.stringify(toConfigFile(DEFAULT_CONFIG)));
     expect(Object.keys(file)).toEqual(['title', 'apiBaseUrl', 'pollIntervalMs', 'board']);
   });
 
-  it('writes only the names that a company changed', () => {
-    const { kpi } = DEFAULT_CONFIG.modules;
-    const write = (labels: Partial<typeof kpi.labels>) => {
-      const modules = {
-        ...DEFAULT_CONFIG.modules,
-        kpi: { ...kpi, labels: { ...kpi.labels, ...labels } },
-      };
-      return JSON.parse(JSON.stringify(toConfigFile({ ...DEFAULT_CONFIG, modules }))).modules;
-    };
-    expect(write({ aht: 'Speed' })).toEqual({ kpi: { labels: { aht: 'Speed' } } });
-    // Cleared in the editor.
-    expect(write({ aht: ' ' })).toBeUndefined();
+  // It can't be put back on the board, so nobody would ever find its settings again.
+  it('forgets an extra card that is no longer on the board, but not a module', () => {
+    const settings = { ...defaultSettings('queues'), title: 'VIP' };
+    const modules = { 'queues:vip': settings, 'call-totals': { ...settings, title: 'All' } };
+    const { modules: written } = JSON.parse(
+      JSON.stringify(toConfigFile({ ...DEFAULT_CONFIG, modules })),
+    );
+    expect(Object.keys(written)).toEqual(['call-totals']);
   });
 
   it('gives back the file of DotOne', () => {

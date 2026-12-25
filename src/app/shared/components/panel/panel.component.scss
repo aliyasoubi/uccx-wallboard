@@ -16,20 +16,50 @@
 }
 
 // A size container, so content can size itself to the card it is in rather
-// than to the screen: the same queue panel is one of two or one of five.
+// than to the screen: the same queue panel is one of two or one of three.
 .panel {
   container-type: inline-size;
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   overflow: hidden;
   background: linear-gradient(var(--color-surface-1), var(--color-surface-1-low));
-  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-panel);
 }
 
+// The same light as on the band at the top (board/attention/), for the card that has
+// the problem. Painted all the time and only faded, which costs nothing.
+.panel::before,
+.panel::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7rem;
+  background:
+    linear-gradient(90deg, transparent, var(--light), transparent) top / 100% 0.125rem no-repeat,
+    radial-gradient(60% 100% at 50% 0, var(--light), transparent) top / 100% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-light) var(--motion-ease);
+}
+
+.panel::before {
+  --light: color-mix(in srgb, var(--color-status-warning) 14%, transparent);
+}
+
+.panel::after {
+  --light: color-mix(in srgb, var(--color-status-critical) 20%, transparent);
+}
+
+.panel--warning::before,
+.panel--critical::after {
+  opacity: 1;
+}
+
 .panel-head {
+  position: relative;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -37,9 +67,10 @@
   gap: var(--space-2);
   // Fixed row height: a chip appearing must not push the content down.
   min-height: var(--size-panel-head);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
+// Quiet, because it only says what the card is about. Color and size are for numbers.
 .panel-heading {
   display: flex;
   align-items: center;
@@ -51,7 +82,6 @@
   line-height: 1.2;
 }
 
-// Quiet, because it only says what the card is about. Color and boxes are for numbers.
 .panel-icon {
   flex: none;
   color: var(--color-text-secondary);
@@ -67,6 +97,7 @@
 }
 
 .panel-body {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -83,21 +114,20 @@
 // all-clear, with the numbers dimmed from white. Not a fade over the whole card:
 // one strong enough to notice took the small labels down to 2:1 contrast, and
 // old numbers still have to be readable.
-.panel--stale {
-  border-color: var(--color-status-warning);
+.panel--stale .panel-body {
+  --color-text-primary: var(--color-text-muted);
 
-  .panel-body {
-    --color-text-primary: var(--color-text-muted);
-    color: var(--color-text-primary);
-    // Brightened, because red without its color is too dark to read as small text.
-    filter: grayscale(1) brightness(1.15);
-  }
+  color: var(--color-text-primary);
+  // Brightened, because red without its color is too dark to read as small text.
+  filter: grayscale(1) brightness(1.15);
 }
 
+// Not amber: during an outage every card has one, and the band at the top says it once.
 .stale-chip {
   @include panels.chip;
-  color: var(--color-status-warning);
-  background: var(--color-status-warning-bg);
+
+  color: var(--color-text-primary);
+  background: var(--color-surface-2);
 }
 
 // In a narrow card the heading matters most: with three queues side by side it

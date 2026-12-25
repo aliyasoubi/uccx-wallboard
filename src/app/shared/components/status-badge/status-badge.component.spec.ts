@@ -1,87 +1,57 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { StatusBadgeComponent } from './status-badge.component';
+import { TestBed } from '@angular/core/testing';
 import { AgentStatus } from '../../../core/models';
-import { AGENT_STATUS_VISUALS } from '../../status-visuals';
+import { StatusBadgeComponent } from './status-badge.component';
 
 describe('StatusBadgeComponent', () => {
-  let fixture: ComponentFixture<StatusBadgeComponent>;
-  let component: StatusBadgeComponent;
+  const show = (status: AgentStatus, reason: string | null = null) => {
+    const fixture = TestBed.createComponent(StatusBadgeComponent);
+    fixture.componentRef.setInput('status', status);
+    fixture.componentRef.setInput('reason', reason);
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    return {
+      text: element.textContent!.trim(),
+      icon: element.querySelector('i')!.className,
+      color: element.style.color,
+    };
+  };
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [StatusBadgeComponent] }).compileComponents();
-    fixture = TestBed.createComponent(StatusBadgeComponent);
-    component = fixture.componentInstance;
+  it('names each state with a word, an icon and a color', () => {
+    expect(show(AgentStatus.Ready)).toEqual({
+      text: 'Ready',
+      icon: 'ti ti-circle-check',
+      color: 'var(--color-status-normal)',
+    });
+    expect(show(AgentStatus.Talking)).toEqual({
+      text: 'Talking',
+      icon: 'ti ti-phone',
+      color: 'var(--color-status-accent)',
+    });
+    expect(show(AgentStatus.NotReady)).toEqual({
+      text: 'Not ready',
+      icon: 'ti ti-player-pause',
+      color: 'var(--color-status-neutral)',
+    });
   });
 
-  it('shows the default label for each status when no reason is set', () => {
-    fixture.componentRef.setInput('status', AgentStatus.Ready);
-    fixture.detectChanges();
-    expect(component.visual().label).toBe('Ready');
+  it('says why an agent is not ready, and changes nothing else for that', () => {
+    const usual = show(AgentStatus.NotReady);
+    expect(show(AgentStatus.NotReady, 'Lunch')).toEqual({ ...usual, text: 'Lunch' });
+  });
 
-    fixture.componentRef.setInput('status', AgentStatus.Talking);
-    fixture.detectChanges();
-    expect(component.visual().label).toBe('Talking');
-
+  it('shortens a long reason instead of cutting through a letter', () => {
+    const fixture = TestBed.createComponent(StatusBadgeComponent);
     fixture.componentRef.setInput('status', AgentStatus.NotReady);
+    fixture.componentRef.setInput('reason', 'After call work');
+    fixture.nativeElement.style.width = '5rem';
     fixture.detectChanges();
-    expect(component.visual().label).toBe('Not ready');
+    const word: HTMLElement = fixture.nativeElement.querySelector('.word');
+    expect(word.scrollWidth).toBeGreaterThan(word.clientWidth);
+    expect(getComputedStyle(word).textOverflow).toBe('ellipsis');
+    expect(fixture.nativeElement.scrollWidth).toBe(fixture.nativeElement.clientWidth);
   });
 
-  it('shows the reason text in place of the generic label when Not Ready', () => {
-    fixture.componentRef.setInput('status', AgentStatus.NotReady);
-    fixture.componentRef.setInput('reason', 'Break');
-    fixture.detectChanges();
-    expect(component.visual().label).toBe('Break');
-    expect(fixture.nativeElement.textContent).toContain('Break');
-  });
-
-  it('keeps the Not Ready color/background even when the reason overrides the label', () => {
-    fixture.componentRef.setInput('status', AgentStatus.NotReady);
-    fixture.componentRef.setInput('reason', 'Break');
-    fixture.detectChanges();
-    const notReady = AGENT_STATUS_VISUALS[AgentStatus.NotReady];
-    expect(component.visual().colorVar).toBe(notReady.colorVar);
-    expect(component.visual().bgVar).toBe(notReady.bgVar);
-  });
-
-  it('ignores a reason for Ready/Talking — only Not Ready ever shows a sub-reason', () => {
-    fixture.componentRef.setInput('status', AgentStatus.Ready);
-    fixture.componentRef.setInput('reason', 'Break');
-    fixture.detectChanges();
-    expect(component.visual().label).toBe('Ready');
-  });
-
-  it('falls back to the generic "Not ready" label when there is no reason', () => {
-    fixture.componentRef.setInput('status', AgentStatus.NotReady);
-    fixture.componentRef.setInput('reason', null);
-    fixture.detectChanges();
-    expect(component.visual().label).toBe('Not ready');
-  });
-
-  it('renders a status-specific Tabler icon alongside the label, never color alone', () => {
-    fixture.componentRef.setInput('status', AgentStatus.Ready);
-    fixture.detectChanges();
-    let icon: HTMLElement = fixture.nativeElement.querySelector('.badge-icon');
-    expect(icon.classList).toContain('ti-circle-check');
-
-    fixture.componentRef.setInput('status', AgentStatus.Talking);
-    fixture.detectChanges();
-    icon = fixture.nativeElement.querySelector('.badge-icon');
-    expect(icon.classList).toContain('ti-phone');
-
-    fixture.componentRef.setInput('status', AgentStatus.NotReady);
-    fixture.detectChanges();
-    icon = fixture.nativeElement.querySelector('.badge-icon');
-    expect(icon.classList).toContain('ti-player-pause');
-  });
-
-  it('drops the pill but keeps the state color and words when plain', () => {
-    fixture.componentRef.setInput('status', AgentStatus.Ready);
-    fixture.componentRef.setInput('appearance', 'plain');
-    fixture.detectChanges();
-    const badge: HTMLElement = fixture.nativeElement.querySelector('.badge');
-    expect(badge.style.background).toBe('');
-    expect(badge.style.color).toBe(AGENT_STATUS_VISUALS[AgentStatus.Ready].colorVar);
-    expect(badge.textContent).toContain('Ready');
+  it('ignores a reason in every other state', () => {
+    expect(show(AgentStatus.Ready, 'Lunch').text).toBe('Ready');
   });
 });

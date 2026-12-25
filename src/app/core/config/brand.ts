@@ -1,23 +1,30 @@
 import { Report, reportUnknown, toObject } from './parsing';
 
+/** How people without a photo are shown. */
+export const FACES = ['animals', 'initials'] as const;
+export type Faces = (typeof FACES)[number];
+
 /** What makes a board look like its company's. */
 export interface Brand {
   /** The address of a picture, or the picture itself as a data: address. */
   logo: string;
   /** Like #5b8def. Takes the place of the blue. */
   color: string;
+  faces: Faces;
 }
 
 // The color is --color-status-accent in _tokens.scss, and brand.spec.ts compares them.
-export const DEFAULT_BRAND: Brand = { logo: 'assets/logo.svg', color: '#5b8def' };
+export const DEFAULT_BRAND: Brand = {
+  logo: 'assets/logo.svg',
+  color: '#5b8def',
+  faces: 'animals',
+};
 
 /** --color-surface-1 in _tokens.scss: the lightest that a card gets behind small text. */
 export const CARD_COLOR = '#101f38';
 
-// The smallest contrast for small text (WCAG AA), measured on the faint tint of the
-// color itself that a status badge has.
+// The smallest contrast for small text (WCAG AA).
 const MIN_CONTRAST = 4.5;
-const TINT = 0.08;
 
 // Green, amber, red and gray are at 160, 39 and 356 degrees, and without any hue. A
 // company's color stays clear of them, or an ordinary number would look like an alarm.
@@ -30,7 +37,11 @@ type Rgb = [number, number, number];
 export function parseBrand(raw: unknown, report: Report): Brand {
   const brand = toObject(raw, 'brand', report);
   reportUnknown(brand, Object.keys(DEFAULT_BRAND), 'brand.', report);
-  return { logo: parseLogo(brand['logo'], report), color: parseColor(brand['color'], report) };
+  return {
+    logo: parseLogo(brand['logo'], report),
+    color: parseColor(brand['color'], report),
+    faces: parseFaces(brand['faces'], report),
+  };
 }
 
 // As light as it has to be to read it on a dark card. Many company colors are made for
@@ -41,7 +52,7 @@ export function readableOnCard(color: string): string {
   const card = toRgb(CARD_COLOR);
   for (let light = lightness; light < 1; light += 0.01) {
     const lighter = toRgbFromHsl(hue, saturation, light);
-    if (contrast(lighter, mix(card, lighter, TINT)) >= MIN_CONTRAST) return toHex(lighter);
+    if (contrast(lighter, card) >= MIN_CONTRAST) return toHex(lighter);
   }
   return '#ffffff';
 }
@@ -56,6 +67,15 @@ function parseLogo(raw: unknown, report: Report): string {
     report('brand.logo has to be the address of a picture, so the default is used');
   }
   return DEFAULT_BRAND.logo;
+}
+
+function parseFaces(raw: unknown, report: Report): Faces {
+  if (FACES.includes(raw as Faces)) return raw as Faces;
+  if (raw !== undefined) {
+    const { faces } = DEFAULT_BRAND;
+    report(`brand.faces has to be one of ${FACES.join(', ')}, so ${faces} is used`);
+  }
+  return DEFAULT_BRAND.faces;
 }
 
 function parseColor(raw: unknown, report: Report): string {
@@ -88,10 +108,6 @@ function toRgb(hex: string): Rgb {
 
 function toHex(color: Rgb): string {
   return `#${color.map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`;
-}
-
-function mix(from: Rgb, to: Rgb, share: number): Rgb {
-  return from.map((part, index) => part * (1 - share) + to[index] * share) as Rgb;
 }
 
 /** The hue in degrees, the rest from 0 to 1. */

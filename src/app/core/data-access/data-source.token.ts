@@ -10,6 +10,8 @@ export type ConnectionState = 'connecting' | 'live' | 'stale' | 'error';
 export interface DataSource {
   readonly updates$: Observable<Snapshot>;
   readonly connectionState$: Observable<ConnectionState>;
+  /** True when the numbers are made up. The board then says so. */
+  readonly isSample?: boolean;
 }
 
 export const DATA_SOURCE = new InjectionToken<DataSource>('DATA_SOURCE');

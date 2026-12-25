@@ -36,12 +36,18 @@
     order: -1;
   }
 
-  // One height for all, so that the names line up under photos of two sizes.
+  // One height for all, so that the names line up under pictures of two sizes.
   .portrait {
+    --avatar-size: var(--size-avatar-small);
+
     position: relative;
     display: flex;
     align-items: flex-end;
-    height: var(--size-avatar-lg);
+    height: var(--size-avatar);
+  }
+
+  .winner:first-child .portrait {
+    --avatar-size: var(--size-avatar);
   }
 
   // Three names share the card, so a full name may need a second line.

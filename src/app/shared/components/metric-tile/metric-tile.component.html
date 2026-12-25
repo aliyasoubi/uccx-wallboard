@@ -1,23 +1,29 @@
-<div
-  class="tile"
-  [class.tile--warning]="severity() === 'warning'"
-  [class.tile--critical]="severity() === 'critical'"
-  [style.background]="bgVar()"
-  [style.--value-chars]="valueChars()"
->
-  <p class="label">{{ label() }}</p>
-  <div class="value-row">
-    <p class="value" [style.color]="colorVar()">{{ value() }}</p>
-    @if (alert(); as alert) {
-      <i
-        class="ti {{ alert.icon }} alert-icon"
-        [style.color]="alert.colorVar"
-        role="img"
-        [attr.aria-label]="alert.label"
-      ></i>
+<div class="tile" [style.--characters]="room()">
+  <span class="glow" [appPulse]="count()"></span>
+  <p class="label">
+    @if (measure().icon; as icon) {
+      <i class="ti {{ icon }}" aria-hidden="true"></i>
     }
-  </div>
-  @if (icon()) {
-    <i class="ti {{ icon() }} tile-icon" [style.color]="iconColor()" aria-hidden="true"></i>
+    <span class="label-text">{{ measure().label }}</span>
+  </p>
+  <p class="value" [style.color]="alert()?.colorVar">
+    {{ measure().value }}
+    @if (alert(); as alert) {
+      <i class="ti {{ alert.icon }} alert-icon" role="img" [attr.aria-label]="alert.label"></i>
+    }
+  </p>
+  @if (measure().isPart) {
+    <p class="share">
+      @if (measure().share !== undefined) {
+        <span class="bar" aria-hidden="true">
+          <span
+            class="bar-fill"
+            [style.color]="alert()?.colorVar"
+            [style.transform]="'scaleX(' + measure().share + ')'"
+          ></span>
+        </span>
+        {{ measure().percent }}
+      }
+    </p>
   }
 </div>

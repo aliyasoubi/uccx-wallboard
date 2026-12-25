@@ -14,7 +14,7 @@
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI --code-coverage",
     "icons": "node scripts/build-icons.mjs",
     "icons:check": "node scripts/build-icons.mjs --check",
-    "numerals": "node scripts/build-numerals.mjs",
+    "fonts": "node scripts/build-fonts.mjs",
     "security:check": "node scripts/check-security.mjs",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",

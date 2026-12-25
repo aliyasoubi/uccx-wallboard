@@ -27,7 +27,7 @@ the browser console says what was wrong.
   },
   "board": {
     "columns": [
-      { "width": 1.6, "rows": ["queues", ["sla", "csat"]] },
+      { "width": 1.6, "rows": ["queues:vip", "queues", ["sla", "csat"]] },
       { "width": 1, "rows": ["agent-summary", "kpi"] }
     ]
   },
@@ -36,6 +36,10 @@ the browser console says what was wrong.
       "title": "Today",
       "fields": ["awd", "aht"],
       "labels": { "awd": "Average wait" }
+    },
+    "queues:vip": {
+      "only": ["VIP", "Partners"],
+      "limits": { "callsWaiting": { "warning": 1, "critical": 2 } }
     }
   }
 }
@@ -46,12 +50,13 @@ Leave out what should be as usual.
 | Setting          | Meaning                                                                                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`          | At the top of the board and in the browser tab                                                                                                 |
-| `brand`          | The company's `logo` and `color`, see below                                                                                                    |
+| `brand`          | The company's `logo` and `color`, and how people are shown (`faces`), see below                                                                |
 | `apiBaseUrl`     | Where the backend is. On another server, also see §5                                                                                           |
 | `pollIntervalMs` | Time between two updates, at least 500. Each update is one request for each kind of data on the board, so many boards with a low number add up |
+| `attention`      | `false` takes away the band at the top that says what needs attention                                                                          |
 | `thresholds`     | From where a number is amber (`warning`) or red (`critical`). The names and defaults are in `core/policies/status-thresholds.policy.ts`        |
-| `board`          | Which modules show, and where                                                                                                                  |
-| `modules`        | For each module: its `title`, its `fields` in the order they show, and `labels` with other names for them                                      |
+| `board`          | Which cards show, and where                                                                                                                    |
+| `modules`        | The settings of each card, see below                                                                                                           |
 
 **The logo** is the address of a picture, or the picture itself, which is what the board
 editor writes. The board is dark, so use the light version of a logo. When it can't be
@@ -62,29 +67,60 @@ when it is too dark to read on a card. Green, amber, red and gray are refused, b
 they already mean something: a company with a red logo keeps the blue numbers, and its
 logo shows in red.
 
+**People** without a photo are animals. Everybody always has the same one, in the color of
+their state. With `"faces": "initials"` they have their initials instead.
+
+**Limits** count for a number as it shows: 4.6% abandoned shows as 5%, so it is amber from
+a limit of 5% on, which is `0.05` in the file.
+
 **Columns** go left to right, and `width` is relative: 1.6 is 1.6 times as wide as 1.
-**Rows** go top to bottom. A row is one module, or a list of modules side by side.
-A module can be on the board once. One that is left out is gone, and its data is not
-requested.
+**Rows** go top to bottom. A row is one card, or a list of cards side by side. A module
+that is left out is gone, and its data is not requested.
+
+**A second card of the same module** needs a name of its own after a colon, such as
+`queues:vip`. It has its own settings, under that name.
+
+### 1.1 The modules
 
 | Module           | Shows                                         | Fields                                                                                                    | Height        |
 | ---------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------- |
 | `calls-summary`  | Today's calls                                 | `incoming`, `outbound`, `answered`, `abandoned`                                                           | Its content   |
 | `top-agents`     | Best agents of the day                        | `inbound`, `outbound`                                                                                     | Its content   |
 | `kpi`            | Averages and scores                           | `fcr`, `awd`, `aht`, and only when asked for `calls-in-queue`                                             | Its content   |
+| `numbers`        | Any numbers a company wants side by side      | See below                                                                                                 | Its content   |
 | `agent-state`    | How many agents are ready, talking, not ready |                                                                                                           | Its content   |
 | `agent-of-month` | Agent of the Month, or the best three         |                                                                                                           | Its content   |
 | `call-totals`    | Total calls and talk time                     | `inbound`, `outbound`, `talk-in`, `talk-out`                                                              | Its content   |
-| `sla`            | Service level gauge                           |                                                                                                           | Fills the gap |
-| `csat`           | Customer satisfaction gauge                   |                                                                                                           | Fills the gap |
-| `queues`         | One card for each queue, headed by its name   | `in-queue`, `current-wait`, `inbound`, `handled`, `abandons`, `longest-wait`, `talk-time`, `ready`, `sla` | Fills the gap |
-| `agent-summary`  | The agent list                                |                                                                                                           | Fills the gap |
+| `sla`            | Service level, and how it changed in an hour  |                                                                                                           | Fills the gap |
+| `csat`           | Customer satisfaction, and how it changed     |                                                                                                           | Fills the gap |
+| `queues`         | The queues, as cards or as a table            | `in-queue`, `current-wait`, `ready`, `sla`, `abandons`, `handled`, `inbound`, `longest-wait`, `talk-time` | Fills the gap |
+| `agent-summary`  | The team, who is ready first                  |                                                                                                           | Fills the gap |
+
+`numbers` can show `incoming`, `outbound`, `answered`, `abandoned`, `calls-in-queue`,
+`awd`, `aht`, `sla`, `csat`, `fcr`, `total-inbound`, `total-outbound`, `total-talk-in` and
+`total-talk-out`.
+
+**Give every column a module that fills the gap**, or it ends in empty space. Several of
+them share the height evenly. `queues` has the most to show, so give it a tall row.
+
+### 1.2 The settings of a card
+
+| Setting  | Meaning                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------- |
+| `title`  | Its heading. A queue's card is headed by the name of the queue                              |
+| `fields` | What it shows, in this order. Put what matters most first: a table leaves out from the end  |
+| `labels` | Other names for the fields                                                                  |
+| `limits` | Like `thresholds`, for this card alone                                                      |
+| `only`   | For `queues`: the names of the queues to show, in this order. Without it, all of them       |
+| `view`   | For `queues`: `cards`, `table`, or `auto`, which is a table when there is no room for cards |
+| `order`  | For `agent-summary`: `state`, with who is ready first, or `given`, as the backend sends it  |
 
 In a queue's card, `in-queue` and `current-wait` are always the two large numbers at the
 top, wherever they are in the list.
 
-**Give every column a module that fills the gap**, or it ends in empty space.
-`queues` has the most to show, so give it a tall row.
+A large team gets simpler rows in `agent-summary`, so that everybody fits: on a usual board
+at 1920x1080, their calls are left out from 15 agents on, and their pictures from 29. In a
+wider column, more of it stays.
 
 ## 2. The board editor
 
@@ -93,8 +129,8 @@ http://localhost:4200/?board=dotone#editor.
 
 1. It starts with the settings of that board. To change another company's board, use
    **Open a config.json**.
-2. Drag modules to their places. Click one to change its title, its fields with their
-   names and order, and its limits. Its arrow buttons move it without dragging.
+2. Drag cards to their places. Click one to change what it shows, its names and its
+   limits, to move it without dragging, or to add another one like it.
 3. Look at the preview in both sizes. It is the real board, so what is cut off there
    is cut off on the wall.
 4. **Download config.json** and put it in `companies/<name>/` (then run
@@ -102,6 +138,11 @@ http://localhost:4200/?board=dotone#editor.
 
 Nothing changes on any wall until step 4, so the editor needs no login. It is made
 for a computer, not a phone.
+
+**To see a board with a full house**, add `?sample` to its address, or `?sample=large` for
+nine queues and 28 agents. That shows a call center that isn't there, with numbers that
+change like real ones, and works everywhere: `/?board=dotone&sample=large#editor`. The
+board says that they are sample numbers.
 
 ## 3. Releases
 
@@ -124,14 +165,13 @@ that board is also at `/`, and which holds nothing about other companies.
 
 For a new company, add a folder in `companies/` with its `config.json` and, if it is a
 file, its logo. Use letters, digits, `-` and `_` in the name. `npm start` shows it at
-`/?board=<name>`. Then add one line
-for it at the end of `core/config/app-config.spec.ts`. The tests then fail on a
-misspelled setting. **Don't make a branch for a company:** every fix would have to be
-repeated on it.
+`/?board=<name>`. Then add one line for it at the end of
+`core/config/app-config.spec.ts`. The tests then fail on a misspelled setting. **Don't
+make a branch for a company:** every fix would have to be repeated on it.
 
 ## 4. Connecting the backend
 
-`npm start` uses the sample data; `npm run build` and `npm run release` use the
+`npm start` uses sample numbers; `npm run build` and `npm run release` use the
 backend. That choice is `useMockFixtures` in `src/environments/`, and is the only
 setting that needs a new build.
 

@@ -1,12 +1,25 @@
-<div class="direction-column" [style.--accent]="colorVar">
-  <p class="title">
-    <i class="ti {{ icon }}" [style.color]="colorVar" aria-hidden="true"></i>
-    <span>{{ label() }}</span>
+<div class="direction">
+  <p class="label">
+    <i class="ti {{ icon }}" aria-hidden="true"></i>
+    <span class="label-text">{{ label() }}</span>
   </p>
-  @if (top(); as leader) {
-  <p class="value">{{ leader.value }}</p>
-  <p class="agent-name">{{ leader.agentName }}</p>
-  } @else {
-  <p class="empty">No data yet</p>
+  <!-- A new leader is a new element, which makes an entrance. The number of the same one
+       simply changes. -->
+  @for (leader of leaders(); track leader.agentId) {
+  <div class="leader" animate.enter="leader--new">
+    <app-avatar [personId]="leader.agentId" [name]="leader.agentName" [faces]="faces()" />
+    <div class="words">
+      <p class="value">{{ leader.value }}</p>
+      <p class="name" dir="auto">{{ leader.agentName }}</p>
+    </div>
+  </div>
+  } @empty {
+  <!-- As high as a leader, so that the card doesn't grow when the first one arrives. -->
+  <div class="leader empty">
+    <div class="words">
+      <p class="value">—</p>
+      <p class="name">No data yet</p>
+    </div>
+  </div>
   }
 </div>

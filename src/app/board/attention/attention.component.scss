@@ -1,0 +1,221 @@
+@use '../../shared/styles/panels';
+
+:host {
+  display: block;
+}
+
+.announcement {
+  @include panels.visually-hidden;
+}
+
+// A horizon: light that rises from a thin line.
+.band {
+  // Lighter than on a card: behind it can be red light.
+  --color-label: color-mix(in srgb, var(--color-text-primary) 50%, var(--color-text-secondary));
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: var(--size-band);
+  padding-block: var(--space-2);
+}
+
+.light {
+  position: absolute;
+  z-index: -1;
+  // Out to the edges of the screen.
+  inset: -1rem calc(var(--board-edge) * -1) 0;
+  background:
+    linear-gradient(90deg, transparent, var(--tone) 20% 80%, transparent) bottom / 100% 0.125rem
+      no-repeat,
+    radial-gradient(
+      58% 100% at 50% 100%,
+      color-mix(in srgb, var(--tone) var(--strength), transparent),
+      transparent
+    );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-light) var(--motion-ease);
+}
+
+.light--calm {
+  --tone: color-mix(in srgb, var(--color-status-accent) 60%, transparent);
+  --strength: 24%;
+}
+
+.light--warning {
+  --tone: var(--color-status-warning);
+  --strength: 26%;
+}
+
+.light--critical {
+  --tone: var(--color-status-critical);
+  --strength: 38%;
+}
+
+.light--on {
+  opacity: 1;
+}
+
+// As wide as the screen, so that the spark can cross it by its own width.
+.signal {
+  position: absolute;
+  z-index: -1;
+  inset: auto calc(var(--board-edge) * -1) 0;
+  height: 0.125rem;
+}
+
+.spark {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-text-primary) 12%, transparent 13%);
+  opacity: 0;
+}
+
+.now {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.more {
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  color: var(--color-label);
+  white-space: nowrap;
+}
+
+.normal {
+  color: var(--color-status-normal);
+}
+
+.warning {
+  color: var(--color-status-warning);
+}
+
+.critical {
+  color: var(--color-status-critical);
+}
+
+// One line. What doesn't fit goes to a second one, which is hidden, so that no flag is
+// ever cut in half. The component counts them.
+.flags {
+  --line: calc(var(--font-size-metric) * 1.1);
+
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--space-5) * 1.5);
+  height: var(--line);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.flag {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--line);
+  white-space: nowrap;
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: 0.15em;
+  font-size: var(--font-size-metric);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  .ti {
+    font-size: 0.65em;
+  }
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.place {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-heading);
+  font-weight: 600;
+}
+
+.what {
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  color: var(--color-label);
+}
+
+.today {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding-left: var(--space-5);
+  border-left: var(--border-width) solid var(--color-hairline);
+}
+
+.today-title {
+  margin: 0;
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  color: var(--color-label);
+}
+
+.flags--small {
+  gap: 0 var(--space-5);
+
+  .flag {
+    gap: var(--space-2);
+  }
+
+  .number {
+    font-size: var(--font-size-reading);
+  }
+
+  .place {
+    max-width: 8rem;
+    font-size: var(--font-size-label);
+  }
+}
+
+@media (max-width: 1000px) {
+  .band,
+  .now,
+  .today {
+    flex-wrap: wrap;
+  }
+
+  .flags {
+    height: auto;
+  }
+
+  .today {
+    padding-left: 0;
+    border-left: 0;
+  }
+}

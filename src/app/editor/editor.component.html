@@ -20,11 +20,12 @@
     <section aria-labelledby="layout">
       <h2 id="layout">Layout</h2>
       <p class="hint">
-        Drag a module onto a row to share it, or between rows to give it its own. Click it to change
-        what it shows, or to move it without dragging.
+        Drag a card onto a row to share it, or between rows to give it its own. Click it to change
+        what it shows, to move it without dragging, or to add a second one like it.
       </p>
       <app-layout-editor
         [board]="draft().board"
+        [settings]="draft().modules"
         (boardChange)="change({ board: $event })"
         [(selected)]="selected"
       />
@@ -52,10 +53,14 @@
           />
         </label>
       </div>
+      <label class="switch">
+        <input type="checkbox" [checked]="draft().attention" (change)="toggleAttention()" />
+        Show what needs attention at the top
+      </label>
     </section>
 
     <section aria-labelledby="look">
-      <h2 id="look">Logo and color</h2>
+      <h2 id="look">Look</h2>
       <app-brand-form [brand]="draft().brand" (brandChange)="setBrand($event)" />
     </section>
   </div>
@@ -87,10 +92,15 @@
     @if (selected(); as name) {
       <section aria-labelledby="module">
         <h2 id="module">{{ selectedTitle() }}</h2>
-        <app-module-form [name]="name" [(draft)]="draft" />
+        <app-card-form
+          [name]="name"
+          [data]="data()"
+          [(draft)]="draft"
+          (added)="selected.set($event)"
+        />
       </section>
     } @else {
-      <p class="hint">Click a module in the layout to change what it shows.</p>
+      <p class="hint">Click a card in the layout to change what it shows.</p>
     }
   </div>
 </main>

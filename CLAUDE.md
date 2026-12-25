@@ -17,38 +17,48 @@ ARCHITECTURE.md.
 - Backend = BFF only. Never point anything at a raw telephony/reporting endpoint.
 - Runtime config = `assets/config.json`, or `assets/boards/<name>/config.json` for
   `?board=<name>`, via `AppConfigService`: `title`, `brand`, `apiBaseUrl`,
-  `pollIntervalMs`, `thresholds`, `board` and `modules`. It can change while the board
-  runs, so read it inside a `computed()`, never once. `useMockFixtures` IS a
+  `pollIntervalMs`, `attention`, `thresholds`, `board` and `modules`. It can change while
+  the board runs, so read it inside a `computed()`, never once. `useMockFixtures` IS a
   build-time `environment.ts` flag — leave that one alone.
 - Styling = SCSS + CSS custom properties in `shared/styles/_tokens.scss` and
   `_typography.scss`. **Never hardcode a color, spacing value, or font size in a
   component.** Use the tokens.
+- Motion = the browser's own animations, no library. The rules are in
+  `docs/ARCHITECTURE.md` §6.4: read them before animating anything.
 - Testing = Jasmine/Karma. `npm test` (interactive) / `npm run test:ci` (headless).
   Lint = `npm run lint`.
 - No new runtime package without asking. Everything the board loads reaches every wall.
 
-## Modules and data
+## Numbers, modules and data
 
-- A module is a folder in `src/app/modules/` with the name it has in `config.json`. To
-  add one: the component, an entry in `MODULES` (`core/config/modules.ts`), a `@case`
-  in `board.component.html`. The build fails while one is missing.
+- A number is a line in `CALLS` or `QUEUE_FIELDS` (`core/metrics/`): name, format, source,
+  limit. **Never read, format or judge a number in a component**: `measuresOf(card, data)`
+  does all three.
+- A module is a line in `MODULES` (`core/config/modules.ts`). A card of numbers or a gauge
+  needs nothing more. A new `look` also needs a component in `src/app/modules/` and a
+  `@case` in `board.component.html`; the build fails while that is missing.
+- A board can have several cards of one module: `queues` and `queues:vip`. Never assume
+  that there is one.
 - A kind of data is a line in `RESOURCES` (`core/data-access/resources.ts`) and a file
   in `core/data-access/resources/` with its DTO and mapper. Only that file knows the
   backend's field names.
 - A company is a file, `companies/<name>/config.json`, never a branch, and never an
   `if (company)` in a shared module. A company's own version of a module is a new module
-  with its own name. A smaller difference is a setting in `MODULES`.
+  with its own name. A smaller difference is one of its `choices` in `MODULES`.
 - The editor (`src/app/editor/`) works from `MODULES` and `LIMITS`. Don't teach it about
   a single module.
+- What the browser remembers gets its key from `BOARD_MEMORY`. Never call `localStorage`
+  with a fixed key: all boards share one storage, and sample numbers must leave no trace.
 
 ## Component rules
 
 - `ChangeDetectionStrategy.OnPush`, signal `input()`s, standalone.
-- Only `BoardComponent` reads the store. Every other component receives data via
-  `input()` — never inject the store into a module.
+- Only `BoardComponent` and the editor read the store. Every other component receives data
+  via `input()` — never inject the store into a module.
 - Shared components (`shared/`) must stay free of HTTP/store knowledge. If a component
   needs to fetch data, it's not a shared one.
-- Every module has `settings` and `status` inputs and passes `status` to its panel.
+- Every module has a `card` input, which has its settings, limits and status, and passes
+  `card().status` to its panel.
 - **Top Inbound Agent and Top Outbound Agent are one card, but two components.**
   `TopAgentsComponent` owns the card; the two are bare columns in it, each with its own
   file, selector and spec. Don't merge them into one component with a `direction` input.
@@ -63,6 +73,8 @@ ARCHITECTURE.md.
 - A module's host style is `modules/filling-module.scss` when `fill` is true in
   `MODULES`, and `modules/compact-module.scss` otherwise. Never `height: 100%` on a
   compact one: that is a height that depends on itself.
+- **Everybody keeps their animal.** Never change the order in `animals.ts`, its coats or
+  `hash()`: a spec fails, because every agent would get another picture.
 
 ## Signals gotchas — read before touching effect()/computed()
 
@@ -77,16 +89,23 @@ ARCHITECTURE.md.
 ## Thresholds / severity
 
 - Every limit is in `LIMITS` in `core/policies/status-thresholds.policy.ts`, and a
-  company's own values in `config.json`. Use `getSeverity()` / `getInverseSeverity()` /
-  `getRatioSeverity()`. Never inline a threshold number in a component.
+  company's own values in `config.json`, for all cards or for one. Never inline a
+  threshold number in a component.
 - Amber and red mean "needs attention" and nothing else, and always come with an icon.
+- Only a number with `now: true`, which somebody can still do something about, lights up a
+  card or the band at the top. The results of the day don't.
 
 ## Layout
 
 - The board is one screen: no page scroll above 1000px width, and no panel scrolls.
   Below 1000px, columns stack and scrolling re-enables.
 - Use `fr`/`flex` proportions and `rem`, never fixed pixel sizes.
-- Each queue is its own card with its own numbers: no math across queues.
+- Queues are cards, or one table when there are too many. Either way each has its own
+  numbers: no math across queues.
+- A list that can be longer than the screen measures how much fits (`elementSize()`), and
+  says what it leaves out. Agents are never left out.
+- Names go last: a row gives up its other values before it cuts off a name of 20 letters.
+  Try long names, never only "Agent 1".
 - Motion only as in `docs/ARCHITECTURE.md` §6.4. Numbers never flip, roll or fade.
 
 ## Security

@@ -61,6 +61,16 @@ describe('BrandFormComponent', () => {
     expect(brand()).toBe(DEFAULT_BRAND);
   });
 
+  it('shows people as animals or as initials, and what that looks like', () => {
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelectorAll('.examples svg').length).toBeGreaterThan(0);
+    element.querySelectorAll<HTMLInputElement>('[name="faces"]')[1].click();
+    fixture.detectChanges();
+    expect(brand().faces).toBe('initials');
+    expect(element.querySelector('.examples')!.textContent).toContain('ED');
+    expect(reset()).not.toBeNull();
+  });
+
   it('goes back to the default look', () => {
     expect(reset()).toBeNull();
     pick('#7c3aed');

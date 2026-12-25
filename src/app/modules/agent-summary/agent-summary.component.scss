@@ -1,183 +1,174 @@
 @use '../../shared/styles/panels';
 
-// --header-row and --min-row are set by the component, which also needs them
-// to work out how many columns a team takes.
-:host {
-  // One column template for .head-row and every .row, so the header and the
-  // data can't drift out of alignment. minmax(0, Nfr) rather than plain Nfr is
-  // what lets a long agent name ellipsize instead of widening the row.
-  --roster-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 0.6fr);
-
-  display: block;
-  height: 100%;
-  min-height: 0;
-}
-
-// The element the component measures. Its height comes from the panel, never
-// from the rows in it, or adding a column would change the measurement.
-.roster {
+// The element the component measures. Its size comes from the panel, never from the rows
+// in it, or adding a column would change the measurement.
+.space {
   flex: 1 1 auto;
   min-height: 0;
 }
 
 .table {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+  container-type: inline-size;
+  display: block;
 }
 
 .head {
-  flex: none;
+  @include panels.visually-hidden;
 }
 
-.head-row,
-.row {
-  display: grid;
-  grid-template-columns: var(--roster-columns);
-  align-items: center;
-  column-gap: var(--space-2);
-  line-height: 1.2;
-}
-
-.head-row {
-  height: var(--header-row);
-  padding-inline: var(--space-3) var(--space-1);
-  font-size: var(--font-size-label);
-  color: var(--color-text-muted);
-}
-
-// Filled top to bottom, then left to right. Rows grow into spare height, but
-// only so far: a team of five shouldn't stretch over the whole panel.
+// Filled top to bottom, then left to right.
 .body {
-  flex: 1 1 auto;
-  min-height: 0;
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--rows), minmax(var(--min-row), var(--size-row-max)));
-  column-gap: var(--space-5);
+  grid-template-rows: repeat(var(--rows), var(--row-height));
+  column-gap: var(--space-4);
 }
 
-// The stripe in the state's color lets a viewer read down the list who is free
-// from further away than the badges allow.
+// Who it is, and what they do and for how long. All of it grows with the row, but only
+// while the column is wide enough for a name of about 20 letters at that size.
 .row {
-  position: relative;
-  padding-inline: var(--space-3) var(--space-1);
-  border-bottom: var(--border-width) solid var(--color-border);
+  --widest: calc(100cqi / var(--columns));
+  --size: min(var(--row-height), calc(var(--widest) / 4.5));
+  --avatar-size: min(calc(var(--size) * 0.76), var(--size-avatar));
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset-block: 18%;
-    inset-inline-start: 0;
-    width: 0.1875rem;
-    border-radius: var(--radius-pill);
-    background: var(--state-color);
-  }
+  position: relative;
+  display: grid;
+  grid-template: 'agent duration' 'state calls' / minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: var(--space-2);
+  border-top: var(--border-width) solid var(--color-hairline);
+  line-height: 1.2;
+}
+
+// It passes over the others.
+.gliding {
+  background: var(--color-surface-1);
 }
 
 th,
 td {
-  padding: 0;
   min-width: 0;
+  padding: 0;
   font-weight: 600;
   text-align: start;
 }
 
-.numeric {
-  text-align: end;
-}
-
-.identity {
+.agent {
+  grid-area: agent;
+  align-self: end;
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 .name {
-  font-size: var(--font-size-body);
+  font-size: clamp(var(--font-size-body), calc(var(--size) * 0.28), var(--font-size-reading));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.duration,
-.calls {
-  font-family: var(--font-family-number);
-  font-size: var(--font-size-heading);
-  font-weight: 600;
-  color: var(--color-text-secondary);
+.state {
+  grid-area: state;
+  align-self: center;
+  font-size: clamp(var(--font-size-label), calc(var(--size) * 0.22), var(--font-size-body));
+}
+
+.duration {
+  grid-area: duration;
+  align-self: end;
+  font-size: clamp(var(--font-size-heading), calc(var(--size) * 0.32), var(--font-size-title));
   font-variant-numeric: tabular-nums;
+  text-align: end;
   white-space: nowrap;
 }
 
-// Several columns: name and calls on one line, state and duration below. The
-// column headers have nothing to line up with, so they are only announced.
-.table--compact {
-  .head {
-    @include panels.visually-hidden;
-  }
+.calls {
+  grid-area: calls;
+  align-self: center;
+  font-size: clamp(var(--font-size-label), calc(var(--size) * 0.22), var(--font-size-body));
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-align: end;
+  white-space: nowrap;
+}
 
-  // Tighter than the single column, so ordinary names still fit three across.
-  .body {
-    column-gap: var(--space-3);
-  }
-
+.table--full,
+.table--picture {
   .row {
-    container-type: inline-size;
-    padding-inline: var(--space-2) 0;
-    // The middle column lets the name run on past the start of a duration that
-    // is wider than the call count above it.
-    grid-template:
-      'name name calls'
-      'state duration duration' / minmax(0, 1fr) auto auto;
-    align-content: center;
+    padding-left: calc(var(--avatar-size) + var(--size) * 0.17);
   }
+}
 
-  .identity {
-    grid-area: name;
-  }
+// Beside both lines.
+.picture {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+}
 
-  .calls {
-    grid-area: calls;
-  }
+// The name has the whole first line, so everything can be a little larger.
+.table--picture,
+.table--words {
+  .row {
+    --size: min(var(--row-height), calc(var(--widest) / 4));
 
-  .state {
-    grid-area: state;
+    grid-template-areas: 'agent agent' 'state duration';
   }
 
   .duration {
-    grid-area: duration;
-  }
-
-  .calls,
-  .duration {
+    align-self: center;
     font-size: var(--font-size-body);
   }
 }
 
-.unit {
-  font-family: var(--font-family-base);
-  font-size: var(--font-size-label);
-}
+// Without a picture, a stripe has the color that can be seen from far away.
+.table--words .row {
+  padding-left: var(--space-3);
 
-// Three or more columns: the word costs about a third of the name's width.
-@container (max-width: 12rem) {
-  .unit {
-    @include panels.visually-hidden;
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 20%;
+    left: 0;
+    width: 0.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--state-color);
   }
 }
 
-.count-chip {
-  @include panels.chip;
-  gap: var(--space-2);
-  background: var(--color-surface-2);
-  color: var(--color-text-secondary);
+// The state as its icon, the name, and for how long.
+.table--line,
+.table--names {
+  .row {
+    grid-template: 'state agent duration' / 1.125rem minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .agent,
+  .duration {
+    align-self: center;
+  }
+
+  .state {
+    overflow: hidden;
+  }
+
+  .duration {
+    font-size: var(--font-size-body);
+    color: var(--color-text-secondary);
+  }
 }
 
-.count-dot {
-  width: var(--size-dot);
-  height: var(--size-dot);
-  border-radius: 50%;
-  background: var(--color-status-normal);
+// What there is no room for is still there for screen readers.
+.table:not(.table--full) .calls,
+.table--names .duration {
+  @include panels.visually-hidden;
+}
+
+.count {
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  color: var(--color-text-secondary);
 }

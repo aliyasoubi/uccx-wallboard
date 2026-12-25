@@ -5,12 +5,19 @@ import {
   LOADING_STATUS,
   ResourceStatus,
 } from '../../../core/policies/freshness.policy';
+import { Severity } from '../../../core/models';
 import { PanelComponent } from './panel.component';
 
 @Component({
   imports: [PanelComponent],
   template: `
-    <app-panel heading="Queues" icon="ti-users" [status]="status()" [emptyText]="emptyText()">
+    <app-panel
+      heading="Queues"
+      icon="ti-users"
+      [status]="status()"
+      [severity]="severity()"
+      [emptyText]="emptyText()"
+    >
       <span panelAside class="aside">On Target</span>
       <p class="content">42</p>
     </app-panel>
@@ -18,6 +25,7 @@ import { PanelComponent } from './panel.component';
 })
 class HostComponent {
   readonly status = signal<ResourceStatus>(FRESH_STATUS);
+  readonly severity = signal<Severity>('normal');
   readonly emptyText = signal('');
 }
 
@@ -84,5 +92,13 @@ describe('PanelComponent', () => {
     show({ freshness: 'stale', lastUpdated: null }, 'No activity');
     expect(el.textContent).toContain('Unavailable');
     expect(el.textContent).not.toContain('No activity');
+  });
+
+  it('lights up for a problem, but not for one that is only in old numbers', () => {
+    fixture.componentInstance.severity.set('critical');
+    fixture.detectChanges();
+    expect(el.querySelector('.panel--critical')).not.toBeNull();
+    show({ freshness: 'stale', lastUpdated: new Date() });
+    expect(el.querySelector('.panel--critical')).toBeNull();
   });
 });

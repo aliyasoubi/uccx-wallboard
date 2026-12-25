@@ -1,0 +1,16 @@
+:host {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--board-gap);
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 1000px) {
+  :host {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    height: auto;
+  }
+}

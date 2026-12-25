@@ -1,4 +1,4 @@
-import { DEFAULT_BOARD, parseBoard, resourcesOn } from './board';
+import { cardsOn, DEFAULT_BOARD, parseBoard } from './board';
 
 describe('parseBoard', () => {
   let report: jasmine.Spy;
@@ -57,16 +57,26 @@ describe('parseBoard', () => {
     });
   }
 
-  it('shows a module once, and says so when it is there twice', () => {
+  it('takes several cards of the same module, each with a name of its own', () => {
+    const board = parseBoard({ columns: [{ rows: ['queues', 'queues:vip', 'queues:2'] }] }, report);
+    expect(board.columns[0].rows).toEqual([['queues'], ['queues:vip'], ['queues:2']]);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('shows a card once, and says how to have a second one', () => {
     const board = parseBoard({ columns: [{ rows: ['sla', 'kpi'] }, { rows: ['sla'] }] }, report);
     expect(board.columns).toEqual([{ width: 1, rows: [['sla'], ['kpi']] }]);
     expect(report.calls.first().args[0]).toContain('"sla" twice');
+    expect(report.calls.first().args[0]).toContain('"sla:2"');
   });
 });
 
-describe('resourcesOn', () => {
-  it('lists the data of every module on the board, once', () => {
-    const board = parseBoard({ columns: [{ rows: [['sla', 'csat'], 'kpi'] }] }, fail);
-    expect([...resourcesOn(board)]).toEqual(['serviceMetrics', 'callSummary']);
+describe('cardsOn', () => {
+  it('lists the cards by column, then by row', () => {
+    const board = parseBoard(
+      { columns: [{ rows: [['sla', 'csat'], 'kpi'] }, { rows: ['queues'] }] },
+      fail,
+    );
+    expect(cardsOn(board)).toEqual(['sla', 'csat', 'kpi', 'queues']);
   });
 });

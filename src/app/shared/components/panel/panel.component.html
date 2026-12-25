@@ -1,6 +1,8 @@
 <section
   class="panel"
   [class.panel--stale]="isStale()"
+  [class.panel--warning]="severity() === 'warning' && !isStale()"
+  [class.panel--critical]="severity() === 'critical' && !isStale()"
   [attr.aria-busy]="isLoading() ? 'true' : null"
 >
   <header class="panel-head">

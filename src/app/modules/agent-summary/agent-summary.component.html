@@ -1,64 +1,56 @@
 <app-panel
-  [heading]="settings().title"
-  icon="ti-users"
-  [status]="status()"
+  [heading]="card().settings.title"
+  [icon]="card().info.icon"
+  [status]="card().status"
   [emptyText]="agents().length === 0 ? 'No activity' : ''"
 >
   @if (agents().length > 0) {
-    <span panelAside class="count-chip">
-      <span class="count-dot"></span>
-      {{ agents().length }} agent{{ agents().length === 1 ? '' : 's' }} online
-    </span>
+    <span panelAside class="count">{{ agents().length }} online</span>
   }
 
-  <div class="roster" #roster>
+  <div class="space" #space>
     <!-- The roles look redundant but aren't: the stylesheet lays the table out
          with grid, and browsers may then stop treating it as a table. -->
     <table
       class="table"
       role="table"
       aria-label="Agents"
-      [class.table--compact]="isCompact()"
-      [style.--columns]="columns()"
-      [style.--rows]="rows()"
+      [class]="'table--' + layout().look"
+      [style.--columns]="layout().columns"
+      [style.--rows]="layout().rows"
+      [style.--row-height.rem]="layout().rowHeight"
     >
+      <!-- Every value says itself what it is, so the headers are only announced. -->
       <thead class="head" role="rowgroup">
-        <tr class="head-row" role="row">
+        <tr role="row">
           <th scope="col" role="columnheader">Agent</th>
           <th scope="col" role="columnheader">State</th>
-          <th scope="col" role="columnheader" class="numeric">Duration</th>
-          <th scope="col" role="columnheader" class="numeric">Calls</th>
+          <th scope="col" role="columnheader">Duration</th>
+          <th scope="col" role="columnheader">Calls</th>
         </tr>
       </thead>
-      <tbody class="body" role="rowgroup">
-        @for (agent of agents(); track agent.id) {
-          <tr class="row" role="row" [style.--state-color]="visualOf(agent).colorVar">
-            <th scope="row" role="rowheader" class="identity">
-              @if (!isCompact()) {
+      <tbody class="body" role="rowgroup" [appGlide]="order()">
+        @for (agent of sorted(); track agent.id) {
+          <tr class="row" role="row" [style.--state-color]="colorOf(agent)">
+            <th scope="row" role="rowheader" class="agent">
+              @if (layout().picture) {
                 <app-avatar
+                  class="picture"
+                  [personId]="agent.id"
                   [name]="agent.name"
-                  [colorVar]="visualOf(agent).colorVar"
-                  [bgVar]="visualOf(agent).bgVar"
+                  [status]="agent.status"
+                  [faces]="card().faces"
                 />
               }
-              <span class="name">{{ agent.name }}</span>
+              <span class="name" dir="auto">{{ agent.name }}</span>
             </th>
             <td role="cell" class="state">
-              <app-status-badge
-                [status]="agent.status"
-                [reason]="agent.reason"
-                [appearance]="isCompact() ? 'plain' : 'pill'"
-              />
+              <app-status-badge [status]="agent.status" [reason]="agent.reason" />
             </td>
-            <td role="cell" class="duration numeric">
+            <td role="cell" class="duration">
               {{ agent.statusDurationSeconds | formatDuration }}
             </td>
-            <td role="cell" class="calls numeric">
-              {{ totalCalls(agent) }}
-              @if (isCompact()) {
-                <span class="unit">calls</span>
-              }
-            </td>
+            <td role="cell" class="calls">{{ totalCalls(agent) }} calls</td>
           </tr>
         }
       </tbody>

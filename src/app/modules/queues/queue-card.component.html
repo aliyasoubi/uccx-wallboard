@@ -1,35 +1,35 @@
-<app-panel icon="ti-list-details" [heading]="queue().name" [status]="status()">
+<app-panel
+  [heading]="queue().name"
+  [icon]="card().info.icon"
+  [status]="card().status"
+  [severity]="severity()"
+>
   @if (headline().length > 0) {
-    <dl class="headline">
-      @for (stat of headline(); track stat.field) {
-        <div class="lead" [style.--value-chars]="stat.value.length">
-          <dt class="stat-label">{{ stat.label }}</dt>
-          <dd class="lead-value" [style.color]="alertOf(stat)?.colorVar">
-            {{ stat.value }}
-            @if (alertOf(stat); as alert) {
-              <i class="ti {{ alert.icon }}" role="img" [attr.aria-label]="alert.label"></i>
-            }
-          </dd>
-        </div>
+    <div class="headline">
+      @for (measure of headline(); track measure.field) {
+        <app-metric-tile [measure]="measure" />
       }
-    </dl>
+    </div>
   }
-  <dl class="stat-list">
-    @for (stat of details(); track stat.field) {
-      <div class="stat">
-        <dt class="stat-label">{{ stat.label }}</dt>
-        <dd class="stat-value" [style.color]="alertOf(stat)?.colorVar">
-          @if (alertOf(stat); as alert) {
+  <dl class="details">
+    @for (measure of details(); track measure.field) {
+      <div class="detail">
+        <dt class="label">{{ measure.label }}</dt>
+        <dd class="value" [style.color]="alertOf(measure)?.colorVar">
+          @if (alertOf(measure); as alert) {
             <i class="ti {{ alert.icon }}" role="img" [attr.aria-label]="alert.label"></i>
           }
-          {{ stat.value }}
+          {{ measure.value }}
+          @if (measure.percent; as percent) {
+            <span class="percent">{{ percent }}</span>
+          }
         </dd>
-        @if (stat.share !== undefined) {
+        @if (measure.share !== undefined) {
           <span class="bar" aria-hidden="true">
             <span
               class="bar-fill"
-              [style.background]="alertOf(stat)?.colorVar"
-              [style.transform]="'scaleX(' + stat.share + ')'"
+              [style.color]="alertOf(measure)?.colorVar"
+              [style.transform]="'scaleX(' + measure.share + ')'"
             ></span>
           </span>
         }

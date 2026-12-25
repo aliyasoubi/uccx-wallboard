@@ -1,7 +1,7 @@
 <app-panel
   [heading]="heading()"
-  icon="ti-trophy"
-  [status]="status()"
+  [icon]="card().info.icon"
+  [status]="card().status"
   [emptyText]="winners().length === 0 ? 'No winner yet' : ''"
 >
   <!-- In order of rank here, so it is read out that way. The podium puts the
@@ -11,9 +11,10 @@
       <li class="winner">
         <div class="portrait">
           <app-avatar
-            [size]="$first ? 'lg' : 'md'"
+            [personId]="agent.agentId"
             [name]="agent.name"
             [photoUrl]="agent.photoUrl"
+            [faces]="card().faces"
           />
           @if (winners().length > 1) {
             <span class="rank">{{ $index + 1 }}</span>

@@ -1,9 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { catchError, forkJoin, map, Observable, of } from 'rxjs';
-import { environment } from '../../../environments/environment';
 import { AppConfigService } from '../config/app-config.service';
-import { resourcesOn } from '../config/board';
+import { resourcesOn } from '../config/card';
 import { ResourceKey, RESOURCES, Snapshot } from './resources';
 
 // The only place that makes requests. It talks to a backend made for this board
@@ -13,10 +12,10 @@ export class BffClientService {
   private readonly http = inject(HttpClient);
   private readonly appConfig = inject(AppConfigService);
 
-  // Requests only what the modules on the board use, so a company can leave out a
-  // module whose data its backend doesn't have.
+  // Requests only what the cards on the board show, so a company can leave out what its
+  // backend doesn't have.
   fetchSnapshot(): Observable<Snapshot> {
-    const wanted = resourcesOn(this.appConfig.config().board);
+    const wanted = resourcesOn(this.appConfig.config());
     // An older response has only the winners' IDs. The agent list has their names.
     if (wanted.has('agentsOfMonth')) wanted.add('agents');
 
@@ -34,12 +33,9 @@ export class BffClientService {
   }
 
   private load(key: ResourceKey): Observable<unknown> {
-    const { path, fixture, map: toModel } = RESOURCES[key];
-    const url = environment.useMockFixtures
-      ? `assets/fixtures/${fixture}`
-      : `${this.appConfig.config().apiBaseUrl}${path}`;
+    const { path, map: toModel } = RESOURCES[key];
 
-    return this.http.get(url).pipe(
+    return this.http.get(`${this.appConfig.config().apiBaseUrl}${path}`).pipe(
       // Inside the catchError, so a response of the wrong shape counts as failed too.
       map((response) => toModel(response)),
       catchError((error) => {

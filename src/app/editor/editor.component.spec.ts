@@ -98,8 +98,8 @@ describe('EditorComponent', () => {
     expect(fixture.nativeElement.querySelector('app-board').closest('[inert]')).not.toBeNull();
   });
 
-  it('opens the form of the module that is clicked', () => {
-    expect(fixture.nativeElement.querySelector('app-module-form')).toBeNull();
+  it('opens the form of the card that is clicked', () => {
+    expect(fixture.nativeElement.querySelector('app-card-form')).toBeNull();
     fixture.nativeElement.querySelector('.module').click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#module').textContent).toBe('Calls Summary');
@@ -157,5 +157,28 @@ describe('EditorComponent', () => {
     expect(editor.draft()).toBe(DEFAULT_CONFIG);
     expect(asksBeforeLeaving()).toBeFalse();
     expect(ask).toHaveBeenCalledTimes(3);
+  });
+
+  it('adds a second card like one on the board, and opens its form', () => {
+    const queues = [...fixture.nativeElement.querySelectorAll('.module')].find(
+      (module) => module.textContent.trim() === 'Queues',
+    );
+    queues.click();
+    fixture.detectChanges();
+    const buttons = [...fixture.nativeElement.querySelectorAll('app-card-form button')];
+    buttons.find((button) => button.textContent.includes('Add another')).click();
+    fixture.detectChanges();
+    expect(editor.selected()).toBe('queues:2');
+    expect(editor.draft().board.columns[1].rows[1]).toEqual(['queues:2']);
+    expect(editor.problems()).toEqual([]);
+  });
+
+  it('switches the band at the top on and off', () => {
+    const board = () => fixture.nativeElement.querySelector('app-board app-attention');
+    expect(board()).not.toBeNull();
+    fixture.nativeElement.querySelector('.switch input').click();
+    fixture.detectChanges();
+    expect(board()).toBeNull();
+    expect(JSON.parse(editor.file()).attention).toBeFalse();
   });
 });

@@ -9,10 +9,12 @@ import {
 import { AppConfig, parseConfig, toConfigFile } from '../core/config/app-config';
 import { AppConfigService } from '../core/config/app-config.service';
 import { Brand } from '../core/config/brand';
-import { moduleInfo, ModuleName } from '../core/config/modules';
+import { settingsOf } from '../core/config/card-settings';
+import { CardName } from '../core/config/modules';
+import { BoardStore } from '../core/state/board-store.service';
 import { BrandFormComponent } from './brand-form/brand-form.component';
 import { LayoutEditorComponent } from './layout/layout-editor.component';
-import { ModuleFormComponent } from './module-form/module-form.component';
+import { CardFormComponent } from './card-form/card-form.component';
 import { PreviewComponent } from './preview/preview.component';
 
 // Makes a config.json, at #editor. It has no server part: it starts from the settings
@@ -21,7 +23,7 @@ import { PreviewComponent } from './preview/preview.component';
 @Component({
   selector: 'app-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BrandFormComponent, LayoutEditorComponent, ModuleFormComponent, PreviewComponent],
+  imports: [BrandFormComponent, CardFormComponent, LayoutEditorComponent, PreviewComponent],
   templateUrl: './editor.component.html',
   styleUrls: ['./controls.scss', './editor.component.scss'],
   host: { '(window:beforeunload)': 'warnAboutChanges($event)' },
@@ -29,6 +31,7 @@ import { PreviewComponent } from './preview/preview.component';
 export class EditorComponent {
   private readonly appConfig = inject(AppConfigService);
   private readonly original = this.appConfig.config();
+  protected readonly data = inject(BoardStore).data;
 
   /** The file on the server that a download has to replace. */
   protected readonly path = this.appConfig.path;
@@ -36,7 +39,7 @@ export class EditorComponent {
   protected readonly boardAddress = location.pathname + location.search;
 
   readonly draft = signal<AppConfig>(this.original);
-  readonly selected = signal<ModuleName | undefined>(undefined);
+  readonly selected = signal<CardName | undefined>(undefined);
   /** Mistakes in the file that was opened. The draft no longer has them. */
   readonly problemsInFile = signal<string[]>([]);
 
@@ -52,7 +55,7 @@ export class EditorComponent {
 
   protected readonly selectedTitle = computed(() => {
     const name = this.selected();
-    return name && moduleInfo(name).title;
+    return name && settingsOf(this.draft().modules, name).title;
   });
 
   constructor() {
@@ -62,6 +65,10 @@ export class EditorComponent {
 
   protected change(changes: Partial<AppConfig>): void {
     this.draft.update((draft) => ({ ...draft, ...changes }));
+  }
+
+  protected toggleAttention(): void {
+    this.change({ attention: !this.draft().attention });
   }
 
   protected setBrand(brand: Brand): void {

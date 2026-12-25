@@ -1,0 +1,98 @@
+:host {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.end {
+  margin-left: auto;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-label);
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: var(--border-width) solid var(--color-border-elevated);
+  border-radius: var(--radius-sm);
+}
+
+legend {
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+}
+
+.hint {
+  flex-basis: 100%;
+
+  .line & {
+    flex-basis: auto;
+  }
+}
+
+// One below the other, so that the arrows mean what they say.
+.fields {
+  flex: 1 1 100%;
+  display: grid;
+  gap: var(--space-2);
+  max-width: 26rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  [type='text'] {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  button {
+    padding: var(--space-1) var(--space-2);
+  }
+}
+
+.check,
+.limit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-label);
+}
+
+.limit input {
+  width: 5rem;
+}
+
+.dot {
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: 50%;
+}
+
+.dot--warning {
+  background: var(--color-status-warning);
+}
+
+.dot--critical {
+  background: var(--color-status-critical);
+}

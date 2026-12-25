@@ -1,28 +1,183 @@
+// The size comes from outside: --avatar-size.
+//
+// All shades of a drawing are mixed from one color, --tone.
 :host {
+  --shade-1: color-mix(in srgb, var(--tone) 36%, var(--color-paper));
+  --shade-2: color-mix(in srgb, var(--tone) 82%, var(--color-paper));
+  --shade-3: color-mix(in srgb, var(--tone) 78%, var(--color-surface-0));
+  --shade-4: color-mix(in srgb, var(--tone) 54%, var(--color-surface-0));
+  --pale: var(--color-paper);
+  --pale-2: var(--color-paper-shade);
+  --ink: color-mix(in srgb, var(--tone) 10%, var(--color-surface-0));
+  --back: color-mix(in srgb, var(--tone) 26%, var(--color-surface-0));
+
+  position: relative;
   display: block;
   flex: none;
-}
-
-.avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-avatar);
-  height: var(--size-avatar);
+  width: var(--avatar-size, var(--size-avatar));
+  aspect-ratio: 1;
+  overflow: hidden;
   border-radius: 50%;
-  object-fit: cover;
-  font-size: var(--font-size-label);
-  font-weight: 600;
-  box-shadow: inset 0 0 0 var(--border-width) currentColor;
+  background: var(--back);
 }
 
-// The tint goes over an opaque base, so that it reads the same on a tinted row.
+:host(.light) {
+  --shade-1: color-mix(in srgb, var(--tone) 8%, var(--color-paper));
+  --shade-2: color-mix(in srgb, var(--tone) 32%, var(--color-paper));
+  --shade-3: color-mix(in srgb, var(--tone) 64%, var(--color-paper));
+  --shade-4: var(--tone);
+}
+
+:host(.dark) {
+  --shade-1: color-mix(in srgb, var(--tone) 94%, var(--color-surface-0));
+  --shade-2: color-mix(in srgb, var(--tone) 74%, var(--color-surface-0));
+  --shade-3: color-mix(in srgb, var(--tone) 57%, var(--color-surface-0));
+  --shade-4: color-mix(in srgb, var(--tone) 42%, var(--color-surface-0));
+  --pale: color-mix(in srgb, var(--tone) 30%, var(--color-paper));
+  --pale-2: color-mix(in srgb, var(--tone) 50%, var(--color-paper-shade));
+}
+
+// White paper on the company's color, like a small trophy. No state has this look.
+:host(.trophy) {
+  --tone: var(--color-status-accent);
+  --shade-1: var(--color-paper);
+  --shade-2: var(--color-text-primary);
+  --shade-3: color-mix(in srgb, var(--color-text-primary) 48%, var(--color-text-secondary));
+  --shade-4: var(--color-text-secondary);
+  --pale: var(--color-paper);
+  --pale-2: var(--color-paper-shade);
+  --back: color-mix(in srgb, var(--tone) 46%, var(--color-surface-0));
+}
+
+// A ring in the color of the state, over the edge of the picture.
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0.125rem solid var(--tone);
+  border-radius: inherit;
+}
+
+:host(.trophy)::after {
+  border-color: color-mix(in srgb, var(--tone) 60%, transparent);
+}
+
+.layer,
+.photo,
 .initials {
-  background: linear-gradient(var(--tint), var(--tint)), var(--color-surface-1);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.avatar--lg {
-  width: var(--size-avatar-lg);
-  height: var(--size-avatar-lg);
-  font-size: var(--font-size-heading);
+.photo {
+  object-fit: cover;
+}
+
+.initials {
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--avatar-size, var(--size-avatar)) * 0.4);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text-primary);
+}
+
+// A thin line in its own color closes the gaps that browsers leave between planes.
+.plane {
+  fill: var(--shade);
+  stroke: var(--shade);
+  stroke-width: 0.35;
+}
+
+@each $name in 1, 2, 3, 4 {
+  .plane--#{$name} {
+    --shade: var(--shade-#{$name});
+  }
+}
+
+.plane--pale {
+  --shade: var(--pale);
+}
+
+.plane--pale-2 {
+  --shade: var(--pale-2);
+}
+
+.plane--ink {
+  --shade: var(--ink);
+}
+
+.plane--line {
+  fill: none;
+  stroke: var(--shade-1);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.band,
+.cups,
+.microphone,
+.tip,
+.gap {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.cups,
+.tip {
+  stroke-width: 6.4;
+}
+
+.microphone {
+  stroke-width: 2.4;
+}
+
+.gap {
+  stroke: var(--back);
+  stroke-width: 6.4;
+}
+
+.gap--cups {
+  stroke-width: 9.4;
+}
+
+// Starts outside the cup, or it would take a bite out of it.
+.gap--microphone {
+  stroke-width: 5;
+  stroke-linecap: butt;
+  stroke-dasharray: 0 5 100;
+}
+
+// The headset comes from above, and the microphone turns down from its left cup.
+.put-on {
+  animation: put-on var(--motion-glide) var(--motion-ease);
+}
+
+.swing-down {
+  transform-origin: 16% 52%;
+  animation: swing-down var(--motion-glide) var(--motion-ease);
+}
+
+.take-off {
+  opacity: 0;
+  transition: opacity calc(var(--motion-glide) / 2);
+}
+
+@keyframes put-on {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+}
+
+@keyframes swing-down {
+  from {
+    opacity: 0;
+    transform: rotate(75deg);
+  }
 }

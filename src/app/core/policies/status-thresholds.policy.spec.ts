@@ -1,83 +1,57 @@
 import {
   DEFAULT_STATUS_THRESHOLDS,
-  getInverseSeverity,
-  getRatioSeverity,
-  getSeverity,
+  inOrder,
+  LIMIT_NAMES,
+  severityOf,
 } from './status-thresholds.policy';
 
-describe('status-thresholds.policy', () => {
-  describe('getSeverity (higher is worse)', () => {
-    const thresholds = { warning: 30, critical: 60 };
-
-    it('returns normal below the warning threshold', () => {
-      expect(getSeverity(29, thresholds)).toBe('normal');
-    });
-
-    it('returns warning at the warning threshold boundary', () => {
-      expect(getSeverity(30, thresholds)).toBe('warning');
-    });
-
-    it('returns warning between the two thresholds', () => {
-      expect(getSeverity(45, thresholds)).toBe('warning');
-    });
-
-    it('returns critical at the critical threshold boundary', () => {
-      expect(getSeverity(60, thresholds)).toBe('critical');
-    });
-
-    it('returns critical above the critical threshold', () => {
-      expect(getSeverity(999, thresholds)).toBe('critical');
-    });
+describe('severityOf', () => {
+  it('turns amber and red from a limit on when a high value is the problem', () => {
+    const limits = { warning: 30, critical: 60 };
+    const severity = (value: number) => severityOf('avgWaitSeconds', value, limits);
+    expect([0, 29, 30, 45, 60, 999].map(severity)).toEqual([
+      'normal',
+      'normal',
+      'warning',
+      'warning',
+      'critical',
+      'critical',
+    ]);
   });
 
-  describe('getInverseSeverity (lower is worse, e.g. SLA%)', () => {
-    const thresholds = DEFAULT_STATUS_THRESHOLDS.slaPercent; // { warning: 80, critical: 50 }
-
-    it('returns normal above the warning floor', () => {
-      expect(getInverseSeverity(95, thresholds)).toBe('normal');
-    });
-
-    it('returns warning at the warning floor boundary', () => {
-      expect(getInverseSeverity(80, thresholds)).toBe('warning');
-    });
-
-    it('returns warning between the two floors', () => {
-      expect(getInverseSeverity(65, thresholds)).toBe('warning');
-    });
-
-    it('returns critical at the critical floor boundary', () => {
-      expect(getInverseSeverity(50, thresholds)).toBe('critical');
-    });
-
-    it('returns critical below the critical floor', () => {
-      expect(getInverseSeverity(0, thresholds)).toBe('critical');
-    });
+  it('turns amber and red down from a limit when a low value is the problem', () => {
+    const limits = { warning: 80, critical: 50 };
+    const severity = (value: number) => severityOf('slaPercent', value, limits);
+    expect([95, 81, 80, 65, 50, 0].map(severity)).toEqual([
+      'normal',
+      'normal',
+      'warning',
+      'warning',
+      'critical',
+      'critical',
+    ]);
   });
 
-  describe('getRatioSeverity', () => {
-    const thresholds = DEFAULT_STATUS_THRESHOLDS.abandonedRatio; // { warning: 0.05, critical: 0.10 }
-
-    it('computes severity from numerator/denominator', () => {
-      expect(getRatioSeverity(17, 500, thresholds)).toBe('normal'); // 3.4%
-      expect(getRatioSeverity(30, 500, thresholds)).toBe('warning'); // 6%
-      expect(getRatioSeverity(60, 500, thresholds)).toBe('critical'); // 12%
-    });
-
-    it('returns normal instead of dividing by zero when the denominator is zero', () => {
-      expect(getRatioSeverity(0, 0, thresholds)).toBe('normal');
-      expect(getRatioSeverity(5, 0, thresholds)).toBe('normal');
-    });
-
-    it('returns normal for a negative/invalid denominator rather than throwing', () => {
-      expect(getRatioSeverity(5, -1, thresholds)).toBe('normal');
-    });
+  it('has no amber when both limits are the same', () => {
+    const same = { warning: 45, critical: 45 };
+    expect(severityOf('avgWaitSeconds', 45, same)).toBe('critical');
+    expect(severityOf('slaPercent', 45, same)).toBe('critical');
   });
 
-  it('treats a missing reading as normal in every direction, since unknown is not bad', () => {
-    for (const missing of [null, undefined, NaN]) {
-      expect(getSeverity(missing, { warning: 30, critical: 60 })).toBe('normal');
-      expect(getInverseSeverity(missing, { warning: 80, critical: 50 })).toBe('normal');
-      expect(getRatioSeverity(missing, 100, { warning: 0.05, critical: 0.1 })).toBe('normal');
+  // `null <= 50` is true in JavaScript, which once painted a missing SLA red.
+  it('treats a missing reading as normal in both directions: unknown is not bad', () => {
+    for (const missing of [null, undefined, NaN, Infinity]) {
+      for (const name of LIMIT_NAMES) {
+        expect(severityOf(name, missing, DEFAULT_STATUS_THRESHOLDS[name])).toBe('normal');
+      }
+    }
+  });
+});
+
+describe('the default limits', () => {
+  it('are the right way round', () => {
+    for (const name of LIMIT_NAMES) {
+      expect(inOrder(name, DEFAULT_STATUS_THRESHOLDS[name])).withContext(name).toBeTrue();
     }
   });
 });

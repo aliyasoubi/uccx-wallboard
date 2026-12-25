@@ -29,6 +29,9 @@ module.exports = function (config) {
       // so that an ordinary change doesn't trip it.
       check: { global: { statements: 90, branches: 85, functions: 90, lines: 90 } },
     },
+    // The stylesheet asks for its fonts below /base, where the builder doesn't serve them.
+    // Without them, specs that measure text would measure another font.
+    proxies: { '/base/media/': '/media/' },
     reporters: ['progress', 'kjhtml'],
     // CI environments (and this dev sandbox) typically have no sandboxed
     // Chrome profile available — ChromeHeadlessCI adds the flags needed to
@@ -37,7 +40,8 @@ module.exports = function (config) {
     customLaunchers: {
       ChromeHeadlessCI: {
         base: 'ChromeHeadless',
-        flags: ['--no-sandbox', '--disable-gpu'],
+        // As large as a wall, or the styles for phones would be the ones that are tested.
+        flags: ['--no-sandbox', '--disable-gpu', '--window-size=1920,1080'],
       },
     },
     browsers: ['Chrome'],

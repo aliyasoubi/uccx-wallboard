@@ -1070,3 +1070,49 @@ DotOne's are identical at four screen sizes, with 5 and with 30 agents.
    and Talk in and Talk out have different icons.
 7. **Fixed on the way**: the best agent of the day was saved under one name for the whole
    website, so one company's agent could have shown on another company's board.
+
+## Pass 26 — A new design, animals, and one table for every number
+
+Every value is the same as on the Angular 18 board: about 1,600 of them, read off both
+boards side by side with normal, large, odd and missing data, failing servers and own
+limits.
+
+1. **A band at the top says what needs attention now**, in the largest type on the board,
+   and lights the screen up in amber or red. Results of the day, such as the share of
+   abandoned calls, are listed there but don't light up: they stay bad all day after a bad
+   morning. A company can switch the band off.
+2. **Queues fit, however many there are.** They are cards while there is room, and
+   otherwise a table with the most urgent first. Long names get a second line. A company
+   chooses which queues show.
+3. **People are animals**, folded from flat planes like paper. The animal follows from the
+   agent's ID, and its color is that of the state. A headset is on for ready, with its
+   microphone down for talking, and off otherwise. Winners are white paper on the company's
+   color. `"faces": "initials"` brings the initials back.
+4. **The agent list** shows who is ready first, with the time in the state in large type.
+   A larger team gets simpler rows, but the name always keeps its room: at 1920x1080 none
+   of 20 letters is cut off with up to 32 agents.
+5. **SLA, CSAT and FCR have a history** of one hour, kept in the browser, because the
+   backend only sends the present.
+6. **Motion**: rows glide to their new places, cards come in one after the other, dials and
+   bars slide. All of it runs on the graphics card. The board does no more work than the
+   old one and keeps 60 frames per second on a processor that is six times slower.
+7. **One table for numbers** (`core/metrics/`) replaces a `switch` in four components. A new
+   number is one line, and the new `numbers` module can show any of them. Calls Summary,
+   KPI Metrics and Total Calls are now one component, and SLA and CSAT are another.
+8. **Several cards of one module**, each with its own settings and limits. Cards that fill
+   the same column share its height evenly.
+9. **A sample call center** for development and demonstrations, `?sample` and
+   `?sample=large`, with numbers that change like real ones.
+10. **One typeface everywhere**, Barlow Semi Condensed. Words used to be in whatever font
+    the computer had.
+
+What works differently: a missing time or percentage is a dash, not `--:--` or `--%`. FCR
+always has one decimal. The table and the agent list have another order than the backend.
+The footer is gone: the header says whether the numbers are live. A limit counts for a
+number as it shows: 4.6% abandoned shows as 5%, so it is now amber from 5% on. The first
+load is 90 KB instead of 77, mostly for the typeface and the animals.
+
+**Bugs that came up on the way**: the best agent of the sample could have shown on a real
+board, because both used the same storage. A setting called `constructor` was accepted.
+The tests measured text in a fallback font and at the size of a phone. They now use the
+board's own font and run at 1920x1080.

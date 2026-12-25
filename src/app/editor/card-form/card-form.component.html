@@ -1,0 +1,138 @@
+@if (place(); as place) {
+  <div class="line">
+    @for (direction of directions; track direction.name) {
+      <button
+        type="button"
+        [attr.aria-label]="'Move ' + direction.name"
+        (click)="move(direction.name)"
+      >
+        {{ direction.arrow }}
+      </button>
+    }
+    <span class="hint" role="status">Column {{ place.column + 1 }}, row {{ place.row + 1 }}</span>
+    <button type="button" class="end" (click)="addAnother()">Add another like this</button>
+    <button type="button" (click)="remove()">Take off the board</button>
+  </div>
+} @else {
+  <div class="line">
+    <button type="button" (click)="add()">Add to the board</button>
+  </div>
+}
+
+<label class="field">
+  Title
+  <input type="text" [value]="settings().title" (input)="setTitle($event)" />
+</label>
+
+@for (choice of choices(); track choice.name) {
+  <fieldset>
+    <legend>{{ choice.label }}</legend>
+    @for (option of choice.values; track option.value) {
+      <label class="check">
+        <input
+          type="radio"
+          [name]="name() + choice.name"
+          [checked]="option.chosen"
+          (change)="choose(choice.name, option.value)"
+        />
+        {{ option.text }}
+      </label>
+    }
+  </fieldset>
+}
+
+@if (info().each; as each) {
+  <fieldset>
+    <legend>{{ each.label }}</legend>
+    @for (item of items(); track item.name) {
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="item.shown"
+          [disabled]="item.shown && settings().only.length === 1"
+          (change)="toggleItem(item.name)"
+        />
+        <span dir="auto">{{ item.name }}</span>
+      </label>
+    }
+    <p class="hint">
+      @if (settings().only.length === 0) {
+        All of them, also ones that are new later.
+      } @else {
+        Only these. One that is new later doesn't show by itself.
+      }
+    </p>
+  </fieldset>
+}
+
+@if (fields().length > 1) {
+  <fieldset>
+    <legend>Shows</legend>
+    <ul class="fields">
+      @for (field of fields(); track field.name) {
+        <li>
+          <input
+            type="checkbox"
+            [attr.aria-label]="'Show ' + field.usualLabel"
+            [checked]="field.shown"
+            (change)="toggle(field.name, $event)"
+          />
+          <input
+            type="text"
+            [attr.aria-label]="'Name of ' + field.usualLabel"
+            [placeholder]="field.usualLabel"
+            [value]="field.label"
+            (input)="setLabel(field.name, $event)"
+          />
+          @if (field.shown) {
+            <button
+              type="button"
+              [attr.aria-label]="'Move ' + field.usualLabel + ' up'"
+              (click)="moveField(field.name, -1, $event)"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              [attr.aria-label]="'Move ' + field.usualLabel + ' down'"
+              (click)="moveField(field.name, 1, $event)"
+            >
+              ↓
+            </button>
+          }
+        </li>
+      }
+    </ul>
+    <p class="hint">
+      Put what matters most first. Type another name to change it. An empty one goes back to the
+      usual name.
+    </p>
+  </fieldset>
+}
+
+@for (limit of limits(); track limit.name) {
+  <fieldset>
+    <legend>{{ limit.label }}</legend>
+    @for (side of sides; track side.name) {
+      <label class="limit">
+        <span class="dot" [class]="'dot--' + side.name"></span>
+        {{ side.label }} {{ limit.when }}
+        <input
+          type="number"
+          min="0"
+          step="any"
+          [value]="round(limit.value[side.name] * limit.scale)"
+          (change)="setLimit(limit.name, side.name, limit.scale, $event)"
+        />
+        {{ limit.unit }}
+      </label>
+    }
+    <label class="check">
+      <input type="checkbox" [checked]="limit.isOwn" (change)="toggleOwnLimit(limit.name)" />
+      Only on this card
+    </label>
+    @if (limit.alsoIn.length > 0 && !limit.isOwn) {
+      <p class="hint">Also changes {{ limit.alsoIn.join(', ') }}.</p>
+    }
+  </fieldset>
+}

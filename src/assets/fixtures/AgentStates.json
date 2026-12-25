@@ -4,7 +4,7 @@
     "name": "John Smith",
     "state": {
       "state": "Ready",
-      "duration": 1240,
+      "duration": 74,
       "reason": ""
     },
     "stateStats": {
@@ -80,7 +80,7 @@
     "name": "Michael Brown",
     "state": {
       "state": "Not Ready",
-      "duration": 965,
+      "duration": 412,
       "reason": "Break"
     },
     "stateStats": {
@@ -102,15 +102,15 @@
       "totalWorkDuration": 800,
       "avgWorkDuration": 50,
       "maxWorkDuration": 200,
-      "totalCalls": 16,
-      "handledCalls": 14,
-      "abandonedCalls": 2
+      "totalCalls": 18,
+      "handledCalls": 17,
+      "abandonedCalls": 1
     },
     "outboundCallStats": {
       "totalTalkDuration": 1200,
       "avgTalkDuration": 240,
       "maxTalkDuration": 420,
-      "totalCalls": 5
+      "totalCalls": 3
     }
   },
   {
@@ -118,7 +118,7 @@
     "name": "Emily Davis",
     "state": {
       "state": "Ready",
-      "duration": 453,
+      "duration": 33,
       "reason": ""
     },
     "stateStats": {
@@ -156,7 +156,7 @@
     "name": "David Wilson",
     "state": {
       "state": "Not Ready",
-      "duration": 3210,
+      "duration": 964,
       "reason": "Meeting"
     },
     "stateStats": {
@@ -179,14 +179,166 @@
       "avgWorkDuration": 50,
       "maxWorkDuration": 170,
       "totalCalls": 12,
-      "handledCalls": 10,
-      "abandonedCalls": 2
+      "handledCalls": 11,
+      "abandonedCalls": 1
     },
     "outboundCallStats": {
       "totalTalkDuration": 900,
       "avgTalkDuration": 225,
       "maxTalkDuration": 380,
       "totalCalls": 4
+    }
+  },
+  {
+    "id": "A1006",
+    "name": "Hannah Moore",
+    "state": {
+      "state": "Talking",
+      "duration": 52,
+      "reason": ""
+    },
+    "stateStats": {
+      "logonDuration": 14400,
+      "totalReadyDuration": 9600,
+      "maxReadyDuration": 1800,
+      "avgReadyDuration": 960,
+      "totalNotReadyDuration": 2400,
+      "maxNotReadyDuration": 900,
+      "avgNotReadyDuration": 480
+    },
+    "inboundCallStats": {
+      "totalTalkDuration": 6240,
+      "avgTalkDuration": 312,
+      "maxTalkDuration": 900,
+      "totalHoldDuration": 420,
+      "avgHoldDuration": 21,
+      "maxHoldDuration": 120,
+      "totalWorkDuration": 960,
+      "avgWorkDuration": 48,
+      "maxWorkDuration": 180,
+      "totalCalls": 23,
+      "handledCalls": 22,
+      "abandonedCalls": 1
+    },
+    "outboundCallStats": {
+      "totalTalkDuration": 1800,
+      "avgTalkDuration": 300,
+      "maxTalkDuration": 540,
+      "totalCalls": 5
+    }
+  },
+  {
+    "id": "A1007",
+    "name": "Daniel Taylor",
+    "state": {
+      "state": "Ready",
+      "duration": 21,
+      "reason": ""
+    },
+    "stateStats": {
+      "logonDuration": 15000,
+      "totalReadyDuration": 8800,
+      "maxReadyDuration": 1500,
+      "avgReadyDuration": 880,
+      "totalNotReadyDuration": 1800,
+      "maxNotReadyDuration": 600,
+      "avgNotReadyDuration": 360
+    },
+    "inboundCallStats": {
+      "totalTalkDuration": 7150,
+      "avgTalkDuration": 275,
+      "maxTalkDuration": 780,
+      "totalHoldDuration": 380,
+      "avgHoldDuration": 15,
+      "maxHoldDuration": 90,
+      "totalWorkDuration": 1100,
+      "avgWorkDuration": 42,
+      "maxWorkDuration": 150,
+      "totalCalls": 17,
+      "handledCalls": 16,
+      "abandonedCalls": 1
+    },
+    "outboundCallStats": {
+      "totalTalkDuration": 2100,
+      "avgTalkDuration": 262,
+      "maxTalkDuration": 480,
+      "totalCalls": 9
+    }
+  },
+  {
+    "id": "A1008",
+    "name": "Sofia Anderson",
+    "state": {
+      "state": "Talking",
+      "duration": 311,
+      "reason": ""
+    },
+    "stateStats": {
+      "logonDuration": 13200,
+      "totalReadyDuration": 7200,
+      "maxReadyDuration": 1200,
+      "avgReadyDuration": 720,
+      "totalNotReadyDuration": 3600,
+      "maxNotReadyDuration": 1200,
+      "avgNotReadyDuration": 600
+    },
+    "inboundCallStats": {
+      "totalTalkDuration": 5400,
+      "avgTalkDuration": 337,
+      "maxTalkDuration": 950,
+      "totalHoldDuration": 300,
+      "avgHoldDuration": 18,
+      "maxHoldDuration": 100,
+      "totalWorkDuration": 800,
+      "avgWorkDuration": 50,
+      "maxWorkDuration": 200,
+      "totalCalls": 25,
+      "handledCalls": 24,
+      "abandonedCalls": 1
+    },
+    "outboundCallStats": {
+      "totalTalkDuration": 1200,
+      "avgTalkDuration": 240,
+      "maxTalkDuration": 420,
+      "totalCalls": 2
+    }
+  },
+  {
+    "id": "A1009",
+    "name": "James Thomas",
+    "state": {
+      "state": "Ready",
+      "duration": 8,
+      "reason": ""
+    },
+    "stateStats": {
+      "logonDuration": 15600,
+      "totalReadyDuration": 10200,
+      "maxReadyDuration": 2000,
+      "avgReadyDuration": 1020,
+      "totalNotReadyDuration": 1500,
+      "maxNotReadyDuration": 500,
+      "avgNotReadyDuration": 300
+    },
+    "inboundCallStats": {
+      "totalTalkDuration": 8100,
+      "avgTalkDuration": 290,
+      "maxTalkDuration": 820,
+      "totalHoldDuration": 450,
+      "avgHoldDuration": 16,
+      "maxHoldDuration": 95,
+      "totalWorkDuration": 1250,
+      "avgWorkDuration": 44,
+      "maxWorkDuration": 160,
+      "totalCalls": 21,
+      "handledCalls": 20,
+      "abandonedCalls": 1
+    },
+    "outboundCallStats": {
+      "totalTalkDuration": 2400,
+      "avgTalkDuration": 300,
+      "maxTalkDuration": 500,
+      "totalCalls": 7
     }
   }
 ]

@@ -25,3 +25,29 @@
     This color is shown a little lighter, to be readable from a distance.
   }
 </p>
+
+<div class="line" role="radiogroup" aria-label="People without a photo">
+  <span class="caption">People without a photo</span>
+  @for (option of faces; track option.value) {
+    <label class="choice">
+      <input
+        type="radio"
+        name="faces"
+        [checked]="brand().faces === option.value"
+        (change)="setFaces(option.value)"
+      />
+      {{ option.label }}
+    </label>
+  }
+  <span class="examples">
+    @for (person of examples; track person.id) {
+      <app-avatar
+        [personId]="person.id"
+        [name]="person.name"
+        [status]="person.status"
+        [faces]="brand().faces"
+      />
+    }
+  </span>
+</div>
+<p class="hint">Everybody always has the same picture. Its color is the color of their state.</p>

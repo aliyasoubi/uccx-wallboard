@@ -2,9 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReplaySubject } from 'rxjs';
 import { AppConfig, DEFAULT_CONFIG } from '../core/config/app-config';
 import { Board } from '../core/config/board';
+import { CardSettings, defaultSettings } from '../core/config/card-settings';
+import { CardName } from '../core/config/modules';
 import { ConnectionState, DATA_SOURCE } from '../core/data-access/data-source.token';
 import { ResourceKey, Snapshot } from '../core/data-access/resources';
-import { boardData, provideConfig, settingsOf, testConfig } from '../testing';
+import { boardData, buildQueue, provideConfig, testConfig } from '../testing';
 import { BoardComponent } from './board.component';
 
 describe('BoardComponent', () => {
@@ -39,6 +41,10 @@ describe('BoardComponent', () => {
   const configure = (changes: Partial<AppConfig>) =>
     config.update((current) => ({ ...current, ...changes }));
   const show = (columns: Board['columns']) => configure({ board: { columns } });
+  const set = (name: CardName, changes: Partial<CardSettings>) =>
+    configure({
+      modules: { ...config().modules, [name]: { ...defaultSettings(name), ...changes } },
+    });
   const headings = (within: ParentNode = fixture.nativeElement): string[] =>
     [...within.querySelectorAll('.panel h2')].map((h) => h.textContent!.trim());
   const stalePanels = (): string[] =>
@@ -67,7 +73,8 @@ describe('BoardComponent', () => {
       poll();
       poll({ [resource]: null }, 3);
       expect(stalePanels()).toEqual(panels);
-      expect(fixture.nativeElement.textContent).toContain('some data is out of date');
+      expect(fixture.nativeElement.textContent).toContain('Partly out of date');
+      expect(fixture.nativeElement.textContent).toContain('Old numbers: ');
     });
   }
 
@@ -92,9 +99,7 @@ describe('BoardComponent', () => {
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Our Wallboard');
   });
 
-  // Whatever the board's element is called: on a wall it is <app-root>, and there the
-  // color once reached only half of the board.
-  it('has the logo and the color of the company, also in what is made from the color', () => {
+  it('has the logo and the color of the company', () => {
     const board: HTMLElement = fixture.nativeElement;
     const colorOf = (token: string) => {
       const probe = document.createElement('i');
@@ -108,17 +113,16 @@ describe('BoardComponent', () => {
       fixture.detectChanges();
       return {
         accent: colorOf('--color-status-accent'),
-        inbound: colorOf('--color-direction-inbound'),
         logo: board.querySelector('.logo')!.getAttribute('src'),
       };
     };
     const blue = 'rgb(91, 141, 239)';
-    expect(show()).toEqual({ accent: blue, inbound: blue, logo: DEFAULT_CONFIG.brand.logo });
+    expect(show()).toEqual({ accent: blue, logo: DEFAULT_CONFIG.brand.logo });
 
     const logo = 'data:image/png;base64,AAAA';
-    configure({ brand: { logo, color: '#a78bfa' } });
+    configure({ brand: { logo, color: '#a78bfa', faces: 'animals' } });
     const violet = 'rgb(167, 139, 250)';
-    expect(show()).toEqual({ accent: violet, inbound: violet, logo });
+    expect(show()).toEqual({ accent: violet, logo });
   });
 
   it('draws the default board', () => {
@@ -144,15 +148,12 @@ describe('BoardComponent', () => {
 
   it('draws a module with the title and the fields that a company chose', () => {
     show([{ width: 1, rows: [['call-totals'], ['kpi']] }]);
-    configure({
-      modules: {
-        ...DEFAULT_CONFIG.modules,
-        kpi: settingsOf('kpi', { title: 'Speed', fields: ['aht'] }),
-      },
-    });
+    set('kpi', { title: 'Speed', fields: ['aht'] });
     poll();
     expect(headings()).toEqual(['Total Calls', 'Speed']);
-    const labels = [...fixture.nativeElement.querySelectorAll('app-kpi .label')];
+    const labels = [
+      ...fixture.nativeElement.querySelectorAll('app-numbers')[1].querySelectorAll('.label'),
+    ];
     expect(labels.map((label) => label.textContent.trim())).toEqual(['AHT']);
 
     poll({ callTotals: null }, 3);
@@ -166,11 +167,63 @@ describe('BoardComponent', () => {
     expect(rows.map((row) => row.classList.contains('row--fill'))).toEqual([false, true]);
   });
 
+  // The second of two equal tables once got five lines and the first one a single line,
+  // because it came later. In the editor that looked different from the wall.
+  it('shares that height evenly, whatever is in the rows and whenever they came', async () => {
+    const queues = Array.from({ length: 9 }, (_, i) => buildQueue({ name: `Queue ${i}` }));
+    const heights = async (...rows: CardName[][]) => {
+      show([{ width: 1, rows: [['kpi'], ...rows] }]);
+      poll({ queues });
+      // The size arrives through a ResizeObserver, just before the next paint.
+      await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+      fixture.detectChanges();
+      const filling = fixture.nativeElement.querySelectorAll('.row--fill');
+      return [...filling].map((row) => row.getBoundingClientRect().height);
+    };
+    set('queues', { choices: { view: 'table' } });
+    const [whole] = await heights(['queues']);
+    const [first, second] = await heights(['queues'], ['agent-summary']);
+    expect(first).toBeCloseTo(second, 0);
+    expect(first).toBeGreaterThan(whole / 3);
+  });
+
   // Its data is not requested, so it never arrives. That is not an outage.
   it('does not report old data for a module the board leaves out', () => {
     show([{ width: 1, rows: [['sla']] }]);
     poll({ agentsOfMonth: null, queues: null, agents: null }, 4);
     expect(stalePanels()).toEqual([]);
     expect(fixture.nativeElement.textContent).not.toContain('out of date');
+  });
+
+  it('draws a second card of the same module, with settings and limits of its own', () => {
+    show([{ width: 1, rows: [['queues'], ['queues:vip']] }]);
+    const limits = { callsWaiting: { warning: 1, critical: 2 } };
+    set('queues:vip', { title: 'VIP', only: ['VIP'], limits, fields: ['in-queue'] });
+    poll({ queues: ['Sales', 'VIP'].map((name) => buildQueue({ name, callsWaiting: 2 })) });
+    expect(headings()).toEqual(['Sales', 'VIP', 'VIP']);
+    const cards = [...fixture.nativeElement.querySelectorAll('app-queue-card')];
+    const alerts = cards.map((card) => card.querySelectorAll('[aria-label="Critical"]').length);
+    expect(alerts).toEqual([0, 0, 1]);
+  });
+
+  it('says at the top what needs attention, unless a company switches that off', () => {
+    poll({ queues: [buildQueue({ name: 'Sales', callsWaiting: 9 })] });
+    const band = () => fixture.nativeElement.querySelector('app-attention');
+    expect(band().textContent).toContain('Sales');
+    configure({ attention: false });
+    fixture.detectChanges();
+    expect(band()).toBeNull();
+  });
+
+  it('shows the trend of a gauge', () => {
+    show([{ width: 1, rows: [['sla']] }]);
+    connectionState$.next('live');
+    const start = Date.now();
+    for (let minute = 0; minute < 6; minute++) {
+      const serviceMetrics = { ...boardData.serviceMetrics, slaPercent: 80 + minute };
+      updates$.next({ data: { serviceMetrics }, fetchedAt: new Date(start + 60_000 * minute) });
+    }
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.change').textContent.trim()).toBe('+5.0 in 5 min');
   });
 });

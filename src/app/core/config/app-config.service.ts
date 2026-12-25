@@ -38,7 +38,7 @@ export class AppConfigService {
       // numbers would be taken for those of the company.
       if (this.boardName && !this.lastFile) {
         const title = `The board "${this.boardName}" could not be loaded`;
-        this._config.set({ ...DEFAULT_CONFIG, title, board: { columns: [] } });
+        this._config.set({ ...DEFAULT_CONFIG, title, attention: false, board: { columns: [] } });
       }
     }
   }

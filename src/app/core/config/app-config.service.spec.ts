@@ -67,6 +67,7 @@ describe('AppConfigService', () => {
     await loading;
     expect(service.config().title).toContain('"dotnoe" could not be loaded');
     expect(service.config().board.columns).toEqual([]);
+    expect(service.config().attention).toBeFalse();
   });
 
   it('asks the server for the latest file, and not the browser for its copy', () => {

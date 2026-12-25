@@ -30,6 +30,67 @@ describe('HeaderComponent', () => {
     expect(logo().getAttribute('src')).toBe('data:image/png;base64,works');
   });
 
+  describe('state', () => {
+    const show = (inputs: Record<string, unknown>) => {
+      for (const [name, value] of Object.entries(inputs)) {
+        fixture.componentRef.setInput(name, value);
+      }
+      fixture.detectChanges();
+      const state: HTMLElement = fixture.nativeElement.querySelector('.state');
+      return { text: state.textContent!.trim(), icon: state.querySelector('i')?.className };
+    };
+    const ago = (seconds: number) =>
+      new Date(fixture.componentInstance.now().getTime() - 1000 * seconds);
+
+    it('is live while the numbers are up to date', () => {
+      expect(show({ connection: 'live', lastUpdated: ago(1) }).text).toBe('Live');
+      expect(fixture.nativeElement.querySelector('.dot--live')).not.toBeNull();
+    });
+
+    it('is not live before the first numbers', () => {
+      expect(show({}).text).toBe('Connecting…');
+      expect(fixture.nativeElement.querySelector('.dot--live')).toBeNull();
+    });
+
+    it('counts how old the numbers are when updates are late', () => {
+      const late = 'ti ti-alert-triangle';
+      expect(show({ connection: 'stale', lastUpdated: ago(40) })).toEqual({
+        text: 'Updated 40 s ago',
+        icon: late,
+      });
+      expect(show({ lastUpdated: ago(150) }).text).toBe('Updated 2 min ago');
+    });
+
+    it('expects no update sooner than the settings ask for one', () => {
+      const inputs = { connection: 'live', lastUpdated: ago(25), pollIntervalMs: 15_000 };
+      expect(show(inputs).text).toBe('Live');
+      expect(show({ lastUpdated: ago(31) }).text).toBe('Updated 31 s ago');
+    });
+
+    // Plain "Live" would vouch for numbers that are no longer updated.
+    it('says when only a part of the numbers is up to date', () => {
+      const inputs = { connection: 'live', lastUpdated: ago(1), hasOldNumbers: true };
+      expect(show(inputs).text).toBe('Partly out of date');
+    });
+
+    // The band under it can be switched off, so this has to say it as well.
+    it('says that the connection is lost, with an icon and in red', () => {
+      expect(show({ connection: 'error', lastUpdated: ago(1) })).toEqual({
+        text: 'Connection lost',
+        icon: 'ti ti-alert-octagon',
+      });
+      const { color } = fixture.nativeElement.querySelector('.state').style;
+      expect(color).toBe('var(--color-status-critical)');
+    });
+  });
+
+  it('says when the numbers are made up', () => {
+    expect(fixture.nativeElement.textContent).not.toContain('Sample');
+    fixture.componentRef.setInput('isSample', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Sample numbers');
+  });
+
   it('advances the displayed clock every second', () => {
     // jasmine.clock() fakes both timers AND Date together (via mockDate),
     // unlike Angular's fakeAsync/tick() which only fakes timer scheduling —

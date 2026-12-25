@@ -1,0 +1,104 @@
+// The element the component measures. Its size comes from the panel, never from the rows
+// in it.
+.space {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+// Blocks, and not the parts of a table: those have 2px between them.
+.table,
+.group {
+  position: relative;
+  display: block;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: var(--name-width) repeat(var(--columns), minmax(0, 1fr));
+  align-items: center;
+  column-gap: var(--gap);
+}
+
+th,
+td {
+  min-width: 0;
+  padding: 0;
+  text-align: end;
+
+  &:first-child {
+    text-align: start;
+  }
+}
+
+.head {
+  align-items: end;
+  height: var(--head-height);
+  padding-bottom: var(--space-2);
+  font-size: var(--font-size-label);
+  line-height: 1.1;
+  color: var(--color-text-secondary);
+
+  th {
+    font-weight: 500;
+  }
+}
+
+.row {
+  height: var(--row-height);
+  border-top: var(--border-width) solid var(--color-hairline);
+  // Out to the edge of the card, so that the tint of a flagged row has room.
+  margin-inline: calc(var(--space-3) * -1);
+  padding-inline: var(--space-3);
+}
+
+// A row with a problem lies on top, while others make room for it. Only a red one has a
+// background, because amber on navy turns into mud.
+.row--warning,
+.row--critical {
+  position: relative;
+  z-index: 1;
+}
+
+.row--critical {
+  background-image: linear-gradient(var(--color-status-critical-bg) 0 0);
+}
+
+// It passes over the others.
+.gliding {
+  background-color: var(--color-surface-1);
+}
+
+// A long name gets a second line. A row is always high enough for two.
+.name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: max(var(--font-size-body), calc(var(--value-size) * 0.85));
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+// A very long value reaches to the left, so that the numbers stay in line on the right.
+.value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2em;
+  font-size: var(--value-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  .ti {
+    font-size: 0.75em;
+  }
+}
+
+.rest {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}

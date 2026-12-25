@@ -9,7 +9,7 @@ import { mapServiceMetrics } from './resources/service-metrics';
 interface Resource<T> {
   /** After apiBaseUrl. */
   path: string;
-  /** The sample response in assets/fixtures, used while developing. */
+  /** A sample response in assets/fixtures, see SampleDataSource. */
   fixture: string;
   map: (response: unknown) => T;
 }

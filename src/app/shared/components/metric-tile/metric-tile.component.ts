@@ -1,36 +1,42 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Severity } from '../../../core/models';
+import { Measure } from '../../../core/metrics/metric';
+import { PulseDirective } from '../../motion/pulse.directive';
 import { SEVERITY_VISUALS } from '../../severity-visuals';
 
+// One number with its name, and a bar when it is a part of something, such as the
+// answered calls of all calls.
 @Component({
   selector: 'app-metric-tile',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PulseDirective],
   templateUrl: './metric-tile.component.html',
   styleUrl: './metric-tile.component.scss',
 })
 export class MetricTileComponent {
-  readonly label = input.required<string>();
-  readonly value = input.required<string | number>();
-  /** Drives color from the shared severity map, nothing hardcoded per call site. */
-  readonly severity = input<Severity>('normal');
-  /** Optional Tabler icon class (e.g. 'ti-phone-incoming'). */
-  readonly icon = input<string>('');
-  /** Icon color while severity is normal. Not a severity token: those mean "needs attention". */
-  readonly iconColorVar = input<string>('var(--color-status-accent)');
+  readonly measure = input.required<Measure>();
+  /** How many characters have to fit. Give the same to tiles side by side, or a long
+   * number would be smaller than its neighbours. */
+  readonly characters = input<number>();
 
-  /** The severity's look, or null when normal: a tile with nothing to flag stays neutral. */
-  readonly alert = computed(() =>
-    this.severity() === 'normal' ? null : SEVERITY_VISUALS[this.severity()],
+  /** The severity's look, or null when there is nothing to flag. */
+  protected readonly alert = computed(() => {
+    const { severity } = this.measure();
+    return severity === 'normal' ? null : SEVERITY_VISUALS[severity];
+  });
+
+  /** Lights up when it changes. Only for calls, which are events: a waiting time goes up
+   * every second, and that is no news. */
+  protected readonly count = computed(() =>
+    this.measure().kind === 'count' ? this.measure().reading : undefined,
   );
 
-  readonly colorVar = computed(() => this.alert()?.colorVar ?? 'var(--color-text-primary)');
-  readonly iconColor = computed(() => this.alert()?.colorVar ?? this.iconColorVar());
+  protected readonly room = computed(() => this.characters() ?? charactersOf([this.measure()]));
+}
 
-  // surface-2, not surface-1: tiles sit inside a surface-1 card and have to
-  // be one elevation step above it to read as cells.
-  readonly bgVar = computed(() => this.alert()?.bgVar ?? 'var(--color-surface-2)');
-
-  // How many characters wide the value row is, so the stylesheet can shrink
-  // long values to fit the tile. The alert icon takes about two characters.
-  readonly valueChars = computed(() => String(this.value()).length + (this.alert() ? 2 : 0));
+/** How wide the widest of these is. An alert icon takes about one character. */
+export function charactersOf(measures: readonly Measure[]): number {
+  return Math.max(
+    1,
+    ...measures.map(({ value, severity }) => value.length + (severity === 'normal' ? 0 : 1.2)),
+  );
 }

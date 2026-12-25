@@ -60,6 +60,13 @@ describe('parseBrand', () => {
     expect(report).toHaveBeenCalledTimes(5);
   });
 
+  it('shows people as animals, or as initials when a company prefers that', () => {
+    expect(parseBrand({ faces: 'initials' }, report).faces).toBe('initials');
+    expect(report).not.toHaveBeenCalled();
+    expect(parseBrand({ faces: 'cartoons' }, report).faces).toBe('animals');
+    expect(report).toHaveBeenCalledOnceWith(jasmine.stringContaining('animals, initials'));
+  });
+
   it('says so when a setting is misspelled', () => {
     parseBrand({ colour: '#5b8def' }, report);
     expect(report).toHaveBeenCalledOnceWith(jasmine.stringContaining('brand.colour is not known'));
