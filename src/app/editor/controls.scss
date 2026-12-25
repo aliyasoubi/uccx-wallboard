@@ -17,6 +17,11 @@ button,
     border-color: var(--color-status-accent);
   }
 
+  &[aria-pressed='true'] {
+    border-color: var(--color-status-accent);
+    background: var(--color-surface-0);
+  }
+
   &:disabled {
     color: var(--color-text-muted);
     border-color: transparent;

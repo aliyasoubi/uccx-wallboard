@@ -59,11 +59,6 @@
   line-height: 1.2;
   white-space: normal;
   cursor: grab;
-
-  &[aria-pressed='true'] {
-    border-color: var(--color-status-accent);
-    background: var(--color-surface-0);
-  }
 }
 
 h3 {

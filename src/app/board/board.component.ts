@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AppConfigService } from '../core/config/app-config.service';
-import { cardsOn } from '../core/config/board';
+import { cardsOn, columnWidths, fills } from '../core/config/board';
 import { readableOnCard } from '../core/config/brand';
 import { Card, cardFor, itemsOf } from '../core/config/card';
-import { CardName, moduleInfo } from '../core/config/modules';
+import { CardName } from '../core/config/modules';
 import { findAttention } from '../core/metrics/attention';
 import { BoardStore } from '../core/state/board-store.service';
 import { AgentOfMonthComponent } from '../modules/agent-of-month/agent-of-month.component';
@@ -43,11 +43,7 @@ export class BoardComponent {
   protected readonly data = this.store.data;
   protected readonly accent = computed(() => readableOnCard(this.config().brand.color));
   protected readonly columns = computed(() => this.config().board.columns);
-  protected readonly columnWidths = computed(() =>
-    this.columns()
-      .map((column) => `${column.width}fr`)
-      .join(' '),
-  );
+  protected readonly columnWidths = computed(() => columnWidths(this.config().board));
 
   private readonly cards = computed(() =>
     cardsOn(this.config().board).map((name) =>
@@ -62,12 +58,9 @@ export class BoardComponent {
     this.cards().filter((card) => card.status.freshness === 'stale'),
   );
 
+  protected readonly fills = fills;
   protected readonly itemsOf = itemsOf;
   protected cardOf(name: CardName): Card {
     return this.cardsByName().get(name)!;
-  }
-
-  protected fills(row: CardName[]): boolean {
-    return row.some((name) => moduleInfo(name).fill);
   }
 }

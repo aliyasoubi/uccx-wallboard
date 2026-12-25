@@ -1,4 +1,4 @@
-import { CardName, isCardName, MODULE_NAMES } from './modules';
+import { CardName, isCardName, MODULE_NAMES, moduleInfo } from './modules';
 import { Report, toList, toObject } from './parsing';
 
 export interface BoardColumn {
@@ -22,6 +22,17 @@ export const DEFAULT_BOARD: Board = {
 
 export function cardsOn(board: Board): CardName[] {
   return board.columns.flatMap((column) => column.rows.flat());
+}
+
+/** For CSS: "1fr 1.15fr 0.9fr". */
+export function columnWidths({ columns }: Board): string {
+  return columns.map(({ width }) => `${width}fr`).join(' ');
+}
+
+/** Whether a row shares the spare height of its column. The others are as tall as their
+ * content. */
+export function fills(row: readonly CardName[]): boolean {
+  return row.some((name) => moduleInfo(name).fill);
 }
 
 /** The "board" block of a config file. */

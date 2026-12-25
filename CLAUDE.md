@@ -46,7 +46,9 @@ ARCHITECTURE.md.
   `if (company)` in a shared module. A company's own version of a module is a new module
   with its own name. A smaller difference is one of its `choices` in `MODULES`.
 - The editor (`src/app/editor/`) works from `MODULES` and `LIMITS`. Don't teach it about
-  a single module.
+  a single module. Every change goes through `EditorComponent.change()`, or undo misses it.
+- A ready-made board is an entry in `TEMPLATES` (`editor/templates/templates.ts`). It has to
+  fit on 1366x768, and its spec says for how many queues and agents.
 - What the browser remembers gets its key from `BOARD_MEMORY`. Never call `localStorage`
   with a fixed key: all boards share one storage, and sample numbers must leave no trace.
 

@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
-import { Board, BoardColumn, cardsOn } from '../../core/config/board';
+import { Board, BoardColumn, cardsOn, fills } from '../../core/config/board';
 import { AllCardSettings, settingsOf } from '../../core/config/card-settings';
 import { CardName, MODULE_NAMES, moduleInfo } from '../../core/config/modules';
 import {
@@ -43,7 +43,7 @@ export class LayoutEditorComponent {
   }
 
   protected leavesSpace({ rows }: BoardColumn): boolean {
-    return !rows.flat().some((name) => moduleInfo(name).fill);
+    return !rows.some(fills);
   }
 
   protected dropOnRow({ item, currentIndex }: Drop, column: number, row: number): void {

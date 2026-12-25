@@ -129,15 +129,29 @@ http://localhost:4200/?board=dotone#editor.
 
 1. It starts with the settings of that board. To change another company's board, use
    **Open a config.json**.
-2. Drag cards to their places. Click one to change what it shows, its names and its
-   limits, to move it without dragging, or to add another one like it.
-3. Look at the preview in both sizes. It is the real board, so what is cut off there
+2. For a new board, start from the template that comes closest. It only changes which
+   cards are on the board, and where. Everything else stays as it is.
+3. Drag cards to their places. Click one, there or in the preview, to change what it
+   shows, its names and its limits, to move it without dragging, or to add another one
+   like it.
+4. Look at the preview in both sizes. It is the real board, so what is cut off there
    is cut off on the wall.
-4. **Download config.json** and put it in `companies/<name>/` (then run
+5. **Download config.json** and put it in `companies/<name>/` (then run
    `npm run format`), or in place of the file on the server that the editor names.
 
-Nothing changes on any wall until step 4, so the editor needs no login. It is made
+**Undo** takes back every step, also opening a file and starting over. Ctrl+Z and ⌘Z do the
+same. The steps are gone when the page is closed.
+
+Nothing changes on any wall until step 5, so the editor needs no login. It is made
 for a computer, not a phone.
+
+| Template     | What it is for                                                                                                       |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Standard     | A bit of everything                                                                                                  |
+| Small team   | Few cards, so queues and people have more room                                                                       |
+| Large team   | The complete names of up to 60 agents at 1920x1080, and of 50 at 1366x768. The standard board has room for 32 and 28 |
+| Many queues  | A wide table with all nine numbers of every queue. The standard board has room for five or six                       |
+| For visitors | SLA and CSAT in very large type, and no names of people                                                              |
 
 **To see a board with a full house**, add `?sample` to its address, or `?sample=large` for
 nine queues and 28 agents. That shows a call center that isn't there, with numbers that

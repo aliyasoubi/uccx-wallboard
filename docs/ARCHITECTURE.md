@@ -379,6 +379,15 @@ change what is on a wall, so there is nothing to protect with a login.
   back by `parseConfig()`, the way a wall does it. So the preview and the list of
   problems can't differ from what happens there.
 - **The forms are drawn from `MODULES` and `LIMITS`.** They know no module by name.
+- **Undo keeps whole drafts** (`history.ts`). A draft is never altered, only replaced, so a
+  step costs next to nothing. That only works while every change goes through `change()` of
+  `EditorComponent`. What was selected comes back as well, so the form shows the card where
+  something changes.
+- **A template is an entry in `TEMPLATES`** (`templates/templates.ts`): a name, a hint and a
+  layout. Its small plan is drawn from that layout. The spec draws each one as a real
+  board, and fails when something doesn't fit on one of the two screens of the preview.
+- **A click in the preview finds the card by its place.** The board in it is `inert`, which
+  keeps the keyboard out but hides the cards from the mouse as well.
 - **All moves are functions in `layout/layout.ts`**, shared by dragging and by the arrow
   buttons.
 - Rows and gaps keep their size while something is dragged, because CDK measures the

@@ -1116,3 +1116,23 @@ load is 90 KB instead of 77, mostly for the typeface and the animals.
 board, because both used the same storage. A setting called `constructor` was accepted.
 The tests measured text in a fallback font and at the size of a phone. They now use the
 board's own font and run at 1920x1080.
+
+## Pass 27 — Undo and templates in the board editor
+
+1. **Undo and redo**, with buttons and with Ctrl+Z or ⌘Z. A word that is typed is one step.
+   Opening a file and starting over can be undone as well, so the editor no longer asks
+   before it does that. It still asks before the page is left with changes that are in no
+   file.
+2. **Five templates to start from**: the standard board, a small team, a large team, many
+   queues, and one for visitors without names of people. They only change the layout.
+   "Large team" shows the complete names of 60 agents at 1920x1080 and of 50 at 1366x768,
+   where the standard board has room for 32 and 28.
+3. **A click on a card in the preview** opens its settings.
+
+**Fixed:**
+
+- A board that started while the backend was down said "Updated 29970621 min ago" and
+  "Nothing needs attention right now" until the third failed try. It now says
+  "Connecting…" until the first numbers arrive.
+- Agents of the Month cut off a long word in a name, such as "محمدحسینی", while there was
+  space next to a short one. The three now share the width by what their names need.

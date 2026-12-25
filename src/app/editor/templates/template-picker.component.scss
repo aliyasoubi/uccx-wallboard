@@ -1,0 +1,61 @@
+:host {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--space-2);
+}
+
+button {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  text-align: start;
+  white-space: normal;
+}
+
+// The board as it is on a screen, in small.
+.plan {
+  --gap: calc(2 * var(--border-width));
+
+  display: grid;
+  gap: var(--gap);
+  aspect-ratio: 16 / 9;
+  padding: var(--space-1);
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--color-surface-0);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+// About as high as a card of numbers is on the board.
+.row {
+  flex: 0 0 18%;
+  display: flex;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.row--fill {
+  flex: 1 1 0;
+}
+
+.hint {
+  font-weight: 500;
+}
+
+i {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: calc(var(--radius-sm) / 4);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+  font-size: var(--size-icon-sm);
+}

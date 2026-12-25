@@ -1,0 +1,27 @@
+@for (template of templates; track template.name) {
+  <button
+    type="button"
+    [attr.aria-pressed]="isInUse(template.board)"
+    (click)="board.set(template.board)"
+  >
+    <span
+      class="plan"
+      [style.grid-template-columns]="columnWidths(template.board)"
+      aria-hidden="true"
+    >
+      @for (column of template.board.columns; track $index) {
+        <span class="column">
+          @for (row of column.rows; track $index) {
+            <span class="row" [class.row--fill]="fills(row)">
+              @for (name of row; track name) {
+                <i class="ti {{ iconOf(name) }}"></i>
+              }
+            </span>
+          }
+        </span>
+      }
+    </span>
+    {{ template.name }}
+    <span class="hint">{{ template.hint }}</span>
+  </button>
+}
