@@ -12,11 +12,14 @@ describe('PollingDataSource', () => {
   let fetchSnapshotSpy: jasmine.Spy;
   let dataSource: PollingDataSource;
 
+  let config: { apiBaseUrl: string; pollIntervalMs: number };
+
   function setup(pollIntervalMs: number): void {
+    config = { apiBaseUrl: 'x', pollIntervalMs };
     const bffClientStub = { fetchSnapshot: () => of(dummySnapshot) };
     fetchSnapshotSpy = spyOn(bffClientStub, 'fetchSnapshot').and.callThrough();
 
-    const appConfigStub = { config: () => ({ apiBaseUrl: 'x', pollIntervalMs }) as AppConfig };
+    const appConfigStub = { config: () => config as AppConfig };
 
     TestBed.configureTestingModule({
       providers: [
@@ -58,6 +61,21 @@ describe('PollingDataSource', () => {
     jasmine.clock().tick(1000);
     expect(fetchSnapshotSpy).toHaveBeenCalledTimes(3);
 
+    sub.unsubscribe();
+  });
+
+  it('goes on with another interval when the settings change', () => {
+    setup(1000);
+    const sub = dataSource.updates$.subscribe();
+    jasmine.clock().tick(0);
+    config.pollIntervalMs = 5000;
+    jasmine.clock().tick(1000); // was planned before the change
+    expect(fetchSnapshotSpy).toHaveBeenCalledTimes(2);
+
+    jasmine.clock().tick(4999);
+    expect(fetchSnapshotSpy).toHaveBeenCalledTimes(2);
+    jasmine.clock().tick(1);
+    expect(fetchSnapshotSpy).toHaveBeenCalledTimes(3);
     sub.unsubscribe();
   });
 

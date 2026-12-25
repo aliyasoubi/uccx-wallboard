@@ -1,0 +1,46 @@
+:host {
+  --dot: 0.625rem;
+
+  position: relative;
+  display: block;
+  min-height: 0;
+}
+
+// Room around it for half of the dot, wherever the line ends.
+.plot {
+  position: absolute;
+  inset: calc(var(--dot) / 2) calc(var(--dot) / 2) calc(var(--dot) / 2) 0;
+}
+
+.line {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--color-text-secondary);
+  stroke-width: 0.125rem;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  // The drawing is stretched to its box, and the stroke must not be.
+  vector-effect: non-scaling-stroke;
+}
+
+.area {
+  fill: color-mix(in srgb, var(--color-text-secondary) 10%, transparent);
+}
+
+// The present. An element of its own, because in the stretched drawing it would be oval.
+.end {
+  position: absolute;
+  left: 100%;
+  translate: -50% -50%;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--color-text-primary);
+  box-shadow: 0 0 0 0.125rem var(--color-surface-1-low);
+}

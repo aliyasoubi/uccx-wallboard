@@ -2,58 +2,88 @@
   {
     "name": "Sales",
     "callStats": {
-      "totalTalkDuration": 500,
-      "avgTalkDuration": 200,
-      "maxTalkDuration": 300,
-      "avgWaitDuration": 10,
-      "maxWaitDuration": 61,
-      "avgHandleDuration": 15,
-      "totalCalls": 100,
-      "handledCalls": 70,
-      "abandonedCalls": 25,
-      "waitingCalls": 5
+      "totalTalkDuration": 12831,
+      "avgTalkDuration": 91,
+      "maxTalkDuration": 520,
+      "avgWaitDuration": 14,
+      "maxWaitDuration": 96,
+      "avgHandleDuration": 104,
+      "totalCalls": 148,
+      "handledCalls": 141,
+      "abandonedCalls": 5,
+      "waitingCalls": 2
     },
     "agentStateCounts": {
-      "total": 12,
-      "ready": 5,
-      "talking": 4,
-      "notReady": 3
+      "total": 9,
+      "ready": 4,
+      "talking": 3,
+      "notReady": 2
     },
     "serviceMetrics": {
-      "sla": 96.1,
+      "sla": 93.6,
       "csat": 4.7,
       "fcr": 81.2
     },
     "timings": {
-      "currentWaitDuration": 28
+      "currentWaitDuration": 18
     }
   },
   {
     "name": "Support",
     "callStats": {
-      "maxTalkDuration": 880,
-      "avgTalkDuration": 340,
-      "maxWaitDuration": 140,
-      "avgWaitDuration": 55,
-      "avgHandleDuration": 17,
-      "totalCalls": 190,
-      "abandonedCalls": 8,
-      "handledCalls": 182,
-      "waitingCalls": 3
+      "totalTalkDuration": 20895,
+      "avgTalkDuration": 105,
+      "maxTalkDuration": 590,
+      "avgWaitDuration": 22,
+      "maxWaitDuration": 171,
+      "avgHandleDuration": 118,
+      "totalCalls": 212,
+      "handledCalls": 199,
+      "abandonedCalls": 11,
+      "waitingCalls": 2
     },
     "agentStateCounts": {
-      "total": 15,
-      "ready": 6,
-      "talking": 7,
+      "total": 9,
+      "ready": 4,
+      "talking": 3,
       "notReady": 2
     },
     "serviceMetrics": {
       "sla": 88.4,
-      "csat": 4.3,
-      "fcr": 74.6
+      "csat": 4.4,
+      "fcr": 76.5
     },
     "timings": {
-      "currentWaitDuration": 61
+      "currentWaitDuration": 37
+    }
+  },
+  {
+    "name": "Billing",
+    "callStats": {
+      "totalTalkDuration": 6723,
+      "avgTalkDuration": 83,
+      "maxTalkDuration": 480,
+      "avgWaitDuration": 19,
+      "maxWaitDuration": 124,
+      "avgHandleDuration": 96,
+      "totalCalls": 87,
+      "handledCalls": 81,
+      "abandonedCalls": 6,
+      "waitingCalls": 0
+    },
+    "agentStateCounts": {
+      "total": 9,
+      "ready": 4,
+      "talking": 3,
+      "notReady": 2
+    },
+    "serviceMetrics": {
+      "sla": 90.1,
+      "csat": 4.5,
+      "fcr": 79.9
+    },
+    "timings": {
+      "currentWaitDuration": 0
     }
   }
 ]

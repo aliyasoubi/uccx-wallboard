@@ -1,51 +1,75 @@
+@use '../../shared/styles/panels';
+
 :host {
   display: block;
 }
 
 .header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  color: var(--color-text-secondary);
 }
 
 .title {
-  margin: 0;
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  margin: 0 auto 0 0;
   font-size: var(--font-size-title);
+  font-weight: 600;
   line-height: 1.2;
-  font-weight: 700;
   color: var(--color-text-primary);
 }
 
-.title-icon {
-  display: grid;
-  place-items: center;
-  width: 1.5em;
+// Some logos are square and some are wide.
+.logo {
+  flex: none;
   height: 1.5em;
-  border-radius: var(--radius-sm);
-  background: var(--color-status-accent-bg);
-  color: var(--color-status-accent);
+  max-width: 8em;
+  object-fit: contain;
 }
 
-.datetime {
+.sample {
+  @include panels.chip;
+
+  background: var(--color-surface-2);
+  color: var(--color-text-primary);
+}
+
+.state {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dot {
+  position: relative;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+
+.dot--live {
+  background: var(--color-status-normal);
+}
+
+.ring {
+  position: absolute;
+  inset: -0.3125rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-status-normal) 45%, transparent);
+  opacity: 0;
 }
 
 .clock {
-  font-family: var(--font-family-number);
   font-size: var(--font-size-title);
   font-weight: 600;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
-}
-
-.date {
-  font-size: var(--font-size-body);
-  color: var(--color-text-secondary);
 }

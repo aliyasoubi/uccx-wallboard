@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Severity } from '../../../core/models';
 import { FRESH_STATUS, ResourceStatus } from '../../../core/policies/freshness.policy';
 
 // The card every dashboard module renders inside: surface, heading row, and
@@ -27,6 +28,8 @@ export class PanelComponent {
   /** False for bands sized by their own content; they must not take height: 100%. */
   readonly fill = input<boolean>(true);
   readonly status = input<ResourceStatus>(FRESH_STATUS);
+  /** The worst thing in the card. Lights its upper edge. */
+  readonly severity = input<Severity>('normal');
   /** Set when there is nothing to show; replaces the content with a message. */
   readonly emptyText = input<string>('');
 

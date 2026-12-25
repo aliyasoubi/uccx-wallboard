@@ -1,14 +1,19 @@
-<app-panel icon="ti-user-star" [heading]="settings().title" [fill]="false" [status]="status()">
+<app-panel
+  [heading]="card().settings.title"
+  [icon]="card().info.icon"
+  [fill]="false"
+  [status]="card().status"
+>
   <div class="columns">
-    @for (direction of settings().fields; track direction) {
+    @for (direction of card().settings.fields; track direction) {
+      @let label = card().settings.labels[direction];
       @switch (direction) {
         @case ('inbound') {
-          <app-top-inbound-agent [label]="labels.inbound" [agents]="agents()" />
+          <app-top-inbound-agent [label]="label" [agents]="agents()" [faces]="card().faces" />
         }
         @case ('outbound') {
-          <app-top-outbound-agent [label]="labels.outbound" [agents]="agents()" />
+          <app-top-outbound-agent [label]="label" [agents]="agents()" [faces]="card().faces" />
         }
-        @default never;
       }
     }
   </div>

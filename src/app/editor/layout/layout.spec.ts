@@ -1,18 +1,19 @@
 import { Board } from '../../core/config/board';
-import { ModuleName } from '../../core/config/modules';
+import { CardName } from '../../core/config/modules';
 import {
   addColumn,
   Direction,
   moveToNewRow,
   moveToRow,
+  nameForAnother,
   placeOf,
   removeColumn,
-  removeModule,
+  removeCard,
   setColumnWidth,
   step,
 } from './layout';
 
-type Rows = ModuleName[][];
+type Rows = CardName[][];
 
 describe('layout', () => {
   const board = (...columns: Rows[]): Board => ({
@@ -64,12 +65,12 @@ describe('layout', () => {
   it('leaves the board it was given alone', () => {
     const before = JSON.stringify(start);
     moveToRow(start, 'queues', { column: 0, row: 0, index: 0 });
-    removeModule(start, 'sla');
+    removeCard(start, 'sla');
     expect(JSON.stringify(start)).toBe(before);
   });
 
   it('takes a module off the board', () => {
-    expect(rowsOf(removeModule(start, 'kpi'))).toEqual([[['sla', 'csat']], [['queues']]]);
+    expect(rowsOf(removeCard(start, 'kpi'))).toEqual([[['sla', 'csat']], [['queues']]]);
   });
 
   it('adds, resizes and removes columns', () => {
@@ -78,8 +79,14 @@ describe('layout', () => {
     expect(rowsOf(removeColumn(wider, 0))).toEqual([[['queues']], []]);
   });
 
+  it('finds a name for another card like one that is there', () => {
+    expect(nameForAnother('queues', ['queues'])).toBe('queues:2');
+    expect(nameForAnother('queues:2', ['queues', 'queues:2', 'queues:3'])).toBe('queues:4');
+    expect(nameForAnother('sla:vip', ['sla:vip'])).toBe('sla:2');
+  });
+
   describe('step', () => {
-    const steps = (from: Board, name: ModuleName, ...directions: Direction[]) =>
+    const steps = (from: Board, name: CardName, ...directions: Direction[]) =>
       directions.map((direction) => rowsOf((from = step(from, name, direction))));
 
     it('goes up through every place in a column', () => {

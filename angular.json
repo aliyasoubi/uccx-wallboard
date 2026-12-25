@@ -55,7 +55,14 @@
                 }
               ]
             },
-            "development": { "optimization": false, "sourceMap": true }
+            "development": {
+              "optimization": false,
+              "sourceMap": true,
+              "assets": [
+                "src/assets",
+                { "glob": "**/*", "input": "companies", "output": "assets/boards" }
+              ]
+            }
           },
           "defaultConfiguration": "production"
         },

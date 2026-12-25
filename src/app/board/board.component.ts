@@ -1,24 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AppConfigService } from '../core/config/app-config.service';
-import { moduleInfo, ModuleName } from '../core/config/modules';
-import { ResourceStatus } from '../core/policies/freshness.policy';
+import { cardsOn, columnWidths, fills } from '../core/config/board';
+import { readableOnCard } from '../core/config/brand';
+import { Card, cardFor, itemsOf } from '../core/config/card';
+import { CardName } from '../core/config/modules';
+import { findAttention } from '../core/metrics/attention';
 import { BoardStore } from '../core/state/board-store.service';
 import { AgentOfMonthComponent } from '../modules/agent-of-month/agent-of-month.component';
 import { AgentStateComponent } from '../modules/agent-state/agent-state.component';
 import { AgentSummaryComponent } from '../modules/agent-summary/agent-summary.component';
-import { CallTotalsComponent } from '../modules/call-totals/call-totals.component';
-import { CallsSummaryComponent } from '../modules/calls-summary/calls-summary.component';
-import { CsatComponent } from '../modules/csat/csat.component';
-import { KpiComponent } from '../modules/kpi/kpi.component';
-import { QueueCardComponent } from '../modules/queues/queue-card.component';
-import { SlaComponent } from '../modules/sla/sla.component';
+import { GaugeComponent } from '../modules/gauge/gauge.component';
+import { NumbersComponent } from '../modules/numbers/numbers.component';
+import { QueuesComponent } from '../modules/queues/queues.component';
 import { TopAgentsComponent } from '../modules/top-agents/top-agents.component';
-import { PanelComponent } from '../shared/components';
-import { FooterComponent } from './footer/footer.component';
+import { AttentionComponent } from './attention/attention.component';
 import { HeaderComponent } from './header/header.component';
 
-// Draws the modules that the config asks for, and hands each one its data and its
-// settings. The only component that reads the store.
+// Draws the cards that the config asks for, and hands each one its data and its
+// settings. The only component on a wall that reads the store.
 @Component({
   selector: 'app-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,38 +25,42 @@ import { HeaderComponent } from './header/header.component';
     AgentOfMonthComponent,
     AgentStateComponent,
     AgentSummaryComponent,
-    CallTotalsComponent,
-    CallsSummaryComponent,
-    CsatComponent,
-    FooterComponent,
+    AttentionComponent,
+    GaugeComponent,
     HeaderComponent,
-    KpiComponent,
-    PanelComponent,
-    QueueCardComponent,
-    SlaComponent,
+    NumbersComponent,
+    QueuesComponent,
     TopAgentsComponent,
   ],
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
+  host: { '[style.--color-status-accent]': 'accent()' },
 })
 export class BoardComponent {
   protected readonly store = inject(BoardStore);
   protected readonly config = inject(AppConfigService).config;
 
   protected readonly data = this.store.data;
-  protected readonly settings = computed(() => this.config().modules);
+  protected readonly accent = computed(() => readableOnCard(this.config().brand.color));
   protected readonly columns = computed(() => this.config().board.columns);
-  protected readonly columnWidths = computed(() =>
-    this.columns()
-      .map((column) => `${column.width}fr`)
-      .join(' '),
+  protected readonly columnWidths = computed(() => columnWidths(this.config().board));
+
+  private readonly cards = computed(() =>
+    cardsOn(this.config().board).map((name) =>
+      cardFor(name, this.config(), (data) => this.store.statusOf(data)),
+    ),
+  );
+  private readonly cardsByName = computed(
+    () => new Map(this.cards().map((card) => [card.name, card])),
+  );
+  protected readonly attention = computed(() => findAttention(this.cards(), this.data()));
+  protected readonly outdated = computed(() =>
+    this.cards().filter((card) => card.status.freshness === 'stale'),
   );
 
-  protected fills(row: ModuleName[]): boolean {
-    return row.some((name) => moduleInfo(name).fill);
-  }
-
-  protected statusOf(name: ModuleName): ResourceStatus {
-    return this.store.statusOf(moduleInfo(name).uses);
+  protected readonly fills = fills;
+  protected readonly itemsOf = itemsOf;
+  protected cardOf(name: CardName): Card {
+    return this.cardsByName().get(name)!;
   }
 }

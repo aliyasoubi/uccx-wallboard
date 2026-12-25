@@ -1,7 +1,23 @@
 <header class="header">
-  <h1 class="title"><i class="ti ti-headset title-icon" aria-hidden="true"></i>{{ title() }}</h1>
-  <div class="datetime">
-    <span class="date">{{ now() | date: 'EEEE, MMMM d, y' }}</span>
-    <span class="clock">{{ now() | date: 'HH:mm:ss' }}</span>
-  </div>
+  <h1 class="title">
+    <img class="logo" [src]="shownLogo()" alt="" (error)="onLogoError()" />
+    {{ title() }}
+  </h1>
+  @if (isSample()) {
+    <span class="sample">Sample numbers</span>
+  }
+  <span class="state" [style.color]="state().alert?.colorVar">
+    @if (state().alert; as alert) {
+      <i class="ti {{ alert.icon }}" aria-hidden="true"></i>
+    } @else {
+      <!-- Lights up with every update that arrives. When it stops, the updates have
+           stopped. -->
+      <span class="dot" [class.dot--live]="state().isLive">
+        <span class="ring" [appPulse]="lastUpdated()"></span>
+      </span>
+    }
+    {{ state().text }}
+  </span>
+  <span class="date">{{ now() | date: 'EEEE, MMMM d' }}</span>
+  <span class="clock">{{ now() | date: 'HH:mm:ss' }}</span>
 </header>

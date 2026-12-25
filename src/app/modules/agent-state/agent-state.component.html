@@ -1,0 +1,32 @@
+<app-panel
+  [heading]="card().settings.title"
+  [icon]="card().info.icon"
+  [fill]="false"
+  [status]="card().status"
+>
+  <dl class="states">
+    @for (state of states(); track state.key) {
+      <div class="state">
+        <dt class="label">
+          <i
+            class="ti {{ state.visual.icon }}"
+            [style.color]="state.visual.colorVar"
+            aria-hidden="true"
+          ></i>
+          {{ state.visual.label }}
+        </dt>
+        <dd class="value">{{ state.value }}</dd>
+      </div>
+    }
+  </dl>
+  <div class="bar" aria-hidden="true">
+    @for (state of states(); track state.key) {
+      <span
+        class="part"
+        [style.z-index]="-$index"
+        [style.background]="state.visual.colorVar"
+        [style.transform]="'translateX(' + (state.end - 1) * 100 + 'cqw)'"
+      ></span>
+    }
+  </div>
+</app-panel>

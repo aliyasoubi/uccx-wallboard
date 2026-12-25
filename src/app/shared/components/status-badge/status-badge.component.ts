@@ -2,32 +2,25 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { AgentStatus } from '../../../core/models';
 import { AGENT_STATUS_VISUALS } from '../../status-visuals';
 
+// An agent's state as an icon and a word, in its color.
 @Component({
   selector: 'app-status-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './status-badge.component.html',
+  template: `
+    <i class="ti {{ visual().icon }}" aria-hidden="true"></i>
+    <span class="word">{{ label() }}</span>
+  `,
   styleUrl: './status-badge.component.scss',
+  host: { '[style.color]': 'visual().colorVar' },
 })
 export class StatusBadgeComponent {
   readonly status = input.required<AgentStatus>();
-
-  // Optional free-text sub-reason (e.g. "Break", "Meeting") — sourced
-  // today from Agent.reason, which the mapper already carries but no
-  // component previously displayed. Only ever shown for Not Ready: color
-  // and background stay tied to the actual status regardless, so an
-  // unrecognized or future reason string never invents a color that
-  // isn't backed by the severity/status model.
+  /** Why an agent is not ready, such as "Break". The backend's own word, so it changes
+   * nothing but the text. */
   readonly reason = input<string | null>(null);
 
-  /** 'plain' drops the pill, for dense rows with no room for its padding. */
-  readonly appearance = input<'pill' | 'plain'>('pill');
-
-  readonly visual = computed(() => {
-    const base = AGENT_STATUS_VISUALS[this.status()];
-    const reason = this.reason();
-    if (this.status() === AgentStatus.NotReady && reason) {
-      return { ...base, label: reason };
-    }
-    return base;
-  });
+  protected readonly visual = computed(() => AGENT_STATUS_VISUALS[this.status()]);
+  protected readonly label = computed(
+    () => (this.status() === AgentStatus.NotReady && this.reason()) || this.visual().label,
+  );
 }

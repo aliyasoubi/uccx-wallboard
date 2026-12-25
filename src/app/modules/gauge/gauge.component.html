@@ -1,0 +1,26 @@
+<app-panel [heading]="card().settings.title" [icon]="card().info.icon" [status]="card().status">
+  @if (change(); as change) {
+    <span panelAside class="change">
+      @if (change.icon) {
+        <i class="ti {{ change.icon }}" aria-hidden="true"></i>
+      }
+      {{ change.text }}
+    </span>
+  }
+  <div class="space" #space>
+    <app-meter
+      class="dial"
+      [class.dial--full]="hasRoomForLine()"
+      [label]="card().settings.title"
+      [value]="measure().reading"
+      [max]="scale().max"
+      [displayValue]="measure().value"
+      [caption]="caption()"
+      [colorVar]="colorVar()"
+      [marks]="marks()"
+    />
+    @if (hasRoomForLine()) {
+      <app-sparkline class="line" [points]="trend()" [smallestRange]="scale().max / 20" />
+    }
+  </div>
+</app-panel>

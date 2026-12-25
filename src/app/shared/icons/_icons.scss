@@ -27,6 +27,14 @@
   content: '\ea06';
 }
 
+.ti-arrow-down-left::before {
+  content: '\ea13';
+}
+
+.ti-arrow-up-right::before {
+  content: '\ea24';
+}
+
 .ti-chart-bar::before {
   content: '\ea59';
 }
@@ -39,12 +47,8 @@
   content: '\f847';
 }
 
-.ti-clock-play::before {
-  content: '\f549';
-}
-
-.ti-headset::before {
-  content: '\eb90';
+.ti-hourglass::before {
+  content: '\ef93';
 }
 
 .ti-list-details::before {
@@ -75,6 +79,10 @@
   content: '\eb07';
 }
 
+.ti-phone-pause::before {
+  content: '\eb08';
+}
+
 .ti-phone-x::before {
   content: '\ec07';
 }
@@ -83,12 +91,32 @@
   content: '\ed45';
 }
 
+.ti-plug-connected-x::before {
+  content: '\f0a0';
+}
+
 .ti-shield-check::before {
   content: '\eb22';
 }
 
+.ti-sparkles::before {
+  content: '\f6d7';
+}
+
+.ti-stopwatch::before {
+  content: '\ff9b';
+}
+
 .ti-sum::before {
   content: '\eb73';
+}
+
+.ti-trending-down::before {
+  content: '\eb42';
+}
+
+.ti-trending-up::before {
+  content: '\eb43';
 }
 
 .ti-trophy::before {

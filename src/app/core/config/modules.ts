@@ -1,186 +1,192 @@
-import { ResourceKey } from '../data-access/resources';
-import { LimitName } from '../policies/status-thresholds.policy';
-import { Report, reportUnknown, toObject } from './parsing';
+import { BoardData, ResourceKey } from '../data-access/resources';
+import { CALLS } from '../metrics/call-metrics';
+import { Metric } from '../metrics/metric';
+import { QUEUE_FIELDS } from '../metrics/queue-metrics';
+import { Severity } from '../models';
 
-interface ModuleInfo {
-  title: string;
-  /** The data it shows. Decides what is requested, and when its card is stale. */
-  uses: ResourceKey[];
-  /** True to share the column's spare height, false to be as tall as its content. */
-  fill: boolean;
-  /** What it can show, in the default order: the name in config.json and the label. */
-  fields: Record<string, string>;
-  /** Fields that show only when a company asks for them. */
-  optional?: string[];
-  /** Which numbers in it can turn amber or red. */
-  limits: LimitName[];
-  /** Each of its cards has a name of its own, so the title rarely shows. */
-  namesItsCards?: boolean;
+/** Something a company can show or leave out: a number, or another part of a card. */
+export type Field = Metric<never> | { label: string };
+
+/** One more thing that a company can choose. The first value is the usual one. */
+export interface Choice {
+  label: string;
+  /** The value in config.json, and what the board editor calls it. */
+  values: Record<string, string>;
 }
 
-// Every module a board can show. The name is the one used in config.json, and also
-// the folder in src/app/modules/. To add one: describe it here, then give it a
-// @case in board.component.html. The build fails until both are done, and the
-// board editor needs nothing more.
+export interface ModuleInfo {
+  title: string;
+  /** Tabler icon class. */
+  icon: string;
+  /** Which component draws it, see board.component.html. */
+  look:
+    | 'numbers'
+    | 'gauge'
+    | 'queues'
+    | 'agent-summary'
+    | 'agent-state'
+    | 'agent-of-month'
+    | 'top-agents';
+  /** True to share the column's spare height, false to be as tall as its content. */
+  fill: boolean;
+  /** What it can show, in the usual order, by the name in config.json. */
+  fields: Record<string, Field>;
+  /** Fields that show only when a company asks for them. */
+  optional?: string[];
+  /** The data it needs besides that of its fields. */
+  uses?: ResourceKey[];
+  /** What there is one card or row for each of. A company can choose which ones. */
+  each?: { label: string; of: (data: Partial<BoardData>) => { name: string }[] | undefined };
+  choices?: Record<string, Choice>;
+  /** For a gauge: where its scale ends, and its word for each severity. */
+  gauge?: { max: number; words: Record<Severity, string> };
+}
+
+// Every module a board can show. The name is the one used in config.json. A module that
+// is a card of numbers or a gauge is only a description here. For another one, also
+// write a component and give it a @case in board.component.html. The board editor needs
+// nothing more either way.
 export const MODULES = {
   'calls-summary': {
     title: 'Calls Summary',
-    uses: ['callSummary', 'outboundCalls'],
+    icon: 'ti-phone-call',
+    look: 'numbers',
     fill: false,
     fields: {
-      incoming: 'Incoming',
-      outbound: 'Outbound',
-      answered: 'Answered',
-      abandoned: 'Abandoned',
+      incoming: CALLS.incoming,
+      outbound: CALLS.outbound,
+      answered: CALLS.answered,
+      abandoned: CALLS.abandoned,
     },
-    limits: ['abandonedRatio'],
   },
   'top-agents': {
     title: 'Top Agents',
-    uses: ['agents'],
+    icon: 'ti-user-star',
+    look: 'top-agents',
     fill: false,
-    fields: { inbound: 'Inbound', outbound: 'Outbound' },
-    limits: [],
+    fields: { inbound: { label: 'Inbound' }, outbound: { label: 'Outbound' } },
+    uses: ['agents'],
   },
   sla: {
     title: 'SLA',
-    uses: ['serviceMetrics'],
+    icon: 'ti-shield-check',
+    look: 'gauge',
     fill: true,
-    fields: {},
-    limits: ['slaPercent'],
+    fields: { sla: CALLS.sla },
+    gauge: {
+      max: 100,
+      words: { normal: 'On target', warning: 'At risk', critical: 'Breached' },
+    },
   },
   csat: {
     title: 'CSAT',
-    uses: ['serviceMetrics'],
+    icon: 'ti-mood-smile',
+    look: 'gauge',
     fill: true,
-    fields: {},
-    limits: ['csatScore'],
+    fields: { csat: CALLS.csat },
+    gauge: { max: 5, words: { normal: 'Satisfied', warning: 'Slipping', critical: 'Poor' } },
   },
   kpi: {
     title: 'KPI Metrics',
-    uses: ['callSummary', 'serviceMetrics'],
+    icon: 'ti-chart-bar',
+    look: 'numbers',
     fill: false,
-    fields: { fcr: 'FCR', awd: 'AWD', aht: 'AHT', 'calls-in-queue': 'Calls in queue' },
+    fields: {
+      fcr: CALLS.fcr,
+      awd: CALLS.awd,
+      aht: CALLS.aht,
+      'calls-in-queue': CALLS['calls-in-queue'],
+    },
     optional: ['calls-in-queue'],
-    limits: ['fcrPercent', 'avgWaitSeconds', 'avgTalkSeconds', 'callsWaiting'],
+  },
+  numbers: {
+    title: 'Our Numbers',
+    icon: 'ti-sparkles',
+    look: 'numbers',
+    fill: false,
+    fields: CALLS,
+    optional: Object.keys(CALLS).filter((name) => !['incoming', 'answered', 'sla'].includes(name)),
   },
   queues: {
     title: 'Queues',
-    uses: ['queues'],
+    icon: 'ti-list-details',
+    look: 'queues',
     fill: true,
-    fields: {
-      'in-queue': 'In queue',
-      'current-wait': 'Current wait',
-      inbound: 'Inbound',
-      handled: 'Handled',
-      abandons: 'Abandons',
-      'longest-wait': 'Longest wait',
-      'talk-time': 'AVG Talk Time',
-      ready: 'Ready',
-      sla: 'SLA',
+    fields: QUEUE_FIELDS,
+    uses: ['queues'],
+    each: { label: 'Queues', of: ({ queues }) => queues },
+    choices: {
+      view: {
+        label: 'Show as',
+        values: { auto: 'What fits best', cards: 'Cards', table: 'Table, worst first' },
+      },
     },
-    limits: ['callsWaiting', 'currentWaitSeconds', 'abandonedRatio', 'slaPercent'],
-    namesItsCards: true,
   },
   'agent-state': {
     title: 'Agent State',
-    uses: ['agentStateSummary'],
+    icon: 'ti-users-group',
+    look: 'agent-state',
     fill: false,
     fields: {},
-    limits: [],
+    uses: ['agentStateSummary'],
   },
   'agent-of-month': {
     title: 'Agent of the Month',
-    uses: ['agentsOfMonth'],
+    icon: 'ti-trophy',
+    look: 'agent-of-month',
     fill: false,
     fields: {},
-    limits: [],
+    uses: ['agentsOfMonth'],
   },
   'call-totals': {
     title: 'Total Calls',
-    uses: ['callTotals'],
+    icon: 'ti-sum',
+    look: 'numbers',
     fill: false,
     fields: {
-      inbound: 'Inbound',
-      outbound: 'Outbound',
-      'talk-in': 'Talk in',
-      'talk-out': 'Talk out',
+      inbound: { ...CALLS['total-inbound'], label: 'Inbound' },
+      outbound: { ...CALLS['total-outbound'], label: 'Outbound' },
+      'talk-in': { ...CALLS['total-talk-in'], label: 'Talk in' },
+      'talk-out': { ...CALLS['total-talk-out'], label: 'Talk out' },
     },
-    limits: [],
   },
   'agent-summary': {
     title: 'Agent Summary',
-    uses: ['agents'],
+    icon: 'ti-users',
+    look: 'agent-summary',
     fill: true,
     fields: {},
-    limits: [],
+    uses: ['agents'],
+    choices: {
+      order: {
+        label: 'Order',
+        values: { state: 'By state: who is ready comes first', given: 'As the backend sends it' },
+      },
+    },
   },
 } satisfies Record<string, ModuleInfo>;
 
 export type ModuleName = keyof typeof MODULES;
-export type FieldOf<N extends ModuleName> = keyof (typeof MODULES)[N]['fields'] & string;
+
+/** A module on a board. A second card of the same one has a name after a colon, such
+ * as `queues:vip`, and settings of its own under that name. */
+export type CardName = ModuleName | `${ModuleName}:${string}`;
 
 export const MODULE_NAMES = Object.keys(MODULES) as ModuleName[];
 
-export function moduleInfo(name: ModuleName): ModuleInfo {
-  return MODULES[name];
+export function isCardName(raw: unknown): raw is CardName {
+  if (typeof raw !== 'string') return false;
+  const [module, ...rest] = raw.split(':');
+  return (
+    (MODULE_NAMES as string[]).includes(module) &&
+    (rest.length === 0 || (rest.length === 1 && /^[\w-]+$/.test(rest[0])))
+  );
 }
 
-/** What a company can change inside a module. */
-export interface ModuleSettings<Field extends string = string> {
-  title: string;
-  fields: readonly Field[];
+export function moduleInfo(card: CardName): ModuleInfo {
+  return MODULES[card.split(':', 1)[0] as ModuleName];
 }
 
-export type AllModuleSettings = { [N in ModuleName]: ModuleSettings<FieldOf<N>> };
-
-function forEachModule(settings: (name: ModuleName) => ModuleSettings): AllModuleSettings {
-  return Object.fromEntries(
-    MODULE_NAMES.map((name) => [name, settings(name)]),
-  ) as unknown as AllModuleSettings;
-}
-
-export const DEFAULT_MODULE_SETTINGS = forEachModule((name) => {
-  const { title, fields, optional = [] } = moduleInfo(name);
-  return { title, fields: Object.keys(fields).filter((field) => !optional.includes(field)) };
-});
-
-/** The "modules" block of a config file. */
-export function parseModuleSettings(raw: unknown, report: Report): AllModuleSettings {
-  const modules = toObject(raw, 'modules', report);
-  reportUnknown(modules, MODULE_NAMES, 'modules.', report);
-
-  return forEachModule((name) => {
-    const path = `modules.${name}`;
-    const settings = toObject(modules[name], path, report);
-    reportUnknown(settings, ['title', 'fields'], `${path}.`, report);
-    return {
-      title: parseTitle(settings['title'], DEFAULT_MODULE_SETTINGS[name].title, path, report),
-      fields: parseFields(name, settings['fields'], report),
-    };
-  });
-}
-
-export function parseTitle(raw: unknown, fallback: string, path: string, report: Report): string {
-  if (typeof raw === 'string' && raw.trim()) return raw.trim();
-  if (raw !== undefined) report(`${path}.title has to be text, so the default is used`);
-  return fallback;
-}
-
-function parseFields(name: ModuleName, raw: unknown, report: Report): readonly string[] {
-  const fallback = DEFAULT_MODULE_SETTINGS[name].fields;
-  if (raw === undefined) return fallback;
-
-  const known = Object.keys(MODULES[name].fields);
-  const wanted = [...new Set(Array.isArray(raw) ? raw : [])];
-  const fields = wanted.filter((field) => known.includes(field));
-  if (wanted.length === 0) {
-    report(`modules.${name}.fields has to list something to show, so the default is used`);
-  } else if (fields.length < wanted.length) {
-    report(
-      `modules.${name}.fields has something unknown (${JSON.stringify(raw)}), which is ignored. ` +
-        `Known: ${known.join(', ') || 'none, this module has no fields'}`,
-    );
-  }
-  return fields.length > 0 ? fields : fallback;
+export function isMetric(field: Field): field is Metric<never> {
+  return 'read' in field;
 }

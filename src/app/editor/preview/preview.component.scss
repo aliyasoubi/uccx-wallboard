@@ -2,11 +2,6 @@
   display: flex;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
-
-  [aria-pressed='true'] {
-    border-color: var(--color-status-accent);
-    background: var(--color-surface-0);
-  }
 }
 
 // A 1920x1080 screen measures 106.67 x 60 rem and a 1366x768 one 97.57 x 54.86 rem,
@@ -22,6 +17,7 @@
   overflow: hidden;
   border-radius: var(--radius-sm);
   background: var(--color-surface-0);
+  cursor: pointer;
 }
 
 .frame--small {

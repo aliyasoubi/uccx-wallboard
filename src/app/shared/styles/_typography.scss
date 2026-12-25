@@ -1,27 +1,37 @@
-// Numbers are set in Barlow Semi Condensed: it is modelled on road signs, made
-// to be read from far away, and narrow enough for big digits in small tiles.
-// The file holds digits only (scripts/build-numerals.mjs) and is bundled with
-// the app. Everything else uses the system font, which costs no download and
-// covers names in any language.
-@font-face {
-  font-family: 'Board Numerals';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('../fonts/board-numerals.woff2') format('woff2');
-  unicode-range: U+20, U+25, U+28-2F, U+30-3A, U+68, U+6D, U+2014;
+// Barlow Semi Condensed, for numbers and words alike, so that a board looks the same on
+// every screen and not like whatever font its computer happens to have. The files are
+// bundled with the app (scripts/build-fonts.mjs, which explains the three parts).
+@mixin board-font($part, $range) {
+  @each $weight in 500, 600 {
+    @font-face {
+      font-family: 'Board';
+      font-style: normal;
+      font-weight: $weight;
+      font-display: swap;
+      src: url('../fonts/board-#{$part}-#{$weight}.woff2') format('woff2');
+      unicode-range: $range;
+    }
+  }
 }
 
-:root {
-  --font-family-base: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-family-number: 'Board Numerals', var(--font-family-base);
+@include board-font('basic', (U+20-7E, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026));
+@include board-font('latin', (U+A0-B6, U+B8-D6, U+D8-FF));
+@include board-font('extended', U+100-17F);
 
-  // Type scale. Plain rem: the root font size below does the scaling.
-  --font-size-label: 0.875rem;
-  --font-size-body: 1rem;
-  --font-size-heading: 1.2rem;
+:root {
+  // The system fonts are for scripts that Barlow doesn't have, such as Persian.
+  --font-family-base: 'Board', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+
+  // Type scale. Plain rem: the root font size below does the scaling. Labels are read
+  // from a few steps away, numbers from across the room.
+  --font-size-label: 1rem;
+  --font-size-body: 1.125rem;
+  --font-size-heading: 1.1875rem;
   --font-size-title: 1.75rem;
-  --font-size-metric: 2.5rem;
+  --font-size-reading: 1.5rem;
+  // For a number with a name under it.
+  --font-size-metric-small: 2.25rem;
+  --font-size-metric: 3rem;
 }
 
 // The whole board scales with the screen from here. All type, spacing and

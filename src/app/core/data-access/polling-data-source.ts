@@ -5,6 +5,7 @@ import {
   catchError,
   EMPTY,
   exhaustMap,
+  expand,
   Observable,
   tap,
   timeout,
@@ -32,7 +33,9 @@ export class PollingDataSource implements DataSource {
   // exhaustMap, not switchMap: with a backend slower than the interval, switchMap
   // would cancel and restart every request forever, without ever failing, and the
   // board would say "Live" over old numbers.
-  readonly updates$: Observable<Snapshot> = timer(0, this.appConfig.config().pollIntervalMs).pipe(
+  readonly updates$: Observable<Snapshot> = timer(0).pipe(
+    // Asks for the interval each time, because the settings can change meanwhile.
+    expand(() => timer(this.appConfig.config().pollIntervalMs)),
     exhaustMap(() =>
       this.bffClient.fetchSnapshot().pipe(
         timeout(FETCH_TIMEOUT_MS),

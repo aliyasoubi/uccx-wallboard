@@ -1,0 +1,57 @@
+.states {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.value {
+  margin: 0;
+  font-size: var(--font-size-metric);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+// The parts lie under each other from left to right, see the component. A size container,
+// so that they can slide by a length: by a percentage of themselves, the graphics card
+// couldn't move them on its own.
+.bar {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  height: var(--size-bar-lg);
+  margin-top: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+}
+
+.part {
+  position: absolute;
+  inset: 0;
+  // The gap to the next part.
+  border-right: 0.1875rem solid var(--color-surface-1-low);
+  transition: transform var(--motion-sweep) var(--motion-ease);
+
+  &:last-child {
+    border: 0;
+  }
+}

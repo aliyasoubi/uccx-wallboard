@@ -38,15 +38,6 @@ h3 {
   border-color: var(--color-status-accent);
 }
 
-// Hidden, but still reached with the keyboard. Its label is the button.
-[type='file'] {
-  position: absolute;
-  width: 1px;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-}
-
 main {
   display: flex;
   flex-wrap: wrap;
@@ -107,4 +98,16 @@ ul {
 
 app-layout-editor {
   margin-top: var(--space-3);
+}
+
+app-template-picker {
+  margin-bottom: var(--space-3);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font-size: var(--font-size-label);
 }

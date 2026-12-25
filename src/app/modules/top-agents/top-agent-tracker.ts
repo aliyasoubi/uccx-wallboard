@@ -1,3 +1,5 @@
+import { recall, remember } from '../../core/state/board-memory';
+
 export const TOP_AGENT_RESET_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 export interface TopAgent {
@@ -27,7 +29,7 @@ export class TopAgentTracker {
   private state: SavedState;
 
   constructor(
-    private readonly storageKey: string,
+    private readonly storageKey: string | undefined,
     private readonly now: () => number = () => Date.now(),
   ) {
     this.state = this.restore() ?? this.newDay();
@@ -53,24 +55,15 @@ export class TopAgentTracker {
     return { top: null, resetAt: this.now() + TOP_AGENT_RESET_INTERVAL_MS };
   }
 
-  // Without storage (private browsing, no space) it works until the next refresh.
   private save(state: SavedState): void {
     this.state = state;
-    try {
-      localStorage.setItem(this.storageKey, JSON.stringify(state));
-    } catch {
-      // Nothing to do.
-    }
+    remember(this.storageKey, state);
   }
 
   private restore(): SavedState | null {
-    try {
-      const saved = JSON.parse(localStorage.getItem(this.storageKey) ?? 'null');
-      return typeof saved?.resetAt === 'number'
-        ? { top: saved.top ?? null, resetAt: saved.resetAt }
-        : null;
-    } catch {
-      return null;
-    }
+    const saved = recall(this.storageKey) as Partial<SavedState> | undefined;
+    return typeof saved?.resetAt === 'number'
+      ? { top: saved.top ?? null, resetAt: saved.resetAt }
+      : null;
   }
 }

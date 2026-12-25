@@ -1,12 +1,12 @@
 {
-  "totalTalkDuration": 800,
-  "avgTalkDuration": 33,
-  "maxTalkDuration": 230,
-  "avgWaitDuration": 50,
-  "maxWaitDuration": 77,
-  "avgHandleDuration": 61,
-  "totalCalls": 47,
-  "handledCalls": 11,
-  "abandonedCalls": 31,
-  "waitingCalls": 5
+  "totalTalkDuration": 45468,
+  "avgTalkDuration": 108,
+  "maxTalkDuration": 612,
+  "avgWaitDuration": 19,
+  "maxWaitDuration": 171,
+  "avgHandleDuration": 121,
+  "totalCalls": 447,
+  "handledCalls": 421,
+  "abandonedCalls": 22,
+  "waitingCalls": 4
 }

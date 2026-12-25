@@ -1,17 +1,29 @@
-@if (showPhoto()) {
-  <img
-    class="avatar photo"
-    [class.avatar--lg]="size() === 'lg'"
-    [src]="photoUrl()"
-    alt=""
-    (error)="onPhotoError()"
-  />
+@if (showsPhoto()) {
+  <img class="photo" [src]="photoUrl()" alt="" (error)="onPhotoError()" />
+} @else if (faces() === 'initials') {
+  <span class="initials">{{ initials() }}</span>
 } @else {
-  <span
-    class="avatar initials"
-    [class.avatar--lg]="size() === 'lg'"
-    [style.color]="colorVar()"
-    [style.--tint]="bgVar()"
-    >{{ initials() }}</span
-  >
+  <svg class="layer" viewBox="0 0 64 64">
+    @for (plane of look().animal.planes; track $index) {
+      <path [class]="'plane plane--' + plane.shade" [attr.d]="plane.d" />
+    }
+  </svg>
+  <!-- Drawings of their own, so that the graphics card can move them. Each line has a
+       darker one under it, which keeps it apart from the animal. -->
+  @let headset = look().animal.headset;
+  @if (wearsHeadset()) {
+    <svg class="layer" viewBox="0 0 64 64" animate.enter="put-on" animate.leave="take-off">
+      <path class="gap" [attr.d]="headset.band" />
+      <path class="gap gap--cups" [attr.d]="headset.cups" />
+      <path class="band" [attr.d]="headset.band" />
+      <path class="cups" [attr.d]="headset.cups" />
+    </svg>
+  }
+  @if (isTalking()) {
+    <svg class="layer" viewBox="0 0 64 64" animate.enter="swing-down" animate.leave="take-off">
+      <path class="gap gap--microphone" [attr.d]="headset.microphone" />
+      <path class="microphone" [attr.d]="headset.microphone" />
+      <path class="tip" [attr.d]="headset.tip" />
+    </svg>
+  }
 }

@@ -1,32 +1,59 @@
 <header>
   <h1>Board editor</h1>
-  <a class="button" href="./">Back to the board</a>
+  <a class="button" [href]="boardAddress">Back to the board</a>
+  <button
+    type="button"
+    title="Ctrl+Z or ⌘Z"
+    [disabled]="!history.canUndo()"
+    (click)="history.undo()"
+  >
+    Undo
+  </button>
+  <button
+    type="button"
+    title="Ctrl+Y or ⇧⌘Z"
+    [disabled]="!history.canRedo()"
+    (click)="history.redo()"
+  >
+    Redo
+  </button>
   <label class="button">
     Open a config.json
     <input type="file" accept=".json,application/json" #input (change)="open(input)" />
   </label>
-  <button type="button" (click)="startOver()">Start over</button>
+  <button type="button" [disabled]="draft() === original" (click)="startOver()">Start over</button>
   <button type="button" class="primary" [disabled]="problems().length > 0" (click)="download()">
     Download config.json
   </button>
   <p class="hint">
-    Your changes show here only. To use them, put the downloaded file in place of assets/config.json
-    on the server and refresh the board.
+    Your changes show here only. To use them, put the downloaded file in place of {{ path }} on the
+    server. Every screen with this board follows within a minute.
   </p>
 </header>
 
 <main>
   <div class="side">
+    <section aria-labelledby="templates">
+      <h2 id="templates">Start from a template</h2>
+      <app-template-picker [board]="draft().board" (boardChange)="change({ board: $event })" />
+      <p class="hint">
+        This only changes which cards are on the board, and where. Title, look, limits and names
+        stay.
+      </p>
+    </section>
+
     <section aria-labelledby="layout">
       <h2 id="layout">Layout</h2>
       <p class="hint">
-        Drag a module onto a row to share it, or between rows to give it its own. Click it to change
-        what it shows, or to move it without dragging.
+        Drag a card onto a row to share it, or between rows to give it its own. Click it to change
+        what it shows, to move it without dragging, or to add a second one like it.
       </p>
       <app-layout-editor
         [board]="draft().board"
+        [settings]="draft().modules"
         (boardChange)="change({ board: $event })"
-        [(selected)]="selected"
+        [selected]="selected()"
+        (selectedChange)="select($event)"
       />
     </section>
 
@@ -52,13 +79,22 @@
           />
         </label>
       </div>
+      <label class="switch">
+        <input type="checkbox" [checked]="draft().attention" (change)="toggleAttention()" />
+        Show what needs attention at the top
+      </label>
+    </section>
+
+    <section aria-labelledby="look">
+      <h2 id="look">Look</h2>
+      <app-brand-form [brand]="draft().brand" (brandChange)="change({ brand: $event })" />
     </section>
   </div>
 
   <div class="side side--preview">
     <section aria-labelledby="preview">
       <h2 id="preview">Preview</h2>
-      <app-preview />
+      <app-preview (picked)="select($event)" />
       <div role="status">
         @if (problems().length > 0) {
           <h3>Correct this before you download</h3>
@@ -82,10 +118,16 @@
     @if (selected(); as name) {
       <section aria-labelledby="module">
         <h2 id="module">{{ selectedTitle() }}</h2>
-        <app-module-form [name]="name" [(draft)]="draft" />
+        <app-card-form
+          [name]="name"
+          [data]="data()"
+          [draft]="draft()"
+          (draftChange)="change($event)"
+          (added)="select($event)"
+        />
       </section>
     } @else {
-      <p class="hint">Click a module in the layout to change what it shows.</p>
+      <p class="hint">Click a card, here or in the layout, to change what it shows.</p>
     }
   </div>
 </main>

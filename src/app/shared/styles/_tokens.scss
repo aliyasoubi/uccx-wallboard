@@ -9,6 +9,8 @@
   --color-surface-1-low: #0c182c;
   --color-surface-2: #1c3153;
   --color-border: #1c3153;
+  // Between things that belong together: rows in a card, numbers side by side.
+  --color-hairline: rgba(143, 163, 196, 0.16);
   // Border for anything sitting ON surface-2. --color-border is the same
   // value as --color-surface-2, so a surface-2 element bordered with it has
   // no visible edge at all; this is one step lighter so nested cells (metric
@@ -33,28 +35,22 @@
 
   // Status / severity — the ONLY place severity colors are defined
   --color-status-normal: #4fd1a5;
-  --color-status-normal-bg: rgba(79, 209, 165, 0.12);
   --color-status-warning: #f2b544;
-  --color-status-warning-bg: rgba(242, 181, 68, 0.12);
-  --color-status-critical: #e5636b;
-  --color-status-critical-bg: rgba(229, 99, 107, 0.12);
+  // Bright enough for small text on its own tint: 4.8:1 (#e5636b was 4.2:1).
+  --color-status-critical: #f2707a;
+  --color-status-critical-bg: rgba(242, 112, 122, 0.14);
+  // On a board, the color of the company takes its place (core/config/brand.ts).
   --color-status-accent: #5b8def;
-  // Fainter than its siblings: at 0.12 accent text on it is 4.29:1, under the
-  // 4.5:1 minimum for small text. At 0.08 it is 4.56:1.
   --color-status-accent-bg: rgba(91, 141, 239, 0.08);
   // For states that are neither good nor bad (an agent who is Not Ready).
   // Checked against --color-status-normal and --color-status-accent, which it
-  // sits beside in the Agent State donut: distinguishable from both, including
+  // sits beside in the Agent State bar: distinguishable from both, including
   // with color-blind vision, and 4.89:1 as text on --color-surface-2.
   --color-status-neutral: #9b9fa5;
-  --color-status-neutral-bg: rgba(155, 159, 165, 0.14);
 
-  // Call direction is an identity, not a state, so it must not borrow a
-  // severity color (Outbound used to be warning amber). It is blue against
-  // gray because no extra hue is clearly different from both the accent blue
-  // and critical red; the arrow icon and the label do the real work.
-  --color-direction-inbound: var(--color-status-accent);
-  --color-direction-outbound: var(--color-status-neutral);
+  // What the animals are folded from (shared/components/avatar/).
+  --color-paper: #ffffff;
+  --color-paper-shade: #dfe5f1;
 
   // Every length below is in rem so that it scales with the screen; see the
   // root font size in _typography.scss.
@@ -73,30 +69,38 @@
 
   // Component sizes
   --border-width: max(1px, 0.0625rem);
-  --size-avatar: 2.125rem;
-  --size-avatar-lg: 3.75rem;
-  --size-donut: 6.25rem;
-  --size-dot: 0.5rem;
+  --size-avatar: 3.75rem;
+  --size-avatar-small: 3rem;
+  --size-dot: 0.625rem;
+  --size-icon-sm: 0.625rem;
   --size-icon-lg: 2.25rem;
-  --size-bar: 0.3125rem;
+  --size-bar: 0.25rem;
+  --size-bar-lg: 0.75rem;
   --size-panel-head: 1.75rem;
-  --size-row-max: 5rem;
+  --size-band: 5.5rem;
 
   // Elevation
   --shadow-panel:
     inset 0 0.0625rem 0 var(--color-edge), 0 0.0625rem 0.125rem rgba(0, 0, 0, 0.28),
     0 0.875rem 2rem -0.875rem rgba(2, 6, 16, 0.8);
 
-  // Motion. The rules are in docs/ARCHITECTURE.md §6.4.
-  --motion-sweep: 600ms;
-  --motion-pulse: 900ms;
-  --motion-easing: cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  // Motion. The rules are in docs/ARCHITECTURE.md §6.4, the scripted part is in
+  // shared/motion/.
+  --motion-rise: 600ms;
+  --motion-sweep: 900ms;
+  --motion-glide: 800ms;
+  --motion-light: 1200ms;
+  --motion-pulse: 1200ms;
+  // For something that arrives: quick to start and slow to settle, as if it had weight.
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --motion-rise: 0ms;
     --motion-sweep: 0ms;
+    --motion-glide: 0ms;
+    --motion-light: 0ms;
     --motion-pulse: 0ms;
   }
 }

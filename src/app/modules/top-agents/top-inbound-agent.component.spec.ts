@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BOARD_NAME } from '../../core/config/board-name';
 import { TopInboundAgentComponent } from './top-inbound-agent.component';
 import { buildAgent as agent } from '../../testing';
 
@@ -57,5 +58,24 @@ describe('TopInboundAgentComponent', () => {
     fixture.detectChanges();
     expect(localStorage.getItem('top-agent-tracker:inbound')).not.toBeNull();
     expect(localStorage.getItem('top-agent-tracker:outbound')).toBeNull();
+  });
+
+  // One website can have the boards of many companies, and the browser has one storage
+  // for all of it.
+  it('keeps the record of each board apart', () => {
+    const topOf = (boardName: string, calls: number) => {
+      TestBed.resetTestingModule().configureTestingModule({
+        providers: [{ provide: BOARD_NAME, useValue: boardName }],
+      });
+      const board = TestBed.createComponent(TopInboundAgentComponent);
+      board.componentRef.setInput('label', 'Inbound');
+      board.componentRef.setInput('agents', [buildAgent('A1', `Best of ${boardName}`, calls, 0)]);
+      board.detectChanges();
+      return board.componentInstance.top()?.agentName;
+    };
+    expect(topOf('dotone', 40)).toBe('Best of dotone');
+    expect(topOf('acme', 3)).toBe('Best of acme');
+    expect(topOf('dotone', 3)).toBe('Best of dotone');
+    expect(localStorage.getItem('top-agent-tracker:inbound')).toBeNull();
   });
 });

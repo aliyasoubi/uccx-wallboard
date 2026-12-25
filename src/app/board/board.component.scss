@@ -3,12 +3,14 @@
 // shows the same board as a 1080p one, twice as large.
 :host {
   --board-gap: var(--space-3);
+  --board-edge: var(--space-4);
 
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: var(--board-gap);
   height: 100dvh;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--board-edge) var(--board-edge);
   overflow: hidden;
 }
 
@@ -19,6 +21,7 @@
   gap: var(--board-gap);
   min-width: 0;
   min-height: 0;
+  margin-top: var(--board-gap);
 }
 
 .column {
@@ -29,10 +32,16 @@
   min-height: 0;
 }
 
-// As tall as its content, unless a module in it fills (core/config/modules.ts). Then
-// it takes the height that is left.
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+// As tall as its content, unless a module in it fills (core/config/modules.ts).
 //
-// Its modules, and each queue's card, become equal columns. Never `auto-fit` with a
+// Its cards become equal columns. Never `auto-fit` with a
 // minimum width here: that put two queues below each other, each with half the
 // height, and cut off their last values.
 .row {
@@ -42,6 +51,9 @@
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--board-gap);
   min-height: 0;
+  // The cards come in one after the other, once, when the board starts.
+  animation: rise var(--motion-rise) var(--motion-ease) backwards;
+  animation-delay: calc(var(--motion-rise) * 0.14 * var(--turn));
 
   > * {
     min-width: 0;
@@ -49,8 +61,11 @@
   }
 }
 
+// The rows that fill share the height that is left, evenly. It must not depend on what is
+// in them: a list shows as much as fits, so its height would depend on itself, and two
+// equal lists could end up with one line and five.
 .row--fill {
-  flex: 1 1 auto;
+  flex: 1 1 0;
 }
 
 // Too narrow for columns next to each other. They go below each other instead, and
@@ -69,5 +84,10 @@
   .row {
     grid-auto-flow: row;
     grid-auto-columns: auto;
+  }
+
+  // There is no height to share.
+  .row--fill {
+    flex-basis: auto;
   }
 }

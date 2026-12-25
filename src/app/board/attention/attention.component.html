@@ -1,0 +1,86 @@
+<section class="band" aria-label="What needs attention">
+  <p class="announcement" role="status">{{ announcement() }}</p>
+  <!-- Painted all the time and only faded, so that the light can change smoothly. -->
+  <span class="light light--calm" [class.light--on]="tone() === 'normal'"></span>
+  <span class="light light--warning" [class.light--on]="tone() === 'warning'"></span>
+  <span class="light light--critical" [class.light--on]="tone() === 'critical'"></span>
+  <!-- Runs along the horizon with every update. When it stops, the updates have stopped. -->
+  <span class="signal">
+    <span class="spark" [appPulse]="lastUpdated()" [appPulseTravel]="0.75"></span>
+  </span>
+
+  <div class="now">
+    @if (offline()) {
+      <p class="message">
+        <i class="ti ti-plug-connected-x critical" aria-hidden="true"></i>
+        Connection lost.
+        @if (lastUpdated(); as since) {
+          These numbers are from {{ since | date: 'HH:mm' }}.
+        }
+      </p>
+    } @else if (!lastUpdated()) {
+      <p class="message">Connecting…</p>
+    } @else {
+      @if (now().length > 0) {
+        <ul class="flags" #list [appGlide]="order()">
+          @for (flag of now(); track keyOf(flag)) {
+            <li class="flag">
+              <span class="number" [style.color]="lookOf(flag).colorVar">
+                <i
+                  class="ti {{ lookOf(flag).icon }}"
+                  role="img"
+                  [attr.aria-label]="lookOf(flag).label"
+                ></i>
+                {{ flag.measure.value }}
+              </span>
+              <span class="words">
+                <span class="place" dir="auto">{{ flag.place }}</span>
+                <span class="what">{{ flag.measure.label }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+        @if (more() > 0) {
+          <span class="more">and {{ more() }} more</span>
+        }
+      } @else if (outdated().length > 0) {
+        <p class="message">
+          <i class="ti ti-clock-exclamation warning" aria-hidden="true"></i>
+          Old numbers: {{ outdatedTitles() }}
+        </p>
+      } @else {
+        <p class="message">
+          <i class="ti ti-circle-check normal" aria-hidden="true"></i>
+          Nothing needs attention right now
+        </p>
+      }
+    }
+  </div>
+
+  @if (today().length > 0 && !offline()) {
+    <div class="today">
+      <h2 class="today-title">Today</h2>
+      <ul class="flags flags--small">
+        @for (flag of today(); track keyOf(flag)) {
+          <li class="flag">
+            <span class="number" [style.color]="lookOf(flag).colorVar">
+              <i
+                class="ti {{ lookOf(flag).icon }}"
+                role="img"
+                [attr.aria-label]="lookOf(flag).label"
+              ></i>
+              {{ flag.measure.percent ?? flag.measure.value }}
+            </span>
+            <span class="words">
+              <span class="place" dir="auto">{{ flag.place }}</span>
+              <span class="what">{{ flag.measure.label }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+      @if (moreToday() > 0) {
+        <span class="more">+{{ moreToday() }}</span>
+      }
+    </div>
+  }
+</section>

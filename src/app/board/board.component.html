@@ -1,96 +1,56 @@
-<app-header [title]="config().title" />
+<app-header
+  [title]="config().title"
+  [logo]="config().brand.logo"
+  [connection]="store.connectionState()"
+  [lastUpdated]="store.lastUpdated()"
+  [pollIntervalMs]="config().pollIntervalMs"
+  [hasOldNumbers]="outdated().length > 0"
+  [isSample]="store.isSample"
+/>
+
+@if (config().attention) {
+  <app-attention
+    [attention]="attention()"
+    [connection]="store.connectionState()"
+    [lastUpdated]="store.lastUpdated()"
+    [outdated]="outdated()"
+  />
+}
 
 <main class="columns" [style.--column-widths]="columnWidths()">
-  @for (column of columns(); track $index) {
+  @for (column of columns(); track $index; let c = $index) {
     <div class="column">
       @for (row of column.rows; track $index) {
-        <div class="row" [class.row--fill]="fills(row)">
-          @for (module of row; track module) {
-            @let status = statusOf(module);
-            @switch (module) {
-              @case ('calls-summary') {
-                <app-calls-summary
-                  [settings]="settings()['calls-summary']"
-                  [callSummary]="data().callSummary"
-                  [outboundCalls]="data().outboundCalls"
-                  [status]="status"
-                />
+        <div class="row" [class.row--fill]="fills(row)" [style.--turn]="c + $index">
+          @for (name of row; track name) {
+            @let card = cardOf(name);
+            @switch (card.info.look) {
+              @case ('numbers') {
+                <app-numbers [card]="card" [data]="data()" />
               }
-              @case ('top-agents') {
-                <app-top-agents
-                  [settings]="settings()['top-agents']"
-                  [agents]="data().agents ?? []"
-                  [status]="status"
-                />
-              }
-              @case ('sla') {
-                <app-sla
-                  [settings]="settings().sla"
-                  [serviceMetrics]="data().serviceMetrics"
-                  [status]="status"
-                />
-              }
-              @case ('csat') {
-                <app-csat
-                  [settings]="settings().csat"
-                  [serviceMetrics]="data().serviceMetrics"
-                  [status]="status"
-                />
-              }
-              @case ('kpi') {
-                <app-kpi
-                  [settings]="settings().kpi"
-                  [callSummary]="data().callSummary"
-                  [serviceMetrics]="data().serviceMetrics"
-                  [status]="status"
+              @case ('gauge') {
+                <app-gauge
+                  [card]="card"
+                  [data]="data()"
+                  [trend]="store.trends()[card.settings.fields[0]] ?? []"
                 />
               }
               @case ('queues') {
-                <!-- One card for each queue, side by side. -->
-                @for (queue of data().queues; track queue.name) {
-                  <app-queue-card
-                    [settings]="settings().queues"
-                    [queue]="queue"
-                    [status]="status"
-                  />
-                } @empty {
-                  <app-panel
-                    icon="ti-list-details"
-                    emptyText="No queues"
-                    [heading]="settings().queues.title"
-                    [status]="status"
-                  />
-                }
-              }
-              @case ('agent-state') {
-                <app-agent-state
-                  [settings]="settings()['agent-state']"
-                  [summary]="data().agentStateSummary"
-                  [status]="status"
-                />
-              }
-              @case ('agent-of-month') {
-                <app-agent-of-month
-                  [settings]="settings()['agent-of-month']"
-                  [agents]="data().agentsOfMonth ?? []"
-                  [status]="status"
-                />
-              }
-              @case ('call-totals') {
-                <app-call-totals
-                  [settings]="settings()['call-totals']"
-                  [callTotals]="data().callTotals"
-                  [status]="status"
-                />
+                <app-queues [card]="card" [queues]="itemsOf(card, data())" />
               }
               @case ('agent-summary') {
-                <app-agent-summary
-                  [settings]="settings()['agent-summary']"
-                  [agents]="data().agents ?? []"
-                  [status]="status"
-                />
+                <app-agent-summary [card]="card" [agents]="data().agents ?? []" />
               }
-              <!-- Fails the build when a module in MODULES has no case here. -->
+              @case ('agent-state') {
+                <app-agent-state [card]="card" [summary]="data().agentStateSummary" />
+              }
+              @case ('agent-of-month') {
+                <app-agent-of-month [card]="card" [agents]="data().agentsOfMonth ?? []" />
+              }
+              @case ('top-agents') {
+                <app-top-agents [card]="card" [agents]="data().agents ?? []" />
+              }
+              <!-- Fails the build when a look in MODULES has no case here. -->
               @default never;
             }
           }
@@ -99,9 +59,3 @@
     </div>
   }
 </main>
-
-<app-footer
-  [connectionState]="store.connectionState()"
-  [lastUpdated]="store.lastUpdated()"
-  [hasStaleData]="store.hasStaleData()"
-/>

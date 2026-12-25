@@ -1,20 +1,21 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, computed, model } from '@angular/core';
-import { Board, BoardColumn, modulesOn } from '../../core/config/board';
-import { MODULE_NAMES, moduleInfo, ModuleName } from '../../core/config/modules';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { Board, BoardColumn, cardsOn, fills } from '../../core/config/board';
+import { AllCardSettings, settingsOf } from '../../core/config/card-settings';
+import { CardName, MODULE_NAMES, moduleInfo } from '../../core/config/modules';
 import {
   addColumn,
   moveToNewRow,
   moveToRow,
   removeColumn,
-  removeModule,
+  removeCard,
   setColumnWidth,
 } from './layout';
 
-type Drop = CdkDragDrop<unknown, unknown, ModuleName>;
+type Drop = CdkDragDrop<unknown, unknown, CardName>;
 
-// The board as a plan: drag a module onto a row to share it, or between two rows to
-// give it a row of its own. Without a mouse, pick a module and use the arrow buttons
+// The board as a plan: drag a card onto a row to share it, or between two rows to
+// give it a row of its own. Without a mouse, pick a card and use the arrow buttons
 // of its form.
 @Component({
   selector: 'app-layout-editor',
@@ -25,22 +26,24 @@ type Drop = CdkDragDrop<unknown, unknown, ModuleName>;
 })
 export class LayoutEditorComponent {
   readonly board = model.required<Board>();
-  readonly selected = model<ModuleName>();
+  readonly selected = model<CardName>();
+  /** For the titles. */
+  readonly settings = input.required<AllCardSettings>();
 
   protected readonly notOnBoard = computed(() => {
-    const placed = modulesOn(this.board());
+    const placed = cardsOn(this.board());
     return MODULE_NAMES.filter((name) => !placed.includes(name));
   });
   protected readonly fillers = MODULE_NAMES.filter((name) => moduleInfo(name).fill)
     .map((name) => moduleInfo(name).title)
     .join(', ');
 
-  protected titleOf(name: ModuleName): string {
-    return moduleInfo(name).title;
+  protected titleOf(name: CardName): string {
+    return settingsOf(this.settings(), name).title;
   }
 
   protected leavesSpace({ rows }: BoardColumn): boolean {
-    return !rows.flat().some((name) => moduleInfo(name).fill);
+    return !rows.some(fills);
   }
 
   protected dropOnRow({ item, currentIndex }: Drop, column: number, row: number): void {
@@ -54,7 +57,7 @@ export class LayoutEditorComponent {
   }
 
   protected takeOff({ item }: Drop): void {
-    this.board.set(removeModule(this.board(), item.data));
+    this.board.set(removeCard(this.board(), item.data));
   }
 
   protected setWidth(column: number, { target }: Event): void {

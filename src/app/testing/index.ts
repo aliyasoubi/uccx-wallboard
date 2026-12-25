@@ -1,11 +1,20 @@
 import { signal, WritableSignal } from '@angular/core';
 import { AppConfig, DEFAULT_CONFIG } from '../core/config/app-config';
 import { AppConfigService } from '../core/config/app-config.service';
+import { Card, cardFor } from '../core/config/card';
+import { CardSettings, defaultSettings } from '../core/config/card-settings';
+import { CardName } from '../core/config/modules';
 import { BoardData } from '../core/data-access/resources';
 import { Agent, AgentStatus, CallSummary, Queue, ServiceMetrics } from '../core/models';
-import { StatusThresholds } from '../core/policies/status-thresholds.policy';
+import { FRESH_STATUS, ResourceStatus } from '../core/policies/freshness.policy';
 
 // Sample data and settings for specs.
+
+/** For specs that measure text: a missing font would make every width a different one. */
+export async function loadFonts(): Promise<void> {
+  const fonts = ['600 1rem Board', '1rem tabler-icons'].map((font) => document.fonts.load(font));
+  for (const faces of await Promise.all(fonts)) expect(faces.length).toBe(1);
+}
 
 export function testConfig(changes: Partial<AppConfig> = {}): WritableSignal<AppConfig> {
   return signal({ ...DEFAULT_CONFIG, ...changes });
@@ -15,9 +24,20 @@ export function provideConfig(config = testConfig()) {
   return { provide: AppConfigService, useValue: { config } };
 }
 
-/** The default settings, except for these limits. */
-export function provideLimits(limits: Partial<StatusThresholds>) {
-  return provideConfig(testConfig({ thresholds: { ...DEFAULT_CONFIG.thresholds, ...limits } }));
+/** A card as the board makes it, with the usual settings except for these. */
+export function buildCard(
+  name: CardName,
+  {
+    settings = {},
+    status = FRESH_STATUS,
+    ...config
+  }: Partial<Pick<AppConfig, 'brand' | 'thresholds'>> & {
+    settings?: Partial<CardSettings>;
+    status?: ResourceStatus;
+  } = {},
+): Card {
+  const modules = { [name]: { ...defaultSettings(name), ...settings } };
+  return cardFor(name, { ...DEFAULT_CONFIG, ...config, modules }, () => status);
 }
 
 export const callSummary: CallSummary = {

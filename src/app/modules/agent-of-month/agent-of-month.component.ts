@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { DEFAULT_MODULE_SETTINGS } from '../../core/config/modules';
+import { Card } from '../../core/config/card';
+import { MODULES } from '../../core/config/modules';
 import { AgentOfMonth } from '../../core/models';
-import { FRESH_STATUS, ResourceStatus } from '../../core/policies/freshness.policy';
 import { AvatarComponent, PanelComponent } from '../../shared/components';
 
 /** The podium has three places, and the card is no taller than its neighbour. */
 const PLACES = 3;
 
-const DEFAULTS = DEFAULT_MODULE_SETTINGS['agent-of-month'];
+const USUAL_TITLE = MODULES['agent-of-month'].title;
 
 // One winner beside their photo, or up to three on a podium.
 @Component({
@@ -18,15 +18,14 @@ const DEFAULTS = DEFAULT_MODULE_SETTINGS['agent-of-month'];
   styleUrls: ['../filling-module.scss', './agent-of-month.component.scss'],
 })
 export class AgentOfMonthComponent {
-  readonly settings = input(DEFAULTS);
+  readonly card = input.required<Card>();
   /** Best first. */
   readonly agents = input<AgentOfMonth[]>([]);
-  readonly status = input<ResourceStatus>(FRESH_STATUS);
 
   readonly winners = computed(() => this.agents().slice(0, PLACES));
   // A title that the company wrote itself stays as it is.
   readonly heading = computed(() => {
-    const { title } = this.settings();
-    return title === DEFAULTS.title && this.winners().length > 1 ? 'Agents of the Month' : title;
+    const { title } = this.card().settings;
+    return title === USUAL_TITLE && this.winners().length > 1 ? 'Agents of the Month' : title;
   });
 }

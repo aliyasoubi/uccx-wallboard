@@ -1,184 +1,203 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { AgentSummaryComponent } from './agent-summary.component';
 import { Agent, AgentStatus } from '../../core/models';
+import { buildAgent, buildCard, loadFonts } from '../../testing';
+import { AgentSummaryComponent } from './agent-summary.component';
+
+const { Ready, Talking, NotReady } = AgentStatus;
 
 function buildAgents(count: number): Agent[] {
-  return Array.from({ length: count }, (_, i) => ({
-    id: `A${i + 1}`,
-    name: `Agent ${i + 1}`,
-    status: AgentStatus.Ready,
-    statusDurationSeconds: 60 * (i + 1),
-    reason: null,
-    inboundCalls: 0,
-    outboundCalls: 0,
-  }));
+  return Array.from({ length: count }, (_, i) =>
+    buildAgent({ id: `A${i + 1}`, name: `Agent ${i + 1}`, statusDurationSeconds: 6000 - 60 * i }),
+  );
 }
 
 describe('AgentSummaryComponent', () => {
   let fixture: ComponentFixture<AgentSummaryComponent>;
+  let element: HTMLElement;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [AgentSummaryComponent] }).compileComponents();
+  beforeEach(() => {
     fixture = TestBed.createComponent(AgentSummaryComponent);
+    element = fixture.nativeElement;
+    fixture.componentRef.setInput('card', buildCard('agent-summary'));
   });
 
-  it('shows the empty state when there are no agents', () => {
-    fixture.componentRef.setInput('agents', []);
-    fixture.detectChanges();
-    const rows = fixture.debugElement.queryAll(By.css('.row'));
-    expect(rows.length).toBe(0);
-    expect(fixture.nativeElement.textContent).toContain('No activity');
-  });
-
-  // This is the direct regression test for the reported "only the first
-  // list item works" symptom: every agent in the input array must render
-  // as its own row, not just the first.
-  it('renders a row for every agent, not just the first', () => {
-    const agents = buildAgents(5);
+  const show = (agents: Agent[]) => {
     fixture.componentRef.setInput('agents', agents);
     fixture.detectChanges();
+  };
+  const all = (selector: string) => [...element.querySelectorAll<HTMLElement>(selector)];
+  const texts = (selector: string) => all(selector).map((found) => found.textContent!.trim());
 
-    const rows = fixture.debugElement.queryAll(By.css('.row'));
-    expect(rows.length).toBe(5);
-
-    const renderedNames = rows.map((row) =>
-      row.query(By.css('.name')).nativeElement.textContent.trim(),
-    );
-    expect(renderedNames).toEqual(['Agent 1', 'Agent 2', 'Agent 3', 'Agent 4', 'Agent 5']);
+  it('says so when there are no agents', () => {
+    show([]);
+    expect(all('.row').length).toBe(0);
+    expect(element.textContent).toContain('No activity');
+    expect(element.textContent).not.toContain('online');
   });
 
-  it('renders each row´s own duration and status, not a copy of the first row', () => {
-    const agents = buildAgents(3);
-    fixture.componentRef.setInput('agents', agents);
-    fixture.detectChanges();
-
-    const durations = fixture.debugElement
-      .queryAll(By.css('.duration'))
-      .map((el) => el.nativeElement.textContent.trim());
-
-    // 60s, 120s, 180s -> "1:00", "2:00", "3:00" — three distinct values,
-    // proving each row is bound to its own agent rather than all rows
-    // rendering the first agent's data.
-    expect(durations).toEqual(['1:00', '2:00', '3:00']);
+  it('has a row for every agent, each with their own values', () => {
+    show([
+      buildAgent({ id: 'A1', name: 'Ana', statusDurationSeconds: 180, inboundCalls: 4 }),
+      buildAgent({ id: 'A2', name: 'Ben', statusDurationSeconds: 60, outboundCalls: 9 }),
+    ]);
+    expect(texts('.name')).toEqual(['Ana', 'Ben']);
+    expect(texts('.duration')).toEqual(['3:00', '1:00']);
+    expect(texts('.calls')).toEqual(['5 calls', '14 calls']);
+    expect(texts('.count')).toEqual(['2 online']);
   });
 
-  it('updates the online count to match the full agent list', () => {
-    fixture.componentRef.setInput('agents', buildAgents(4));
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('4 agents online');
+  it('follows the team, up and down', () => {
+    show(buildAgents(2));
+    show(buildAgents(6));
+    expect(all('.row').length).toBe(6);
+    show(buildAgents(1));
+    expect(texts('.count')).toEqual(['1 online']);
   });
 
-  it('re-renders all rows again after the agents input changes (no stale first-row-only cache)', () => {
-    fixture.componentRef.setInput('agents', buildAgents(2));
-    fixture.detectChanges();
-    expect(fixture.debugElement.queryAll(By.css('.row')).length).toBe(2);
+  it('shows who is ready first, and in each state who is in it the longest', () => {
+    const agent = (name: string, status: AgentStatus, statusDurationSeconds: number) =>
+      buildAgent({ id: name, name, status, statusDurationSeconds });
+    const team = [
+      agent('Break', NotReady, 900),
+      agent('Just ready', Ready, 5),
+      agent('Talking', Talking, 300),
+      agent('Long ready', Ready, 80),
+    ];
+    show(team);
+    expect(texts('.name')).toEqual(['Long ready', 'Just ready', 'Talking', 'Break']);
 
-    fixture.componentRef.setInput('agents', buildAgents(6));
+    const given = { settings: { choices: { order: 'given' } } };
+    fixture.componentRef.setInput('card', buildCard('agent-summary', given));
     fixture.detectChanges();
-    expect(fixture.debugElement.queryAll(By.css('.row')).length).toBe(6);
-  });
-
-  // Regression guard: see the matching test in QueueListComponent's spec.
-  it('keeps its rows readable when the card has no height to fill', () => {
-    Object.assign(fixture.nativeElement.style, { width: '700px', height: 'auto' });
-    fixture.componentRef.setInput('agents', buildAgents(3));
-    fixture.detectChanges();
-    for (const row of fixture.debugElement.queryAll(By.css('.row'))) {
-      expect(row.nativeElement.clientHeight).toBeGreaterThanOrEqual(16);
-    }
+    expect(texts('.name')).toEqual(['Break', 'Just ready', 'Talking', 'Long ready']);
   });
 
   it('is a table whose cells can be traced to a person and a column', () => {
-    fixture.componentRef.setInput('agents', buildAgents(2));
+    show(buildAgents(2));
+    expect(texts('[role=columnheader]')).toEqual(['Agent', 'State', 'Duration', 'Calls']);
+    expect(all('tbody [role=rowheader][scope=row]').length).toBe(2);
+    expect(all('tbody [role=row]:first-child [role=cell]').length).toBe(3);
+  });
+
+  it('shows people the way the company chose', () => {
+    show(buildAgents(1));
+    expect(all('app-avatar svg').length).toBeGreaterThan(0);
+    const card = buildCard('agent-summary');
+    fixture.componentRef.setInput('card', { ...card, faces: 'initials' });
     fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    const headers = Array.from(el.querySelectorAll('[role=columnheader]'));
-    expect(headers.map((h) => h.textContent)).toEqual(['Agent', 'State', 'Duration', 'Calls']);
-    expect(el.querySelectorAll('tbody [role=rowheader][scope=row]').length).toBe(2);
-    expect(el.querySelectorAll('tbody [role=row]:first-child [role=cell]').length).toBe(3);
+    expect(texts('app-avatar')).toEqual(['A1']);
   });
 
   // Regression guard: 30 agents used to be squeezed into one column with every
   // row cut in half.
-  describe('large teams', () => {
-    const show = async (count: number, width = 560, height = 900) => {
-      // Not cssText, which would wipe the row sizes the component sets on itself.
-      Object.assign(fixture.nativeElement.style, { width: `${width}px`, height: `${height}px` });
-      fixture.componentRef.setInput('agents', buildAgents(count));
-      fixture.detectChanges();
+  describe('on a wall', () => {
+    // In rem: as large as the card is on the usual board at 1920x1080.
+    const CARD = { width: 30.4, height: 49.3 };
+
+    const useWallLayout = (wall: boolean) =>
+      spyOn(window, 'matchMedia').and.returnValue({ matches: !wall } as MediaQueryList);
+    const showIn = async (count: number, { width, height } = CARD) => {
+      document.body.append(element);
+      element.style.cssText = `display: block; width: ${width}rem; height: ${height}rem`;
+      // The rows are measured, so they have to be in their places.
+      element.style.setProperty('--motion-glide', '0ms');
+      show(buildAgents(count));
       // The size arrives through a ResizeObserver, just before the next paint.
       await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
       fixture.detectChanges();
+      const { look, columns } = fixture.componentInstance.layout();
+      return { look, columns };
     };
-    const columnCount = (): number => {
-      const rows = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.row'));
-      return new Set(rows.map((row) => row.offsetLeft)).size;
-    };
-    const cutOff = (): string[] => {
-      const panel = fixture.nativeElement.getBoundingClientRect();
-      return Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.row'))
+    const cutOff = () => {
+      const panel = element.getBoundingClientRect();
+      return all('.row')
         .filter((row) => {
-          const box = row.getBoundingClientRect();
+          const { bottom, right } = row.getBoundingClientRect();
           return (
-            row.scrollHeight > row.clientHeight ||
-            box.bottom > panel.bottom ||
-            box.right > panel.right
+            row.scrollHeight > row.clientHeight + 1 || bottom > panel.bottom || right > panel.right
           );
         })
         .map((row) => row.textContent!.trim());
     };
-    const useWallLayout = (wall: boolean) =>
-      spyOn(window, 'matchMedia').and.returnValue({ matches: !wall } as MediaQueryList);
 
-    it('adds columns as the team grows, and never cuts off or drops a row', async () => {
+    it('gets more columns and simpler rows as the team grows, and leaves nobody out', async () => {
       useWallLayout(true);
-      for (const [count, columns] of [
-        [5, 1],
-        [30, 2],
-        [50, 3],
-      ]) {
-        await show(count);
-        expect(columnCount()).withContext(`${count} agents`).toBe(columns);
-        expect(fixture.nativeElement.querySelectorAll('.row').length).toBe(count);
+      for (const [count, look, columns] of [
+        [5, 'full', 1],
+        [14, 'full', 1],
+        [15, 'picture', 2],
+        [28, 'picture', 2],
+        [29, 'words', 2],
+        [32, 'words', 2],
+        [33, 'line', 2],
+        [50, 'line', 2],
+        [51, 'names', 3],
+        [75, 'names', 3],
+      ] as const) {
+        expect(await showIn(count))
+          .withContext(`${count} agents`)
+          .toEqual({ look, columns });
+        expect(new Set(all('.row').map((row) => row.offsetLeft)).size).toBe(columns);
+        expect(all('.row').length).toBe(count);
+        expect(all('app-avatar').length).toBe(count <= 28 ? count : 0);
         expect(cutOff()).withContext(`${count} agents`).toEqual([]);
       }
     });
 
-    it('fits every row at the exact point where a second column is needed', async () => {
+    // With 16 agents, somebody who had been on the phone for an hour used to be "Ch…".
+    it('always has room for the name', async () => {
       useWallLayout(true);
-      await show(1);
-      let count = 1;
-      while (columnCount() === 1 && count < 40) {
-        expect(cutOff()).withContext(`${count} agents`).toEqual([]);
-        await show(++count);
+      await loadFonts();
+      const shortened = (count: number, name: string) => {
+        show(buildAgents(count).map((agent) => ({ ...agent, name })));
+        return all('.name').filter((found) => found.scrollWidth > found.clientWidth).length;
+      };
+      for (const [count, name] of [
+        [5, 'Christopher Williams'],
+        [14, 'Christopher Williams'],
+        [15, 'Christopher Williams'],
+        [20, 'Christopher Williams'],
+        [28, 'Christopher Williams'],
+        [32, 'Christopher Williams'],
+        [50, 'Sarah Johnson'],
+        [75, 'Emily Davis'],
+      ] as const) {
+        await showIn(count);
+        expect(shortened(count, name)).withContext(`${count} agents`).toBe(0);
       }
-      // 900px holds about 20 rows; far fewer would mean space is being wasted.
-      expect(count).toBeGreaterThan(17);
-      expect(columnCount()).toBe(2);
-      expect(cutOff()).withContext(`${count} agents`).toEqual([]);
     });
 
-    it('goes back to one column when there is room again', async () => {
+    it('starts a second column only when the first one is full', async () => {
       useWallLayout(true);
-      await show(30);
-      expect(fixture.componentInstance.isCompact()).toBeTrue();
-      await show(30, 560, 1800);
-      expect(fixture.componentInstance.isCompact()).toBeFalse();
+      let count = 10;
+      while ((await showIn(count)).columns === 1 && count < 40) {
+        expect(cutOff()).withContext(`${count} agents`).toEqual([]);
+        count++;
+      }
+      expect(count).toBe(15);
     });
 
-    it('says what the call count is once the column headers are hidden', async () => {
+    it('goes back to pictures in one column when there is room again', async () => {
       useWallLayout(true);
-      await show(5);
-      expect(fixture.nativeElement.querySelector('.calls').textContent.trim()).toBe('0');
-      await show(30);
-      expect(fixture.nativeElement.querySelector('.calls').textContent).toMatch(/0\s+calls/);
+      expect((await showIn(32)).look).toBe('words');
+      expect(await showIn(12)).toEqual({ look: 'full', columns: 1 });
+    });
+
+    // It still says everything to someone who can't see the screen.
+    it('keeps the words for what it leaves out', async () => {
+      useWallLayout(true);
+      for (const count of [28, 32, 50, 75]) {
+        await showIn(count);
+        expect(texts('.state')[0]).toBe('Ready');
+        expect(texts('.duration')[0]).toBe('1:40:00');
+        expect(texts('.calls')[0]).toBe('6 calls');
+      }
     });
 
     it('stays in one column in the stacked layout, where the page scrolls', async () => {
       useWallLayout(false);
-      await show(60, 700);
-      expect(fixture.componentInstance.columns()).toBe(1);
+      expect(await showIn(60, { width: 44, height: 56 })).toEqual({ look: 'full', columns: 1 });
+      expect(all('.row')[0].clientHeight).toBeGreaterThanOrEqual(40);
     });
   });
 });

@@ -1,21 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Severity } from '../../../core/models';
 
-// A semicircular dial.
+let nextId = 0;
+
+// A semicircular dial, with a number and a word in it.
 //
 // The value arc is always a full half-circle, turned into place, with the unused
 // part cut off below the baseline. It is a separate <svg> because a graphics
 // card can turn a whole element by itself; turning a shape INSIDE a drawing
 // makes the browser lay that drawing out again on every frame.
 //
-// The value is SVG text in the same viewBox as the arc, not HTML. Overlaid, the
+// The text is SVG text in the same scale as the arc, not HTML. Overlaid, the
 // two scaled by different rules (one by width, one by height), and on a short
 // panel the number outgrew the dial and covered it.
-//
-// The thin outer ring draws the warning/critical zones and assumes "lower is
-// worse": the critical zone is at the LOW end, as for SLA and CSAT. A "higher
-// is worse" metric would need its own zone ordering, not swapped inputs. Its
-// paths have `pathLength="100"`, so dash lengths and offsets are percentages.
 @Component({
   selector: 'app-meter',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,48 +23,41 @@ import { Severity } from '../../../core/models';
     '[attr.aria-label]': 'label()',
     '[attr.aria-valuemax]': 'max()',
     '[attr.aria-valuenow]': 'value() ?? 0',
-    '[attr.aria-valuetext]': 'valueText() || displayValue() || value()',
+    '[attr.aria-valuetext]': 'spokenValue()',
   },
 })
 export class MeterComponent {
   readonly label = input.required<string>();
-  readonly value = input.required<number>(); // 0-max
+  /** From 0 to max. Undefined while there is no reading. */
+  readonly value = input.required<number | undefined>();
   readonly max = input<number>(100);
-  readonly displayValue = input<string>('');
-  /** What a screen reader says, when displayValue alone (e.g. a dash) isn't clear. */
-  readonly valueText = input<string>('');
+  readonly displayValue = input.required<string>();
+  /** One or two words under the number: what it means. */
+  readonly caption = input<string>('');
   readonly colorVar = input<string>('var(--color-status-normal)');
-  readonly severity = input<Severity>('normal');
-  /** Zone boundaries on the same 0-max scale as `value`. Both are needed to draw the ring. */
-  readonly warningValue = input<number | null>(null);
-  readonly criticalValue = input<number | null>(null);
+  /** Where the number turns amber and red, as small marks on the scale. */
+  readonly marks = input<readonly number[]>([]);
+
+  protected readonly spokenValue = computed(() =>
+    this.value() === undefined ? 'No data' : `${this.displayValue()}, ${this.caption()}`,
+  );
+
+  // The arc gets brighter towards its end, like the bars. A gradient is found by its id.
+  protected readonly fadeId = `meter-fade-${nextId++}`;
 
   readonly filled = computed(() => this.toPercent(this.value()));
   // 100% is the arc as drawn; every percent less turns it back by 1.8 degrees.
   readonly sweepTransform = computed(
     () => `rotate(${((this.filled() - 100) * 1.8).toFixed(2)}deg)`,
   );
+  readonly markTransforms = computed(() =>
+    this.marks().map((mark) => `rotate(${(this.toPercent(mark) * 1.8).toFixed(2)} 50 50)`),
+  );
 
-  readonly zones = computed(() => {
-    if (this.warningValue() == null || this.criticalValue() == null || !(this.max() > 0)) return [];
-    const critical = this.toPercent(this.criticalValue());
-    const warning = Math.max(critical, this.toPercent(this.warningValue()));
-    return [
-      { severity: 'critical', start: 0, end: critical },
-      { severity: 'warning', start: critical, end: warning },
-      { severity: 'normal', start: warning, end: 100 },
-    ].map(({ severity, start, end }) => ({
-      severity,
-      dashArray: `${end - start} 100`,
-      dashOffset: `${-start}`,
-    }));
-  });
-
-  // Non-finite input becomes 0: "NaN NaN" in stroke-dasharray is rejected
-  // silently and the arc just stops drawing.
-  private toPercent(value: number | null): number {
+  // Non-finite input becomes 0, or the arc would just stop drawing.
+  private toPercent(value: number | undefined): number {
     const max = this.max();
-    if (value == null || !Number.isFinite(value) || !(max > 0)) return 0;
+    if (value === undefined || !Number.isFinite(value) || !(max > 0)) return 0;
     return Math.min(100, Math.max(0, (value / max) * 100));
   }
 }

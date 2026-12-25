@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- A headset whose headband is a dial. Also the favicon, so it is drawn for 16px. -->
+  <rect width="32" height="32" rx="7" fill="#3f6fd6" />
+  <g fill="none" stroke-width="3.4">
+    <path d="M7 18a9 9 0 0 1 18 0" stroke="#9fbaf0" />
+    <path d="M7 18a9 9 0 0 1 14.8-6.9" stroke="#fff" />
+  </g>
+  <g fill="#fff">
+    <rect x="4.8" y="16.5" width="5.4" height="9" rx="2.2" />
+    <rect x="21.8" y="16.5" width="5.4" height="9" rx="2.2" />
+    <circle cx="16" cy="19" r="2.4" />
+  </g>
+</svg>

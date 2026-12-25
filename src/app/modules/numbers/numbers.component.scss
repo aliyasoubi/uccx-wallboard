@@ -1,0 +1,26 @@
+// Equal columns, with a line between them.
+//
+// The minimum has to stay under a quarter of the first column. A larger one wraps
+// Calls Summary onto a second row and starves the gauges below it.
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  gap: var(--space-4) var(--space-5);
+  // The line before the first tile of each row is outside, and cut off.
+  overflow: hidden;
+  margin-left: calc(var(--space-5) / -2);
+  padding-left: calc(var(--space-5) / 2);
+}
+
+app-metric-tile {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--space-5) / -2 - var(--border-width));
+    width: var(--border-width);
+    background: var(--color-hairline);
+  }
+}

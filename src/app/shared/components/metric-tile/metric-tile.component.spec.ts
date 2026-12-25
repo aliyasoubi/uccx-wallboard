@@ -1,129 +1,95 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MetricTileComponent } from './metric-tile.component';
+import { Measure } from '../../../core/metrics/metric';
+import { charactersOf, MetricTileComponent } from './metric-tile.component';
+
+const incoming: Measure = {
+  field: 'incoming',
+  label: 'Incoming',
+  kind: 'count',
+  reading: 102,
+  value: '102',
+  isPart: false,
+  severity: 'normal',
+  urgency: 0,
+  now: false,
+  icon: 'ti-phone-incoming',
+};
 
 describe('MetricTileComponent', () => {
   let fixture: ComponentFixture<MetricTileComponent>;
+  let element: HTMLElement;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [MetricTileComponent] }).compileComponents();
+  beforeEach(() => {
     fixture = TestBed.createComponent(MetricTileComponent);
+    element = fixture.nativeElement;
   });
 
-  it('renders the label and value', () => {
-    fixture.componentRef.setInput('label', 'Incoming calls');
-    fixture.componentRef.setInput('value', 102);
+  const show = (changes: Partial<Measure> = {}) => {
+    fixture.componentRef.setInput('measure', { ...incoming, ...changes });
     fixture.detectChanges();
-    const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Incoming calls');
-    expect(text).toContain('102');
+    TestBed.tick();
+  };
+  const find = (selector: string) => element.querySelector<HTMLElement>(selector);
+  const text = (selector: string) => find(selector)!.textContent!.trim();
+
+  it('shows the number with its name and icon', () => {
+    show();
+    expect([text('.label'), text('.value')]).toEqual(['Incoming', '102']);
+    expect(find('.label .ti-phone-incoming')).not.toBeNull();
+    show({ icon: '' });
+    expect(find('.label i')).toBeNull();
   });
 
-  it('renders no icon element when icon is not provided (default, backward compatible)', () => {
-    fixture.componentRef.setInput('label', 'Handled');
-    fixture.componentRef.setInput('value', 205);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('i.ti')).toBeNull();
+  it('names a severity with an icon as well as a color, and only when there is one', () => {
+    show();
+    expect(find('.alert-icon')).toBeNull();
+    expect(find('.value')!.style.color).toBe('');
+    show({ severity: 'warning' });
+    expect(find('.alert-icon')!.getAttribute('aria-label')).toBe('Warning');
+    show({ severity: 'critical' });
+    expect(find('.value')!.style.color).toBe('var(--color-status-critical)');
   });
 
-  it('renders the given Tabler icon class, placed after the value (not inline with the label)', () => {
-    fixture.componentRef.setInput('label', 'Incoming calls');
-    fixture.componentRef.setInput('value', 102);
-    fixture.componentRef.setInput('icon', 'ti-phone-incoming');
-    fixture.detectChanges();
-    const iconEl: HTMLElement = fixture.nativeElement.querySelector(
-      'i.ti.ti-phone-incoming.tile-icon',
-    );
-    expect(iconEl).not.toBeNull();
-
-    const valueEl: HTMLElement = fixture.nativeElement.querySelector('.value');
-    // DOM order: value comes before the icon, matching "icon under the number".
-    const position = valueEl.compareDocumentPosition(iconEl);
-    expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  it('shows how large a part it is, as a bar and as a percentage', () => {
+    show();
+    expect(find('.share')).toBeNull();
+    show({ isPart: true, share: 0.96, percent: '96%' });
+    expect(find('.bar-fill')!.style.transform).toBe('scaleX(0.96)');
+    expect(text('.share')).toBe('96%');
   });
 
-  it('colors the icon with the given iconColorVar', () => {
-    fixture.componentRef.setInput('label', 'Abandoned calls');
-    fixture.componentRef.setInput('value', 17);
-    fixture.componentRef.setInput('icon', 'ti-phone-x');
-    fixture.componentRef.setInput('iconColorVar', 'var(--color-status-critical)');
-    fixture.detectChanges();
-    const iconEl: HTMLElement = fixture.nativeElement.querySelector('i.ti-phone-x');
-    expect(iconEl.style.color).toBe('var(--color-status-critical)');
+  it('keeps the space of the bar while there is no data, and draws none', () => {
+    show({ isPart: true });
+    expect(find('.share')).not.toBeNull();
+    expect(find('.bar')).toBeNull();
   });
 
-  it('defaults the icon color to the accent token when none is specified', () => {
-    fixture.componentRef.setInput('label', 'Incoming calls');
-    fixture.componentRef.setInput('value', 102);
-    fixture.componentRef.setInput('icon', 'ti-phone-incoming');
-    fixture.detectChanges();
-    const iconEl: HTMLElement = fixture.nativeElement.querySelector('i.ti-phone-incoming');
-    expect(iconEl.style.color).toBe('var(--color-status-accent)');
-  });
+  it('lights up when a call came in, but not when somebody waits another second', () => {
+    const lights = () => find('.glow')!.getAnimations().length;
+    show({ reading: 102 });
+    expect(lights()).toBe(0);
+    show({ reading: 103 });
+    expect(lights()).toBe(1);
 
-  // Regression guard: the critical glow previously ran `infinite`, which
-  // reads as background noise on a tile that stays critical for a long
-  // stretch. It must flash a bounded number of times and stop, not loop
-  // forever — the finite iteration-count is the whole fix, so assert it
-  // directly rather than only the class name.
-  it('flashes the critical glow a finite number of times instead of looping forever', () => {
-    fixture.componentRef.setInput('label', 'Abandoned calls');
-    fixture.componentRef.setInput('value', 40);
-    fixture.componentRef.setInput('severity', 'critical');
-    fixture.detectChanges();
-    const tile: HTMLElement = fixture.nativeElement.querySelector('.tile');
-    const iterationCount = getComputedStyle(tile, '::after').animationIterationCount;
-    expect(iterationCount).not.toBe('infinite');
-    expect(Number(iterationCount)).toBeGreaterThan(0);
-  });
-
-  it('escalates the tile itself at warning/critical severity, not just the value color', () => {
-    fixture.componentRef.setInput('label', 'AHT');
-    fixture.componentRef.setInput('value', '5:12');
-    fixture.componentRef.setInput('severity', 'critical');
-    fixture.detectChanges();
-    const tile: HTMLElement = fixture.nativeElement.querySelector('.tile');
-    expect(tile.classList).toContain('tile--critical');
-
-    fixture.componentRef.setInput('severity', 'warning');
-    fixture.detectChanges();
-    expect(tile.classList).toContain('tile--warning');
-    expect(tile.classList).not.toContain('tile--critical');
-
-    fixture.componentRef.setInput('severity', 'normal');
-    fixture.detectChanges();
-    expect(tile.classList).not.toContain('tile--warning');
-    expect(tile.classList).not.toContain('tile--critical');
-  });
-
-  it('applies critical-severity coloring to the value', () => {
-    fixture.componentRef.setInput('label', 'Abandoned calls');
-    fixture.componentRef.setInput('value', 17);
-    fixture.componentRef.setInput('severity', 'critical');
-    fixture.detectChanges();
-    const valueEl: HTMLElement = fixture.nativeElement.querySelector('.value');
-    expect(valueEl.style.color).toBe('var(--color-status-critical)');
-  });
-
-  it('names the severity with an icon as well as a color, and only when there is one', () => {
-    fixture.componentRef.setInput('label', 'AWD');
-    fixture.componentRef.setInput('value', '0:50');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.alert-icon')).toBeNull();
-
-    fixture.componentRef.setInput('severity', 'warning');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.alert-icon').getAttribute('aria-label')).toBe(
-      'Warning',
-    );
+    fixture = TestBed.createComponent(MetricTileComponent);
+    element = fixture.nativeElement;
+    show({ kind: 'duration', reading: 10 });
+    show({ kind: 'duration', reading: 11 });
+    expect(lights()).toBe(0);
   });
 
   it('shrinks a long value to stay inside a narrow tile', () => {
-    fixture.nativeElement.style.cssText = 'display: block; width: 100px';
-    fixture.componentRef.setInput('label', 'Incoming');
-    fixture.componentRef.setInput('value', '1:23:45:67');
-    fixture.componentRef.setInput('severity', 'critical');
-    fixture.detectChanges();
-    const tile: HTMLElement = fixture.nativeElement.querySelector('.tile');
-    expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth);
+    element.style.cssText = 'display: block; width: 100px';
+    document.body.append(element);
+    show({ value: '1:23:45:67', severity: 'critical' });
+    const value = find('.value')!;
+    expect(value.scrollWidth).toBeLessThanOrEqual(find('.tile')!.clientWidth);
+  });
+
+  it('can be as small as a longer neighbor', () => {
+    const measures = [incoming, { ...incoming, value: '118,456', severity: 'critical' as const }];
+    expect(charactersOf([incoming])).toBe(3);
+    expect(charactersOf(measures)).toBeGreaterThan(7);
+    expect(charactersOf([])).toBe(1);
   });
 });

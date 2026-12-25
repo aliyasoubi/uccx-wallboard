@@ -17,6 +17,11 @@ button,
     border-color: var(--color-status-accent);
   }
 
+  &[aria-pressed='true'] {
+    border-color: var(--color-status-accent);
+    background: var(--color-surface-0);
+  }
+
   &:disabled {
     color: var(--color-text-muted);
     border-color: transparent;
@@ -33,6 +38,24 @@ input {
   color-scheme: dark;
   font: inherit;
   font-size: var(--font-size-label);
+}
+
+// Hidden, but still reached with the keyboard. Its label is the button.
+[type='file'] {
+  position: absolute;
+  width: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+[type='checkbox'],
+[type='radio'] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--color-status-accent);
 }
 
 :focus-visible,

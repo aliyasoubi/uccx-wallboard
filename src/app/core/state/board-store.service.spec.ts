@@ -14,6 +14,7 @@ describe('BoardStore', () => {
   let store: BoardStore;
 
   beforeEach(() => {
+    localStorage.clear();
     updates$ = new Subject();
     connectionState$ = new Subject();
     TestBed.configureTestingModule({
@@ -24,6 +25,8 @@ describe('BoardStore', () => {
     });
     store = TestBed.inject(BoardStore);
   });
+
+  afterEach(() => localStorage.clear());
 
   const poll = (changes: Snapshot['data'] = {}, times = 1, fetchedAt = FIRST) => {
     for (let i = 0; i < times; i++)
@@ -78,7 +81,6 @@ describe('BoardStore', () => {
       expect(queues().freshness).toBe('loading');
       poll();
       expect(queues().freshness).toBe('fresh');
-      expect(store.hasStaleData()).toBeFalse();
     });
 
     it('is stale from the third failure in a row, dated by the last good load', () => {
@@ -88,7 +90,6 @@ describe('BoardStore', () => {
       poll({ queues: null }, 1, LATER);
       expect(queues()).toEqual({ freshness: 'stale', lastUpdated: FIRST });
       expect(store.statusOf(['agents']).freshness).toBe('fresh');
-      expect(store.hasStaleData()).toBeTrue();
     });
 
     it('is fresh again as soon as the data loads', () => {
@@ -96,7 +97,6 @@ describe('BoardStore', () => {
       poll({ queues: null }, 5);
       poll();
       expect(queues().freshness).toBe('fresh');
-      expect(store.hasStaleData()).toBeFalse();
     });
 
     // No polls arrive then, so no failures can be counted.
@@ -105,12 +105,31 @@ describe('BoardStore', () => {
       connectionState$.next('error');
       expect(store.statusOf(['agents'])).toEqual({ freshness: 'stale', lastUpdated: FIRST });
       connectionState$.next('live');
-      expect(store.hasStaleData()).toBeFalse();
+      expect(store.statusOf(['agents']).freshness).toBe('fresh');
     });
 
     it('has no date for data that never loaded', () => {
       poll({ queues: null }, 3);
       expect(queues()).toEqual({ freshness: 'stale', lastUpdated: null });
     });
+  });
+
+  it('remembers how the numbers with a trend changed, and only those', () => {
+    const { serviceMetrics } = boardData;
+    poll();
+    poll({ serviceMetrics: { ...serviceMetrics, slaPercent: 80 } }, 1, LATER);
+    expect(store.trends()['sla'].map(({ value }) => value)).toEqual([94.6, 80]);
+    expect(Object.keys(store.trends())).toEqual(['sla', 'csat', 'fcr']);
+  });
+
+  // It would draw a line to a number that nobody has measured.
+  it('adds nothing to a trend while its request fails', () => {
+    poll();
+    poll({ serviceMetrics: null }, 1, LATER);
+    expect(store.trends()['sla'].length).toBe(1);
+  });
+
+  it('says that the numbers are made up only when they are', () => {
+    expect(store.isSample).toBeFalse();
   });
 });

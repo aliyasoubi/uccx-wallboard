@@ -2,7 +2,8 @@ import { CdkDropList } from '@angular/cdk/drag-drop';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DEFAULT_BOARD } from '../../core/config/board';
-import { ModuleName } from '../../core/config/modules';
+import { defaultSettings } from '../../core/config/card-settings';
+import { CardName } from '../../core/config/modules';
 import { LayoutEditorComponent } from './layout-editor.component';
 
 describe('LayoutEditorComponent', () => {
@@ -11,6 +12,7 @@ describe('LayoutEditorComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(LayoutEditorComponent);
     fixture.componentRef.setInput('board', DEFAULT_BOARD);
+    fixture.componentRef.setInput('settings', {});
     fixture.detectChanges();
   });
 
@@ -19,7 +21,7 @@ describe('LayoutEditorComponent', () => {
   ];
   const texts = (selector: string) => all(selector).map((e) => e.textContent!.trim());
   const rows = (column: number) => fixture.componentInstance.board().columns[column].rows;
-  const drop = (selector: string, nth: number, name: ModuleName, currentIndex = 0) => {
+  const drop = (selector: string, nth: number, name: CardName, currentIndex = 0) => {
     const list = fixture.debugElement.queryAll(By.css(selector))[nth].injector.get(CdkDropList);
     list.dropped.emit({ item: { data: name }, currentIndex } as never);
     fixture.detectChanges();
@@ -27,7 +29,14 @@ describe('LayoutEditorComponent', () => {
 
   it('shows every module once, on the board or next to it', () => {
     expect(texts('.column .module').length).toBe(9);
-    expect(texts('.spare .module')).toEqual(['Total Calls']);
+    expect(texts('.spare .module')).toEqual(['Our Numbers', 'Total Calls']);
+  });
+
+  it('calls a card what the company calls it', () => {
+    const settings = { 'queues:vip': { ...defaultSettings('queues'), title: 'VIP' } };
+    fixture.componentRef.setInput('settings', settings);
+    drop('.row', 0, 'queues:vip');
+    expect(texts('.module')[0]).toBe('VIP');
   });
 
   it('shares a row with a module that is dropped on it, and selects that module', () => {
@@ -46,7 +55,7 @@ describe('LayoutEditorComponent', () => {
 
   it('takes a module off the board', () => {
     drop('.spare', 0, 'kpi');
-    expect(texts('.spare .module')).toEqual(['KPI Metrics', 'Total Calls']);
+    expect(texts('.spare .module')).toEqual(['KPI Metrics', 'Our Numbers', 'Total Calls']);
   });
 
   it('adds, resizes and removes a column', () => {

@@ -23,3 +23,28 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+// How large a part of something is. The fill is always as long as the bar and only
+// scaled, because the graphics card can do that by itself. It gets brighter towards its
+// end, which is what the eye compares. Its color is `color`.
+@mixin bar {
+  display: block;
+  height: var(--size-bar);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+}
+
+@mixin bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  color: var(--color-status-accent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, currentColor 35%, var(--color-surface-2)),
+    currentColor
+  );
+  transform-origin: left;
+  transition: transform var(--motion-sweep) var(--motion-ease);
+}

@@ -1,0 +1,14 @@
+@if (queues().length === 0) {
+  <app-panel
+    emptyText="No queues"
+    [heading]="card().settings.title"
+    [icon]="card().info.icon"
+    [status]="card().status"
+  />
+} @else if (asTable()) {
+  <app-queue-table [card]="card()" [queues]="queues()" />
+} @else {
+  @for (queue of queues(); track queue.name) {
+    <app-queue-card [card]="card()" [queue]="queue" />
+  }
+}

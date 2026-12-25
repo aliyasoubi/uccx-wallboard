@@ -1,53 +1,80 @@
 :host {
   display: block;
+  container-type: inline-size;
   min-width: 0;
 }
 
-// A column, not a card: TopAgentsComponent has the card around both. The colored line
-// on the left separates them.
-.direction-column {
-  padding: 0 0 0 var(--space-3);
-  border-left: 0.1875rem solid var(--accent, var(--color-status-accent));
-  box-sizing: border-box;
-  overflow: hidden;
+.direction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 // Never on two lines: that would push this column's number below the other one's.
-.title {
-  margin: 0 0 var(--space-1);
+.label {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  margin: 0;
   font-size: var(--font-size-label);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  line-height: 1.2;
   white-space: nowrap;
   color: var(--color-text-secondary);
 }
 
-.value {
-  margin: 0;
-  font-family: var(--font-family-number);
-  font-size: var(--font-size-metric);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--color-text-primary);
-}
-
-.agent-name {
-  margin: var(--space-1) 0 0;
-  font-size: var(--font-size-body);
-  line-height: 1.3;
-  color: var(--color-text-primary);
+.label-text,
+.name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.empty {
+.leader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-avatar);
+}
+
+.leader--new {
+  animation: leader-enters var(--motion-glide) var(--motion-ease);
+}
+
+@keyframes leader-enters {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+// The name matters more than the picture.
+@container (max-width: 9rem) {
+  app-avatar {
+    display: none;
+  }
+}
+
+.words {
+  min-width: 0;
+}
+
+.value {
+  margin: 0;
+  font-size: var(--font-size-metric-small);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.name {
   margin: 0;
   font-size: var(--font-size-body);
+  font-weight: 500;
+  line-height: 1.3;
+  // Also a Persian name starts under its number.
+  text-align: left;
+}
+
+.empty {
   color: var(--color-text-muted);
 }

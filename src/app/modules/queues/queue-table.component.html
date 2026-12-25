@@ -1,0 +1,46 @@
+<app-panel
+  [heading]="card().settings.title"
+  [icon]="card().info.icon"
+  [status]="card().status"
+  [severity]="sorted()[0].severity"
+>
+  <div class="space" #space>
+    <!-- The roles look redundant but aren't: the stylesheet lays the table out with
+         grid, and browsers may then stop treating it as a table. -->
+    <table
+      class="table"
+      role="table"
+      [attr.aria-label]="card().settings.title"
+      [style.--columns]="labels().length"
+      [style.--row-height.rem]="sizes().row"
+      [style.--value-size.rem]="sizes().value"
+    >
+      <thead class="group" role="rowgroup">
+        <tr class="line head" role="row">
+          <th scope="col" role="columnheader">Queue</th>
+          @for (label of labels(); track label.field) {
+            <th scope="col" role="columnheader">{{ label.label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody class="group" role="rowgroup" [appGlide]="order()">
+        @for (row of rows(); track row.name) {
+          <tr class="line row" role="row" [class]="'row--' + row.severity">
+            <th class="name" scope="row" role="rowheader">{{ row.name }}</th>
+            @for (measure of row.measures; track measure.field) {
+              <td class="value" role="cell" [style.color]="alertOf(measure)?.colorVar">
+                @if (alertOf(measure); as alert) {
+                  <i class="ti {{ alert.icon }}" role="img" [attr.aria-label]="alert.label"></i>
+                }
+                {{ measure.percent ?? measure.value }}
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (rest(); as rest) {
+      <p class="rest">{{ rest }}</p>
+    }
+  </div>
+</app-panel>

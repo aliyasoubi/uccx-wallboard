@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideConfig, testConfig } from '../../testing';
+import { DEFAULT_CONFIG } from '../config/app-config';
 import { DEFAULT_BOARD } from '../config/board';
 import { ModuleName } from '../config/modules';
 import { BffClientService } from './bff-client.service';
@@ -135,9 +136,8 @@ describe('BffClientService', () => {
       ...current,
       board: { columns: [{ width: 1, rows: [modules] }] },
     }));
-  // Specs run with the sample data, see environment.ts.
   const request = (key: ResourceKey) =>
-    httpMock.expectOne(`assets/fixtures/${RESOURCES[key].fixture}`);
+    httpMock.expectOne(DEFAULT_CONFIG.apiBaseUrl + RESOURCES[key].path);
   const answer = (key: ResourceKey, response = RESPONSES[key]) =>
     request(key).flush(response as object);
   const refuse = (key: ResourceKey) =>
