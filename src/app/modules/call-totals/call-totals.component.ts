@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { DEFAULT_MODULE_SETTINGS, FieldOf, MODULES } from '../../core/config/modules';
+import { DEFAULT_MODULE_SETTINGS, FieldOf } from '../../core/config/modules';
 import { CallTotals } from '../../core/models';
 import { FRESH_STATUS, ResourceStatus } from '../../core/policies/freshness.policy';
 import { Tile, TilePanelComponent } from '../../shared/components';
@@ -27,7 +27,7 @@ export class CallTotalsComponent {
 
   readonly tiles = computed(() =>
     this.settings().fields.map((field): Tile => ({
-      label: MODULES['call-totals'].fields[field],
+      label: this.settings().labels[field],
       ...this.measure(field),
     })),
   );
@@ -52,13 +52,13 @@ export class CallTotalsComponent {
       case 'talk-in':
         return {
           value: formatHours(totals?.inboundTalkSeconds),
-          icon: 'ti-clock-play',
+          icon: 'ti-arrow-down-left',
           iconColorVar: inbound,
         };
       case 'talk-out':
         return {
           value: formatHours(totals?.outboundTalkSeconds),
-          icon: 'ti-clock-play',
+          icon: 'ti-arrow-up-right',
           iconColorVar: outbound,
         };
     }

@@ -1,5 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { callSummary, provideConfig, provideLimits, serviceMetrics } from '../../testing';
+import { FieldOf } from '../../core/config/modules';
+import {
+  callSummary,
+  provideConfig,
+  provideLimits,
+  serviceMetrics,
+  settingsOf,
+} from '../../testing';
 import { KpiComponent } from './kpi.component';
 
 describe('KpiComponent', () => {
@@ -13,9 +20,9 @@ describe('KpiComponent', () => {
   };
   beforeEach(() => create());
 
-  const ALL = ['fcr', 'awd', 'aht', 'calls-in-queue'];
-  const show = (fields: string[]) =>
-    fixture.componentRef.setInput('settings', { title: 'Numbers', fields });
+  const ALL: FieldOf<'kpi'>[] = ['fcr', 'awd', 'aht', 'calls-in-queue'];
+  const show = (fields: FieldOf<'kpi'>[]) =>
+    fixture.componentRef.setInput('settings', settingsOf('kpi', { title: 'Numbers', fields }));
   const tiles = () => {
     fixture.detectChanges();
     return fixture.componentInstance.tiles();
@@ -37,6 +44,12 @@ describe('KpiComponent', () => {
     const labels = [...fixture.nativeElement.querySelectorAll('.label')];
     expect(labels.map((label) => label.textContent.trim())).toEqual(['Calls in queue', 'AWD']);
     expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Numbers');
+  });
+
+  it('calls a number what the company calls it', () => {
+    const labels = { ...settingsOf('kpi').labels, aht: 'Speed' };
+    fixture.componentRef.setInput('settings', settingsOf('kpi', { labels }));
+    expect(tiles().map((tile) => tile.label)).toEqual(['FCR', 'AWD', 'Speed']);
   });
 
   it('turns red at the critical limit', () => {

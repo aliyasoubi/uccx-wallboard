@@ -51,15 +51,10 @@
   line-height: 1.2;
 }
 
+// Quiet, because it only says what the card is about. Color and boxes are for numbers.
 .panel-icon {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--size-panel-head);
-  height: var(--size-panel-head);
-  border-radius: var(--radius-sm);
-  background: var(--color-status-accent-bg);
-  color: var(--color-status-accent);
+  color: var(--color-text-secondary);
 }
 
 // The ellipsis has to be on the text's own element. On the flex row above it,

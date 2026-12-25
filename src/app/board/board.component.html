@@ -1,4 +1,4 @@
-<app-header [title]="config().title" />
+<app-header [title]="config().title" [logo]="config().brand.logo" />
 
 <main class="columns" [style.--column-widths]="columnWidths()">
   @for (column of columns(); track $index) {

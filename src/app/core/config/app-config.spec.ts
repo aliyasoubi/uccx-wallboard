@@ -22,6 +22,7 @@ describe('parseConfig', () => {
     const config = parseConfig(
       {
         title: 'Our Wallboard',
+        brand: { logo: 'assets/ours.svg', color: '#7c3aed' },
         apiBaseUrl: 'https://bff.example.com/api',
         pollIntervalMs: 5000,
         thresholds: { slaPercent: { warning: 90, critical: 70 } },
@@ -31,6 +32,7 @@ describe('parseConfig', () => {
       report,
     );
     expect(config.title).toBe('Our Wallboard');
+    expect(config.brand).toEqual({ logo: 'assets/ours.svg', color: '#7c3aed' });
     expect(config.apiBaseUrl).toBe('https://bff.example.com/api');
     expect(config.pollIntervalMs).toBe(5000);
     expect(config.thresholds).toEqual({
@@ -107,13 +109,33 @@ describe('toConfigFile', () => {
   it('writes a file that gives the same config again', () => {
     const config = parseConfig(dotone, fail);
     config.thresholds = { ...config.thresholds, csatScore: { warning: 4.5, critical: 4 } };
-    config.modules = { ...config.modules, queues: { title: 'Lines', fields: ['sla', 'ready'] } };
+    config.brand = { logo: 'assets/ours.svg', color: '#7c3aed' };
+    const { queues } = config.modules;
+    const labels = { ...queues.labels, 'talk-time': 'Handle time' };
+    config.modules = {
+      ...config.modules,
+      queues: { title: 'Lines', fields: ['sla', 'ready'], labels },
+    };
     expect(throughAFile(toConfigFile(config))).toEqual(config);
   });
 
   it('leaves out limits and modules that are as usual', () => {
     const file = JSON.parse(JSON.stringify(toConfigFile(DEFAULT_CONFIG)));
     expect(Object.keys(file)).toEqual(['title', 'apiBaseUrl', 'pollIntervalMs', 'board']);
+  });
+
+  it('writes only the names that a company changed', () => {
+    const { kpi } = DEFAULT_CONFIG.modules;
+    const write = (labels: Partial<typeof kpi.labels>) => {
+      const modules = {
+        ...DEFAULT_CONFIG.modules,
+        kpi: { ...kpi, labels: { ...kpi.labels, ...labels } },
+      };
+      return JSON.parse(JSON.stringify(toConfigFile({ ...DEFAULT_CONFIG, modules }))).modules;
+    };
+    expect(write({ aht: 'Speed' })).toEqual({ kpi: { labels: { aht: 'Speed' } } });
+    // Cleared in the editor.
+    expect(write({ aht: ' ' })).toBeUndefined();
   });
 
   it('gives back the file of DotOne', () => {

@@ -1,6 +1,6 @@
 <header>
   <h1>Board editor</h1>
-  <a class="button" href="./">Back to the board</a>
+  <a class="button" [href]="boardAddress">Back to the board</a>
   <label class="button">
     Open a config.json
     <input type="file" accept=".json,application/json" #input (change)="open(input)" />
@@ -10,8 +10,8 @@
     Download config.json
   </button>
   <p class="hint">
-    Your changes show here only. To use them, put the downloaded file in place of assets/config.json
-    on the server and refresh the board.
+    Your changes show here only. To use them, put the downloaded file in place of {{ path }} on the
+    server. Every screen with this board follows within a minute.
   </p>
 </header>
 
@@ -52,6 +52,11 @@
           />
         </label>
       </div>
+    </section>
+
+    <section aria-labelledby="look">
+      <h2 id="look">Logo and color</h2>
+      <app-brand-form [brand]="draft().brand" (brandChange)="setBrand($event)" />
     </section>
   </div>
 

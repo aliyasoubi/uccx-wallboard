@@ -21,6 +21,8 @@ describe('CsatComponent', () => {
 
   it('shows a good score', () => {
     expect(show().severity()).toBe('normal');
+    // The same green as a good SLA beside it.
+    expect(show().colorVar()).toBe('var(--color-status-normal)');
     expect(fixture.nativeElement.textContent).toContain('4.6');
   });
 

@@ -35,6 +35,15 @@ input {
   font-size: var(--font-size-label);
 }
 
+// Hidden, but still reached with the keyboard. Its label is the button.
+[type='file'] {
+  position: absolute;
+  width: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
 :focus-visible,
 .button:focus-within {
   outline: calc(2 * var(--border-width)) solid var(--color-status-accent);

@@ -3,7 +3,12 @@ dd {
   margin: 0;
 }
 
+// A company can choose a long name. It is the name that gives way then, never the value.
 .stat-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-label);
   line-height: 1.2;
   color: var(--color-text-secondary);
@@ -70,15 +75,12 @@ dd {
   &:last-child {
     border-bottom: none;
   }
-
-  .stat-label {
-    flex: none;
-  }
 }
 
 // Sized to the card (cqi), not the screen: with two queues there is room for
 // large numbers, with four or five the same rows still have to fit.
 .stat-value {
+  flex: none;
   font-family: var(--font-family-number);
   font-size: clamp(var(--font-size-body), 8.5cqi, 1.5rem);
   font-weight: 600;

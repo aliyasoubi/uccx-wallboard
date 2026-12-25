@@ -21,14 +21,12 @@
   color: var(--color-text-primary);
 }
 
-.title-icon {
-  display: grid;
-  place-items: center;
-  width: 1.5em;
+// Some logos are square and some are wide.
+.logo {
+  flex: none;
   height: 1.5em;
-  border-radius: var(--radius-sm);
-  background: var(--color-status-accent-bg);
-  color: var(--color-status-accent);
+  max-width: 8em;
+  object-fit: contain;
 }
 
 .datetime {

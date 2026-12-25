@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AppConfigService } from '../core/config/app-config.service';
+import { readableOnCard } from '../core/config/brand';
 import { moduleInfo, ModuleName } from '../core/config/modules';
 import { ResourceStatus } from '../core/policies/freshness.policy';
 import { BoardStore } from '../core/state/board-store.service';
@@ -39,12 +40,14 @@ import { HeaderComponent } from './header/header.component';
   ],
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
+  host: { class: 'own-accent', '[style.--color-status-accent]': 'accent()' },
 })
 export class BoardComponent {
   protected readonly store = inject(BoardStore);
   protected readonly config = inject(AppConfigService).config;
 
   protected readonly data = this.store.data;
+  protected readonly accent = computed(() => readableOnCard(this.config().brand.color));
   protected readonly settings = computed(() => this.config().modules);
   protected readonly columns = computed(() => this.config().board.columns);
   protected readonly columnWidths = computed(() =>

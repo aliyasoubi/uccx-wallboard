@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { settingsOf } from '../../testing';
 import { AgentOfMonth } from '../../core/models';
 import { AgentOfMonthComponent } from './agent-of-month.component';
 
@@ -49,7 +50,10 @@ describe('AgentOfMonthComponent', () => {
   });
 
   it('leaves a title alone that the company wrote', () => {
-    fixture.componentRef.setInput('settings', { title: 'Our heroes', fields: [] });
+    fixture.componentRef.setInput(
+      'settings',
+      settingsOf('agent-of-month', { title: 'Our heroes' }),
+    );
     show(winner(1), winner(2));
     expect(texts('h2')).toEqual(['Our heroes']);
   });

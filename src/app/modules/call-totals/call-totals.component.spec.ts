@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { boardData } from '../../testing';
+import { boardData, settingsOf } from '../../testing';
 import { CallTotalsComponent } from './call-totals.component';
 
 describe('CallTotalsComponent', () => {
@@ -23,7 +23,7 @@ describe('CallTotalsComponent', () => {
   });
 
   it('shows only what a company chose', () => {
-    const settings = { title: 'Totals', fields: ['talk-out'] };
+    const settings = settingsOf('call-totals', { fields: ['talk-out'] });
     expect(tiles({ callTotals: boardData.callTotals, settings })).toEqual([['Talk out', '1,401h']]);
   });
 

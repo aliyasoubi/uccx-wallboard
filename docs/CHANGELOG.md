@@ -1049,3 +1049,24 @@ DotOne's are identical at four screen sizes, with 5 and with 30 agents.
    leftovers and the RTL rule, the `notReadyRatio` limit, the lowest agent's calls per
    direction, addresses in the environment files, and code that was commented out. It is
    all in the history of this repository.
+
+## Pass 25 — One website for all boards, company branding, and a new logo
+
+1. **The address chooses the board**: `/?board=dotone` reads
+   `assets/boards/dotone/config.json`. `npm run release` builds one website with the
+   boards of all companies; `npm run release -- dotone` still builds one for a single
+   company.
+2. **Screens update themselves.** Each reads its settings again every minute, past the
+   browser's cache, and takes over a change without a reload.
+3. **Logo and color of a company** in `config.json` and in the editor. Colors that already
+   mean something on the board are refused, and dark ones are made readable.
+4. **Other names for fields** (`labels`), and arrows in the editor to change their order. A
+   long name is shortened, never the value beside it. "AVG Talk Time" can be renamed now,
+   but what the backend means by it is still open (`docs/ARCHITECTURE.md` §10).
+5. **A logo and favicon of our own.** The old favicon was black on transparent, and
+   invisible on a dark browser tab. The shared page and the default settings no longer
+   carry the name of one company.
+6. **Calmer cards.** Card icons lost their blue box, a good CSAT is green like a good SLA,
+   and Talk in and Talk out have different icons.
+7. **Fixed on the way**: the best agent of the day was saved under one name for the whole
+   website, so one company's agent could have shown on another company's board.

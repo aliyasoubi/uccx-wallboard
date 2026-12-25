@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TopAgentsComponent } from './top-agents.component';
-import { buildAgent as agent } from '../../testing';
+import { buildAgent as agent, settingsOf } from '../../testing';
 
 const buildAgent = (id: string, name: string, inboundCalls: number, outboundCalls: number) =>
   agent({ id, name, inboundCalls, outboundCalls });
@@ -15,7 +15,7 @@ describe('TopAgentsComponent', () => {
   });
 
   it('leaves out a direction that a company does not use', () => {
-    fixture.componentRef.setInput('settings', { title: 'Best today', fields: ['inbound'] });
+    fixture.componentRef.setInput('settings', settingsOf('top-agents', { fields: ['inbound'] }));
     fixture.detectChanges();
     expect(fixture.debugElement.query(By.css('app-top-inbound-agent'))).not.toBeNull();
     expect(fixture.debugElement.query(By.css('app-top-outbound-agent'))).toBeNull();

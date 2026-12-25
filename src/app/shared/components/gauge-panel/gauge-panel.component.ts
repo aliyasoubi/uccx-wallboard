@@ -25,7 +25,6 @@ export class GaugePanelComponent {
   readonly thresholds = input.required<Thresholds>();
   /** What each severity is called for this metric, e.g. critical: 'Breached'. */
   readonly severityLabels = input.required<Record<Severity, string>>();
-  readonly normalColorVar = input<string>(SEVERITY_VISUALS.normal.colorVar);
   readonly status = input<ResourceStatus>(FRESH_STATUS);
 
   // Requires a real number, not merely non-null: a missing reading has to show
@@ -54,10 +53,7 @@ export class GaugePanelComponent {
     this.hasData() ? SEVERITY_VISUALS[this.severity()].icon : '',
   );
 
-  readonly colorVar = computed(() => {
-    if (!this.hasData()) return 'var(--color-text-muted)';
-    return this.severity() === 'normal'
-      ? this.normalColorVar()
-      : SEVERITY_VISUALS[this.severity()].colorVar;
-  });
+  readonly colorVar = computed(() =>
+    this.hasData() ? SEVERITY_VISUALS[this.severity()].colorVar : 'var(--color-text-muted)',
+  );
 }

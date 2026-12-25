@@ -18,7 +18,11 @@ describe('EditorComponent', () => {
       providers: [
         {
           provide: AppConfigService,
-          useValue: { config, preview: (value: AppConfig) => config.set(value) },
+          useValue: {
+            config,
+            path: 'assets/boards/dotone/config.json',
+            preview: (value: AppConfig) => config.set(value),
+          },
         },
         {
           provide: DATA_SOURCE,
@@ -67,6 +71,27 @@ describe('EditorComponent', () => {
       'Our Wallboard',
     );
     expect(editor.changed()).toBeTrue();
+  });
+
+  it('says which file to replace', () => {
+    expect(text()).toContain('in place of assets/boards/dotone/config.json');
+  });
+
+  it('shows another color on the board, and refuses one that means something', () => {
+    const pick = (color: string) => {
+      const input = fixture.nativeElement.querySelector('[type="color"]');
+      input.value = color;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    pick('#a78bfa');
+    expect(config().brand.color).toBe('#a78bfa');
+    expect(downloadButton().disabled).toBeFalse();
+
+    pick('#d22630');
+    expect(text()).toContain('brand.color #d22630 looks like the green, amber, red or gray');
+    expect(config().brand.color).toBe('#5b8def');
+    expect(downloadButton().disabled).toBeTrue();
   });
 
   it('keeps the keyboard out of the preview', () => {

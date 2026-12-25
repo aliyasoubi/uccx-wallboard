@@ -1,8 +1,15 @@
 # Configuration
 
-Everything that can differ between companies is in one file, `assets/config.json`.
-The board reads it on every page load, so a change needs an edit and a refresh, not
-a new build.
+Everything that can differ between companies is in one file for each board. The address
+says which one:
+
+| Address        | Settings                         |
+| -------------- | -------------------------------- |
+| `/`            | `assets/config.json`             |
+| `/?board=acme` | `assets/boards/acme/config.json` |
+
+A change needs no new build and no refresh: every screen reads its file again once a
+minute. Only a new release of the board itself needs a refresh of the screens.
 
 A mistake in the file never blanks the board. It costs only the value it is in, and
 the browser console says what was wrong.
@@ -12,6 +19,7 @@ the browser console says what was wrong.
 ```json
 {
   "title": "Company A Wallboard",
+  "brand": { "logo": "assets/boards/company-a/logo.svg", "color": "#7c3aed" },
   "apiBaseUrl": "/api/v1/wallboard",
   "pollIntervalMs": 3000,
   "thresholds": {
@@ -24,7 +32,11 @@ the browser console says what was wrong.
     ]
   },
   "modules": {
-    "kpi": { "title": "Today", "fields": ["awd", "aht"] }
+    "kpi": {
+      "title": "Today",
+      "fields": ["awd", "aht"],
+      "labels": { "awd": "Average wait" }
+    }
   }
 }
 ```
@@ -34,11 +46,21 @@ Leave out what should be as usual.
 | Setting          | Meaning                                                                                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`          | At the top of the board and in the browser tab                                                                                                 |
+| `brand`          | The company's `logo` and `color`, see below                                                                                                    |
 | `apiBaseUrl`     | Where the backend is. On another server, also see §5                                                                                           |
 | `pollIntervalMs` | Time between two updates, at least 500. Each update is one request for each kind of data on the board, so many boards with a low number add up |
 | `thresholds`     | From where a number is amber (`warning`) or red (`critical`). The names and defaults are in `core/policies/status-thresholds.policy.ts`        |
 | `board`          | Which modules show, and where                                                                                                                  |
-| `modules`        | For each module: its `title`, and its `fields` in the order they show                                                                          |
+| `modules`        | For each module: its `title`, its `fields` in the order they show, and `labels` with other names for them                                      |
+
+**The logo** is the address of a picture, or the picture itself, which is what the board
+editor writes. The board is dark, so use the light version of a logo. When it can't be
+loaded, the usual one shows.
+
+**The color** takes the place of the blue, everywhere on the board. It is made lighter
+when it is too dark to read on a card. Green, amber, red and gray are refused, because
+they already mean something: a company with a red logo keeps the blue numbers, and its
+logo shows in red.
 
 **Columns** go left to right, and `width` is relative: 1.6 is 1.6 times as wide as 1.
 **Rows** go top to bottom. A row is one module, or a list of modules side by side.
@@ -58,36 +80,51 @@ requested.
 | `queues`         | One card for each queue, headed by its name   | `in-queue`, `current-wait`, `inbound`, `handled`, `abandons`, `longest-wait`, `talk-time`, `ready`, `sla` | Fills the gap |
 | `agent-summary`  | The agent list                                |                                                                                                           | Fills the gap |
 
+In a queue's card, `in-queue` and `current-wait` are always the two large numbers at the
+top, wherever they are in the list.
+
 **Give every column a module that fills the gap**, or it ends in empty space.
 `queues` has the most to show, so give it a tall row.
 
 ## 2. The board editor
 
-Add `#editor` to the address of a board, for example http://localhost:4200/#editor.
+Add `#editor` to the address of a board, for example http://localhost:4200/#editor or
+http://localhost:4200/?board=dotone#editor.
 
 1. It starts with the settings of that board. To change another company's board, use
    **Open a config.json**.
-2. Drag modules to their places. Click one to change its title, fields and limits.
-   Its arrow buttons move it without dragging.
+2. Drag modules to their places. Click one to change its title, its fields with their
+   names and order, and its limits. Its arrow buttons move it without dragging.
 3. Look at the preview in both sizes. It is the real board, so what is cut off there
    is cut off on the wall.
 4. **Download config.json** and put it in `companies/<name>/` (then run
-   `npm run format`), or in place of `assets/config.json` on the server.
+   `npm run format`), or in place of the file on the server that the editor names.
 
 Nothing changes on any wall until step 4, so the editor needs no login. It is made
 for a computer, not a phone.
 
-## 3. One release for each company
+## 3. Releases
 
 ```bash
-npm run release -- dotone
+npm run release              # one website with the boards of all companies
+npm run release -- dotone    # a website for one company, on its own server
 ```
 
-This builds `dist/dotone/browser`, with `companies/dotone/config.json` as its
-settings. Copy the content to the web server of that company. Check `apiBaseUrl`
-first.
+The first builds `dist/all/browser`. Copy it to one web server, and point each screen to
+its own address, such as `/?board=dotone`. The second builds `dist/dotone/browser`, where
+that board is also at `/`, and which holds nothing about other companies.
 
-For a new company, add a folder in `companies/` with its `config.json`, and one line
+**On a shared website:**
+
+- Give each company its own `apiBaseUrl`, such as `/api/dotone`. With the same one, they
+  all show the same numbers.
+- **The name in the address is not a password.** Who can open the website can open every
+  board on it. Keep companies apart in the backend or the web server, or give each its
+  own website.
+
+For a new company, add a folder in `companies/` with its `config.json` and, if it is a
+file, its logo. Use letters, digits, `-` and `_` in the name. `npm start` shows it at
+`/?board=<name>`. Then add one line
 for it at the end of `core/config/app-config.spec.ts`. The tests then fail on a
 misspelled setting. **Don't make a branch for a company:** every fix would have to be
 repeated on it.

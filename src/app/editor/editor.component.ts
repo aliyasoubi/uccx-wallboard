@@ -8,7 +8,9 @@ import {
 } from '@angular/core';
 import { AppConfig, parseConfig, toConfigFile } from '../core/config/app-config';
 import { AppConfigService } from '../core/config/app-config.service';
+import { Brand } from '../core/config/brand';
 import { moduleInfo, ModuleName } from '../core/config/modules';
+import { BrandFormComponent } from './brand-form/brand-form.component';
 import { LayoutEditorComponent } from './layout/layout-editor.component';
 import { ModuleFormComponent } from './module-form/module-form.component';
 import { PreviewComponent } from './preview/preview.component';
@@ -19,7 +21,7 @@ import { PreviewComponent } from './preview/preview.component';
 @Component({
   selector: 'app-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LayoutEditorComponent, ModuleFormComponent, PreviewComponent],
+  imports: [BrandFormComponent, LayoutEditorComponent, ModuleFormComponent, PreviewComponent],
   templateUrl: './editor.component.html',
   styleUrls: ['./controls.scss', './editor.component.scss'],
   host: { '(window:beforeunload)': 'warnAboutChanges($event)' },
@@ -27,6 +29,11 @@ import { PreviewComponent } from './preview/preview.component';
 export class EditorComponent {
   private readonly appConfig = inject(AppConfigService);
   private readonly original = this.appConfig.config();
+
+  /** The file on the server that a download has to replace. */
+  protected readonly path = this.appConfig.path;
+  /** The same address without #editor. It keeps the name of the board. */
+  protected readonly boardAddress = location.pathname + location.search;
 
   readonly draft = signal<AppConfig>(this.original);
   readonly selected = signal<ModuleName | undefined>(undefined);
@@ -55,6 +62,10 @@ export class EditorComponent {
 
   protected change(changes: Partial<AppConfig>): void {
     this.draft.update((draft) => ({ ...draft, ...changes }));
+  }
+
+  protected setBrand(brand: Brand): void {
+    this.change({ brand });
   }
 
   protected setText(key: 'title' | 'apiBaseUrl', { target }: Event): void {

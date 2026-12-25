@@ -30,13 +30,42 @@
 @if (fields().length > 0) {
   <fieldset>
     <legend>Shows</legend>
-    @for (field of fields(); track field.name) {
-      <label class="check">
-        <input type="checkbox" [checked]="field.shown" (change)="toggle(field.name)" />
-        {{ field.label }}
-      </label>
-    }
-    <p class="hint">To move one to the end, untick it and tick it again.</p>
+    <ul class="fields">
+      @for (field of fields(); track field.name) {
+        <li>
+          <input
+            type="checkbox"
+            [attr.aria-label]="'Show ' + field.usualLabel"
+            [checked]="field.shown"
+            (change)="toggle(field.name, $event)"
+          />
+          <input
+            type="text"
+            [attr.aria-label]="'Name of ' + field.usualLabel"
+            [placeholder]="field.usualLabel"
+            [value]="field.label"
+            (input)="setLabel(field.name, $event)"
+          />
+          @if (field.shown) {
+            <button
+              type="button"
+              [attr.aria-label]="'Move ' + field.usualLabel + ' up'"
+              (click)="moveField(field.name, -1, $event)"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              [attr.aria-label]="'Move ' + field.usualLabel + ' down'"
+              (click)="moveField(field.name, 1, $event)"
+            >
+              ↓
+            </button>
+          }
+        </li>
+      }
+    </ul>
+    <p class="hint">Type another name to change it. An empty one goes back to the usual name.</p>
   </fieldset>
 }
 

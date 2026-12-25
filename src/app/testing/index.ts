@@ -1,6 +1,7 @@
 import { signal, WritableSignal } from '@angular/core';
 import { AppConfig, DEFAULT_CONFIG } from '../core/config/app-config';
 import { AppConfigService } from '../core/config/app-config.service';
+import { AllModuleSettings, DEFAULT_MODULE_SETTINGS, ModuleName } from '../core/config/modules';
 import { BoardData } from '../core/data-access/resources';
 import { Agent, AgentStatus, CallSummary, Queue, ServiceMetrics } from '../core/models';
 import { StatusThresholds } from '../core/policies/status-thresholds.policy';
@@ -18,6 +19,14 @@ export function provideConfig(config = testConfig()) {
 /** The default settings, except for these limits. */
 export function provideLimits(limits: Partial<StatusThresholds>) {
   return provideConfig(testConfig({ thresholds: { ...DEFAULT_CONFIG.thresholds, ...limits } }));
+}
+
+/** The default settings of a module, except for these. */
+export function settingsOf<N extends ModuleName>(
+  name: N,
+  changes: Partial<AllModuleSettings[N]> = {},
+): AllModuleSettings[N] {
+  return { ...DEFAULT_MODULE_SETTINGS[name], ...changes };
 }
 
 export const callSummary: CallSummary = {

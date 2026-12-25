@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { AppConfigService } from '../../core/config/app-config.service';
-import { DEFAULT_MODULE_SETTINGS, FieldOf, MODULES } from '../../core/config/modules';
+import { DEFAULT_MODULE_SETTINGS, FieldOf } from '../../core/config/modules';
 import { Queue, Severity } from '../../core/models';
 import { FRESH_STATUS, ResourceStatus } from '../../core/policies/freshness.policy';
 import {
@@ -57,7 +57,7 @@ export class QueueCardComponent {
   readonly stats = computed(() =>
     this.settings().fields.map((field): Stat => ({
       field,
-      label: MODULES.queues.fields[field],
+      label: this.settings().labels[field],
       ...this.read(field),
     })),
   );

@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { settingsOf } from '../../testing';
 import { AgentStateComponent } from './agent-state.component';
 
 describe('AgentStateComponent', () => {
   it('shows how many agents are in each state, under the configured title', () => {
     const fixture = TestBed.createComponent(AgentStateComponent);
-    fixture.componentRef.setInput('settings', { title: 'Team now', fields: [] });
+    fixture.componentRef.setInput('settings', settingsOf('agent-state', { title: 'Team now' }));
     fixture.componentRef.setInput('summary', { total: 9, ready: 4, talking: 1, notReady: 4 });
     fixture.detectChanges();
     const text = (selector: string) =>

@@ -39,22 +39,12 @@
   --color-status-critical: #e5636b;
   --color-status-critical-bg: rgba(229, 99, 107, 0.12);
   --color-status-accent: #5b8def;
-  // Fainter than its siblings: at 0.12 accent text on it is 4.29:1, under the
-  // 4.5:1 minimum for small text. At 0.08 it is 4.56:1.
-  --color-status-accent-bg: rgba(91, 141, 239, 0.08);
   // For states that are neither good nor bad (an agent who is Not Ready).
   // Checked against --color-status-normal and --color-status-accent, which it
   // sits beside in the Agent State donut: distinguishable from both, including
   // with color-blind vision, and 4.89:1 as text on --color-surface-2.
   --color-status-neutral: #9b9fa5;
   --color-status-neutral-bg: rgba(155, 159, 165, 0.14);
-
-  // Call direction is an identity, not a state, so it must not borrow a
-  // severity color (Outbound used to be warning amber). It is blue against
-  // gray because no extra hue is clearly different from both the accent blue
-  // and critical red; the arrow icon and the label do the real work.
-  --color-direction-inbound: var(--color-status-accent);
-  --color-direction-outbound: var(--color-status-neutral);
 
   // Every length below is in rem so that it scales with the screen; see the
   // root font size in _typography.scss.
@@ -92,6 +82,24 @@
   --motion-pulse: 900ms;
   --motion-easing: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+// Made from the accent. Set on the board as well, because a company's color takes the
+// place of the accent there (core/config/brand.ts), and a value that uses var() is
+// worked out where it is set. A class, because the board's element has two names: it is
+// <app-root> on a wall and <app-board> in the editor.
+:root,
+.own-accent {
+  // Fainter than its siblings: at 12% accent text on it is 4.29:1, under the
+  // 4.5:1 minimum for small text. At 8% it is 4.56:1.
+  --color-status-accent-bg: color-mix(in srgb, var(--color-status-accent) 8%, transparent);
+
+  // Call direction is an identity, not a state, so it must not borrow a
+  // severity color (Outbound used to be warning amber). It is blue against
+  // gray because no extra hue is clearly different from both the accent blue
+  // and critical red; the arrow icon and the label do the real work.
+  --color-direction-inbound: var(--color-status-accent);
+  --color-direction-outbound: var(--color-status-neutral);
 }
 
 @media (prefers-reduced-motion: reduce) {

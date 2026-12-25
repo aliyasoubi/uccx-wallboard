@@ -129,7 +129,10 @@ export function moduleInfo(name: ModuleName): ModuleInfo {
 /** What a company can change inside a module. */
 export interface ModuleSettings<Field extends string = string> {
   title: string;
+  /** What shows, in this order. */
   fields: readonly Field[];
+  /** What each field is called, also the ones that don't show. */
+  labels: Readonly<Record<Field, string>>;
 }
 
 export type AllModuleSettings = { [N in ModuleName]: ModuleSettings<FieldOf<N>> };
@@ -142,7 +145,11 @@ function forEachModule(settings: (name: ModuleName) => ModuleSettings): AllModul
 
 export const DEFAULT_MODULE_SETTINGS = forEachModule((name) => {
   const { title, fields, optional = [] } = moduleInfo(name);
-  return { title, fields: Object.keys(fields).filter((field) => !optional.includes(field)) };
+  return {
+    title,
+    fields: Object.keys(fields).filter((field) => !optional.includes(field)),
+    labels: fields,
+  };
 });
 
 /** The "modules" block of a config file. */
@@ -153,10 +160,11 @@ export function parseModuleSettings(raw: unknown, report: Report): AllModuleSett
   return forEachModule((name) => {
     const path = `modules.${name}`;
     const settings = toObject(modules[name], path, report);
-    reportUnknown(settings, ['title', 'fields'], `${path}.`, report);
+    reportUnknown(settings, ['title', 'fields', 'labels'], `${path}.`, report);
     return {
       title: parseTitle(settings['title'], DEFAULT_MODULE_SETTINGS[name].title, path, report),
       fields: parseFields(name, settings['fields'], report),
+      labels: parseLabels(name, settings['labels'], report),
     };
   });
 }
@@ -183,4 +191,20 @@ function parseFields(name: ModuleName, raw: unknown, report: Report): readonly s
     );
   }
   return fields.length > 0 ? fields : fallback;
+}
+
+function parseLabels(name: ModuleName, raw: unknown, report: Report): Record<string, string> {
+  const usual = moduleInfo(name).fields;
+  const path = `modules.${name}.labels`;
+  const labels = toObject(raw, path, report);
+  reportUnknown(labels, Object.keys(usual), `${path}.`, report);
+
+  return Object.fromEntries(
+    Object.entries(usual).map(([field, label]) => {
+      const wanted = labels[field];
+      if (typeof wanted === 'string' && wanted.trim()) return [field, wanted.trim()];
+      if (wanted !== undefined) report(`${path}.${field} has to be text, so "${label}" is used`);
+      return [field, label];
+    }),
+  );
 }

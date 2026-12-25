@@ -20,7 +20,11 @@ describe('parseModuleSettings', () => {
       { kpi: { title: ' Today ', fields: ['calls-in-queue', 'awd'] } },
       report,
     );
-    expect(settings.kpi).toEqual({ title: 'Today', fields: ['calls-in-queue', 'awd'] });
+    expect(settings.kpi).toEqual({
+      title: 'Today',
+      fields: ['calls-in-queue', 'awd'],
+      labels: DEFAULT_MODULE_SETTINGS.kpi.labels,
+    });
     expect(settings.sla).toEqual(DEFAULT_MODULE_SETTINGS.sla);
     expect(report).not.toHaveBeenCalled();
   });
@@ -44,6 +48,19 @@ describe('parseModuleSettings', () => {
       expect(report).toHaveBeenCalledTimes(1);
     });
   }
+
+  it('takes other names for fields, and keeps the usual name of the rest', () => {
+    const { kpi } = parseModuleSettings({ kpi: { labels: { aht: ' Speed ' } } }, report);
+    expect(kpi.labels).toEqual({ ...DEFAULT_MODULE_SETTINGS.kpi.labels, aht: 'Speed' });
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('uses the usual name for one that is no text, and says so', () => {
+    const labels = { aht: 5, awd: ' ', ahtt: 'Speed' };
+    expect(parseModuleSettings({ kpi: { labels } }, report)).toEqual(DEFAULT_MODULE_SETTINGS);
+    expect(report).toHaveBeenCalledTimes(3);
+    expect(report.calls.first().args[0]).toContain('modules.kpi.labels.ahtt is not known');
+  });
 
   it('says so when a module or a setting is misspelled', () => {
     parseModuleSettings({ kpis: {}, constructor: {}, kpi: { feilds: ['awd'] } }, report);

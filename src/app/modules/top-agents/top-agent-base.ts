@@ -1,4 +1,5 @@
-import { Directive, effect, input, signal } from '@angular/core';
+import { Directive, effect, inject, input, signal } from '@angular/core';
+import { BOARD_NAME } from '../../core/config/board-name';
 import { Agent } from '../../core/models';
 import { TopAgent, TopAgentTracker } from './top-agent-tracker';
 
@@ -23,12 +24,13 @@ export abstract class TopAgentBase {
   private readonly _top = signal<TopAgent | null>(null);
   readonly top = this._top.asReadonly();
 
+  private readonly boardName = inject(BOARD_NAME);
   private tracker?: TopAgentTracker;
 
   constructor() {
     effect(() => {
       // Not in the constructor, where a subclass's storageKey is not set yet.
-      this.tracker ??= new TopAgentTracker(this.storageKey);
+      this.tracker ??= new TopAgentTracker(this.keyOfThisBoard());
       const calls = this.agents().map((agent) => ({
         id: agent.id,
         name: agent.name,
@@ -36,5 +38,11 @@ export abstract class TopAgentBase {
       }));
       this._top.set(this.tracker.evaluate(calls));
     });
+  }
+
+  // The browser keeps one storage for the whole website, and the best agent of one
+  // company must not show up on the board of another.
+  private keyOfThisBoard(): string {
+    return this.boardName ? `${this.storageKey}:${this.boardName}` : this.storageKey;
   }
 }

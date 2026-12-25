@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { DEFAULT_MODULE_SETTINGS, MODULES } from '../../core/config/modules';
+import { DEFAULT_MODULE_SETTINGS } from '../../core/config/modules';
 import { Agent } from '../../core/models';
 import { FRESH_STATUS, ResourceStatus } from '../../core/policies/freshness.policy';
 import { PanelComponent } from '../../shared/components';
@@ -19,6 +19,4 @@ export class TopAgentsComponent {
   readonly settings = input(DEFAULT_MODULE_SETTINGS['top-agents']);
   readonly agents = input<Agent[]>([]);
   readonly status = input<ResourceStatus>(FRESH_STATUS);
-
-  protected readonly labels = MODULES['top-agents'].fields;
 }

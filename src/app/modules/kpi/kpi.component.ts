@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { AppConfigService } from '../../core/config/app-config.service';
-import { DEFAULT_MODULE_SETTINGS, FieldOf, MODULES } from '../../core/config/modules';
+import { DEFAULT_MODULE_SETTINGS, FieldOf } from '../../core/config/modules';
 import { CallSummary, ServiceMetrics } from '../../core/models';
 import { FRESH_STATUS, ResourceStatus } from '../../core/policies/freshness.policy';
 import { getInverseSeverity, getSeverity } from '../../core/policies/status-thresholds.policy';
@@ -33,7 +33,7 @@ export class KpiComponent {
 
   readonly tiles = computed(() =>
     this.settings().fields.map((field): Tile => ({
-      label: MODULES.kpi.fields[field],
+      label: this.settings().labels[field],
       ...this.measure(field),
     })),
   );

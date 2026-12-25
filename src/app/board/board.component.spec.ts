@@ -4,7 +4,7 @@ import { AppConfig, DEFAULT_CONFIG } from '../core/config/app-config';
 import { Board } from '../core/config/board';
 import { ConnectionState, DATA_SOURCE } from '../core/data-access/data-source.token';
 import { ResourceKey, Snapshot } from '../core/data-access/resources';
-import { boardData, provideConfig, testConfig } from '../testing';
+import { boardData, provideConfig, settingsOf, testConfig } from '../testing';
 import { BoardComponent } from './board.component';
 
 describe('BoardComponent', () => {
@@ -92,6 +92,35 @@ describe('BoardComponent', () => {
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Our Wallboard');
   });
 
+  // Whatever the board's element is called: on a wall it is <app-root>, and there the
+  // color once reached only half of the board.
+  it('has the logo and the color of the company, also in what is made from the color', () => {
+    const board: HTMLElement = fixture.nativeElement;
+    const colorOf = (token: string) => {
+      const probe = document.createElement('i');
+      probe.style.color = `var(${token})`;
+      board.append(probe);
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    };
+    const show = () => {
+      fixture.detectChanges();
+      return {
+        accent: colorOf('--color-status-accent'),
+        inbound: colorOf('--color-direction-inbound'),
+        logo: board.querySelector('.logo')!.getAttribute('src'),
+      };
+    };
+    const blue = 'rgb(91, 141, 239)';
+    expect(show()).toEqual({ accent: blue, inbound: blue, logo: DEFAULT_CONFIG.brand.logo });
+
+    const logo = 'data:image/png;base64,AAAA';
+    configure({ brand: { logo, color: '#a78bfa' } });
+    const violet = 'rgb(167, 139, 250)';
+    expect(show()).toEqual({ accent: violet, inbound: violet, logo });
+  });
+
   it('draws the default board', () => {
     poll();
     const columns = [...fixture.nativeElement.querySelectorAll('.column')];
@@ -115,7 +144,12 @@ describe('BoardComponent', () => {
 
   it('draws a module with the title and the fields that a company chose', () => {
     show([{ width: 1, rows: [['call-totals'], ['kpi']] }]);
-    configure({ modules: { ...DEFAULT_CONFIG.modules, kpi: { title: 'Speed', fields: ['aht'] } } });
+    configure({
+      modules: {
+        ...DEFAULT_CONFIG.modules,
+        kpi: settingsOf('kpi', { title: 'Speed', fields: ['aht'] }),
+      },
+    });
     poll();
     expect(headings()).toEqual(['Total Calls', 'Speed']);
     const labels = [...fixture.nativeElement.querySelectorAll('app-kpi .label')];

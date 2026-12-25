@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { AppConfigService } from '../../core/config/app-config.service';
-import { DEFAULT_MODULE_SETTINGS, FieldOf, MODULES } from '../../core/config/modules';
+import { DEFAULT_MODULE_SETTINGS, FieldOf } from '../../core/config/modules';
 import { CallSummary } from '../../core/models';
 import { FRESH_STATUS, ResourceStatus } from '../../core/policies/freshness.policy';
 import { getRatioSeverity } from '../../core/policies/status-thresholds.policy';
@@ -31,7 +31,7 @@ export class CallsSummaryComponent {
   readonly tiles = computed(() => this.settings().fields.map((field) => this.tile(field)));
 
   private tile(field: FieldOf<'calls-summary'>): Tile {
-    const label = MODULES['calls-summary'].fields[field];
+    const label = this.settings().labels[field];
     const calls = this.callSummary();
     switch (field) {
       case 'incoming':

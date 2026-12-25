@@ -15,6 +15,21 @@ describe('HeaderComponent', () => {
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Our Wallboard');
   });
 
+  it('shows the logo, or the usual one when it cannot be loaded', () => {
+    const logo = (): HTMLImageElement => fixture.nativeElement.querySelector('.logo');
+    const show = (address: string) => {
+      fixture.componentRef.setInput('logo', address);
+      fixture.detectChanges();
+    };
+    show('data:image/png;base64,broken');
+    logo().dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(logo().getAttribute('src')).toBe('assets/logo.svg');
+
+    show('data:image/png;base64,works');
+    expect(logo().getAttribute('src')).toBe('data:image/png;base64,works');
+  });
+
   it('advances the displayed clock every second', () => {
     // jasmine.clock() fakes both timers AND Date together (via mockDate),
     // unlike Angular's fakeAsync/tick() which only fakes timer scheduling —

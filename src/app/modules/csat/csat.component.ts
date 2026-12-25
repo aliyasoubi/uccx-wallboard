@@ -12,7 +12,6 @@ import { GaugePanelComponent } from '../../shared/components';
   template: `
     <app-gauge-panel
       icon="ti-mood-smile"
-      normalColorVar="var(--color-status-accent)"
       [max]="5"
       [heading]="settings().title"
       [value]="serviceMetrics()?.csatScore"

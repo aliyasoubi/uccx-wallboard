@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { callSummary, provideConfig, provideLimits } from '../../testing';
+import { callSummary, provideConfig, provideLimits, settingsOf } from '../../testing';
 import { CallsSummaryComponent } from './calls-summary.component';
 
 describe('CallsSummaryComponent', () => {
@@ -33,7 +33,10 @@ describe('CallsSummaryComponent', () => {
   });
 
   it('shows only what a company chose', () => {
-    fixture.componentRef.setInput('settings', { title: 'Calls', fields: ['abandoned'] });
+    fixture.componentRef.setInput(
+      'settings',
+      settingsOf('calls-summary', { fields: ['abandoned'] }),
+    );
     expect(tiles().map((tile) => tile.label)).toEqual(['Abandoned']);
   });
 

@@ -6,18 +6,21 @@ import {
   StatusThresholds,
 } from '../policies/status-thresholds.policy';
 import { Board, DEFAULT_BOARD, parseBoard } from './board';
+import { Brand, DEFAULT_BRAND, parseBrand } from './brand';
 import {
   AllModuleSettings,
   DEFAULT_MODULE_SETTINGS,
   MODULE_NAMES,
+  ModuleSettings,
   parseModuleSettings,
   parseTitle,
 } from './modules';
 import { Report, reportUnknown, toObject } from './parsing';
 
-/** Everything a company can change without a new build: assets/config.json. */
+/** Everything a company can change without a new build: its config.json. */
 export interface AppConfig {
   title: string;
+  brand: Brand;
   apiBaseUrl: string;
   pollIntervalMs: number;
   thresholds: StatusThresholds;
@@ -27,6 +30,7 @@ export interface AppConfig {
 
 export const DEFAULT_CONFIG: AppConfig = {
   title: 'Call Center Wallboard',
+  brand: DEFAULT_BRAND,
   apiBaseUrl: '/api/v1/wallboard',
   pollIntervalMs: 3000,
   thresholds: DEFAULT_STATUS_THRESHOLDS,
@@ -43,6 +47,7 @@ export function parseConfig(raw: unknown, report: Report): AppConfig {
   reportUnknown(file, Object.keys(DEFAULT_CONFIG), '', report);
   return {
     title: parseTitle(file['title'], DEFAULT_CONFIG.title, 'The board', report),
+    brand: parseBrand(file['brand'], report),
     apiBaseUrl: parseApiBaseUrl(file['apiBaseUrl'], report),
     pollIntervalMs: parsePollInterval(file['pollIntervalMs'], report),
     thresholds: parseThresholds(file['thresholds'], report),
@@ -61,13 +66,22 @@ export function toConfigFile(config: AppConfig): object {
     if (changed.length === 0) return undefined;
     return Object.fromEntries(changed.map((key) => [key, values[key]])) as Partial<T>;
   };
-  const modules = MODULE_NAMES.map((name) => [
-    name,
-    changedOnly(config.modules[name], DEFAULT_MODULE_SETTINGS[name]),
-  ]).filter(([, settings]) => settings);
+  const modules = MODULE_NAMES.flatMap((name) => {
+    const { labels, ...settings } = config.modules[name];
+    const usual: ModuleSettings = DEFAULT_MODULE_SETTINGS[name];
+    // A label that was cleared in the editor is back to the usual one.
+    const named = Object.fromEntries(Object.entries(labels).filter(([, label]) => label.trim()));
+    const changedLabels = changedOnly(named, usual.labels);
+    const changed = {
+      ...changedOnly<Partial<ModuleSettings>>(settings, usual),
+      ...(changedLabels && { labels: changedLabels }),
+    };
+    return Object.keys(changed).length > 0 ? [[name, changed]] : [];
+  });
 
   return {
     title: config.title,
+    brand: changedOnly(config.brand, DEFAULT_BRAND),
     apiBaseUrl: config.apiBaseUrl,
     pollIntervalMs: config.pollIntervalMs,
     thresholds: changedOnly(config.thresholds, DEFAULT_STATUS_THRESHOLDS),

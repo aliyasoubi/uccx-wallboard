@@ -70,11 +70,42 @@ describe('ModuleFormComponent', () => {
 
   it('hides a field, and shows it again at the end', () => {
     show('kpi');
-    element('[type="checkbox"]').click();
+    const tick = () => {
+      element('[aria-label="Show FCR"]').click();
+      fixture.detectChanges();
+    };
+    tick();
     expect(draft().modules.kpi.fields).toEqual(['awd', 'aht']);
-    fixture.detectChanges();
-    element('[type="checkbox"]').click();
+    expect(element('[aria-label="Move FCR up"]')).toBeNull();
+    tick();
     expect(draft().modules.kpi.fields).toEqual(['awd', 'aht', 'fcr']);
+  });
+
+  it('moves a field with the arrows, keeps the focus there, and stops at both ends', () => {
+    show('kpi');
+    document.body.append(fixture.nativeElement);
+    const up = element('[aria-label="Move AHT up"]');
+    const order = () => draft().modules.kpi.fields;
+    up.focus();
+    press('Move AHT up');
+    TestBed.tick();
+    expect(order()).toEqual(['fcr', 'aht', 'awd']);
+    expect(document.activeElement).toBe(up);
+
+    press('Move AHT up');
+    press('Move AHT up');
+    expect(order()).toEqual(['aht', 'fcr', 'awd']);
+    press('Move AWD down');
+    expect(order()).toEqual(['aht', 'fcr', 'awd']);
+    press('Move FCR down');
+    expect(order()).toEqual(['aht', 'awd', 'fcr']);
+  });
+
+  it('gives a field another name', () => {
+    show('queues');
+    enter(element('[aria-label="Name of AVG Talk Time"]'), 'Handle time');
+    expect(draft().modules.queues.labels['talk-time']).toBe('Handle time');
+    expect(draft().modules.queues.labels['sla']).toBe('SLA');
   });
 
   it('shows a share as a percentage and saves it as a share', () => {

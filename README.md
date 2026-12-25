@@ -1,7 +1,7 @@
 # CCCX Call Center Wallboard
 
-A wallboard for call centers, in Angular 22. One build serves every company: what
-its board shows, and where, is in a settings file.
+A wallboard for call centers, in Angular 22. One website serves every company: what
+its board shows, where, and in which color, is in a settings file.
 
 ## Start
 
@@ -11,9 +11,10 @@ npm start
 ```
 
 - The board: http://localhost:4200
+- The board of a company in `companies/`: http://localhost:4200/?board=dotone
 - The board editor: http://localhost:4200/#editor
 
-Both show the sample data in `src/assets/fixtures/`, so no backend is needed. A
+They show the sample data in `src/assets/fixtures/`, so no backend is needed. A
 production build asks the real backend.
 
 ## What to do when
@@ -21,7 +22,7 @@ production build asks the real backend.
 | You want to                                     | Do this                                                         |
 | ----------------------------------------------- | --------------------------------------------------------------- |
 | Change a board: modules, places, titles, limits | Use the board editor, [`CONFIGURATION.md`](CONFIGURATION.md) §2 |
-| Make a release for a company                    | `npm run release -- <company>`, `CONFIGURATION.md` §3           |
+| Release all boards, or those of one company     | `npm run release`, `CONFIGURATION.md` §3                        |
 | Connect the real backend                        | `CONFIGURATION.md` §4                                           |
 | Add a module, or a new source of data           | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §1               |
 | Know why something is the way it is             | `docs/ARCHITECTURE.md`, and [the history](docs/CHANGELOG.md)    |

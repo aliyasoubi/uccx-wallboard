@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  model,
+} from '@angular/core';
 import { AppConfig } from '../../core/config/app-config';
 import { MODULE_NAMES, moduleInfo, ModuleName, ModuleSettings } from '../../core/config/modules';
 import { LimitName, LIMITS, Thresholds } from '../../core/policies/status-thresholds.policy';
@@ -15,6 +24,8 @@ const UNITS = { percent: '%', share: '%', seconds: 'seconds', calls: 'calls', sc
   styleUrls: ['../controls.scss', './module-form.component.scss'],
 })
 export class ModuleFormComponent {
+  private readonly injector = inject(Injector);
+
   readonly name = input.required<ModuleName>();
   readonly draft = model.required<AppConfig>();
 
@@ -34,13 +45,18 @@ export class ModuleFormComponent {
   protected readonly place = computed(() => placeOf(this.draft().board, this.name()));
   protected readonly settings = computed<ModuleSettings>(() => this.draft().modules[this.name()]);
 
-  protected readonly fields = computed(() =>
-    Object.entries(this.info().fields).map(([name, label]) => ({
+  // The ones that show, in their order, and then the rest.
+  protected readonly fields = computed(() => {
+    const { fields, labels } = this.settings();
+    const usual = this.info().fields;
+    const hidden = Object.keys(usual).filter((name) => !fields.includes(name));
+    return [...fields, ...hidden].map((name) => ({
       name,
-      label,
-      shown: this.settings().fields.includes(name),
-    })),
-  );
+      label: labels[name],
+      usualLabel: usual[name],
+      shown: fields.includes(name),
+    }));
+  });
 
   protected readonly limits = computed(() =>
     this.info().limits.map((name) => {
@@ -84,12 +100,35 @@ export class ModuleFormComponent {
     this.changeSettings({ title: (target as HTMLInputElement).value });
   }
 
-  // A field that is ticked goes to the end, which is also how to change the order.
-  protected toggle(field: string): void {
+  protected setLabel(field: string, { target }: Event): void {
+    const label = (target as HTMLInputElement).value;
+    this.changeSettings({ labels: { ...this.settings().labels, [field]: label } });
+  }
+
+  // A field that is ticked goes to the end of the ones that show.
+  protected toggle(field: string, event: Event): void {
     const { fields } = this.settings();
     this.changeSettings({
       fields: fields.includes(field) ? fields.filter((name) => name !== field) : [...fields, field],
     });
+    this.keepFocus(event);
+  }
+
+  /** One place towards the start (-1) or the end (1). */
+  protected moveField(field: string, by: -1 | 1, event: Event): void {
+    const fields = [...this.settings().fields];
+    const from = fields.indexOf(field);
+    const to = from + by;
+    if (to < 0 || to >= fields.length) return;
+    [fields[from], fields[to]] = [fields[to], fields[from]];
+    this.changeSettings({ fields });
+    this.keepFocus(event);
+  }
+
+  // A row that moves in the page loses the focus, and someone who works with the
+  // keyboard would have to start again from the top.
+  private keepFocus({ target }: Event): void {
+    afterNextRender(() => (target as HTMLElement).focus(), { injector: this.injector });
   }
 
   protected setLimit(name: LimitName, side: keyof Thresholds, scale: number, event: Event): void {

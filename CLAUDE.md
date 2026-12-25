@@ -15,8 +15,10 @@ ARCHITECTURE.md.
   (`core/data-access/data-source.token.ts`). Never call HTTP directly from a component
   or the store.
 - Backend = BFF only. Never point anything at a raw telephony/reporting endpoint.
-- Runtime config = `assets/config.json` via `AppConfigService`: `title`, `apiBaseUrl`,
-  `pollIntervalMs`, `thresholds`, `board` and `modules`. `useMockFixtures` IS a
+- Runtime config = `assets/config.json`, or `assets/boards/<name>/config.json` for
+  `?board=<name>`, via `AppConfigService`: `title`, `brand`, `apiBaseUrl`,
+  `pollIntervalMs`, `thresholds`, `board` and `modules`. It can change while the board
+  runs, so read it inside a `computed()`, never once. `useMockFixtures` IS a
   build-time `environment.ts` flag — leave that one alone.
 - Styling = SCSS + CSS custom properties in `shared/styles/_tokens.scss` and
   `_typography.scss`. **Never hardcode a color, spacing value, or font size in a

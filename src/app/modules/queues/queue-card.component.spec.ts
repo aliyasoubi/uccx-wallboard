@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { buildQueue, provideConfig, provideLimits } from '../../testing';
+import { buildQueue, provideConfig, provideLimits, settingsOf } from '../../testing';
 import { QueueCardComponent } from './queue-card.component';
 
 const ALL_NINE_LABELS = [
@@ -34,11 +34,29 @@ describe('QueueCardComponent', () => {
   });
 
   it('shows only what a company chose, without an empty space for the rest', () => {
-    fixture.componentRef.setInput('settings', { title: 'Queues', fields: ['sla', 'inbound'] });
+    fixture.componentRef.setInput('settings', settingsOf('queues', { fields: ['sla', 'inbound'] }));
     fixture.componentRef.setInput('queue', buildQueue());
     fixture.detectChanges();
     expect(component.stats().map((s) => s.label)).toEqual(['SLA', 'Inbound']);
     expect(fixture.nativeElement.querySelector('.headline')).toBeNull();
+  });
+
+  // Its name gives way, and the value never does.
+  it('keeps the value whole beside a long name', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    host.style.cssText = 'display: block; width: 260px; height: 600px';
+    const long = 'Average time that an agent talks to a customer';
+    const labels = { ...settingsOf('queues').labels, 'talk-time': long };
+    fixture.componentRef.setInput('settings', settingsOf('queues', { labels }));
+    fixture.componentRef.setInput('queue', buildQueue());
+    fixture.detectChanges();
+
+    const row = [...host.querySelectorAll('.stat')].find((r) => r.textContent!.includes(long))!;
+    const value = row.querySelector('.stat-value')!;
+    expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);
+    expect(value.getBoundingClientRect().right).toBeLessThanOrEqual(
+      row.getBoundingClientRect().right + 0.5,
+    );
   });
 
   it('includes all nine required parameters for a single queue', () => {

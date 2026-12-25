@@ -6,7 +6,7 @@ changed and when is in `docs/CHANGELOG.md`.
 ## 1. Structure
 
 ```
-companies/<name>/config.json   one company's settings
+companies/<name>/              one company's settings, and its logo
 src/main.ts                    opens the board, or the editor at #editor
 src/app/
 ├── board/                     draws the layout; the header and the footer
@@ -108,10 +108,25 @@ backend → BffClientService → PollingDataSource → BoardStore → BoardCompo
 
 ## 4. Settings
 
-`AppConfigService` reads `assets/config.json` before the board starts. `parseConfig()`
+`AppConfigService` reads the settings before the board starts: `assets/config.json`, or
+`assets/boards/<name>/config.json` for an address with `?board=<name>`. `parseConfig()`
 turns it into a complete `AppConfig`: it never throws, replaces what is wrong with the
 default and reports it. `toConfigFile()` is its opposite, and writes only what is not
 the default.
+
+- **A screen reads its file again every minute** and takes over a change without
+  reloading the page. A reload while a server is being updated could end in an error
+  page, with nobody there to refresh it. The editor doesn't do this: it would replace
+  what someone is working on.
+- **A name that doesn't exist shows an empty board that says so.** The default board
+  would show numbers that belong to someone else.
+- **What the browser remembers is kept per board** (`TopAgentBase`), because all boards of
+  a website share one `localStorage`.
+
+**A company's color** (`core/config/brand.ts`) replaces `--color-status-accent` on
+the board, and what `_tokens.scss` makes from it follows. A color that is close to
+green, amber, red or gray is refused, and a dark one is made lighter until small text in
+it has the contrast of §6.3.
 
 A setting that changes how one module looks goes through `MODULES` and reaches the
 module as an `input()`. How to use the settings is in `CONFIGURATION.md`.
@@ -129,6 +144,8 @@ agent-state equivalent is `shared/status-visuals.ts`. Rules for both:
 - **Warning and critical colors mean "needs attention" and nothing else.**
   A tile's own identity color (`--color-direction-inbound`/`-outbound`)
   must not be one of them, and Not Ready is neutral gray, not red.
+- **A good value is green everywhere**, and the accent blue never says good or bad: a
+  company can replace it.
 - **Severity is never shown by color alone.** Warning and critical
   always come with an icon that has a text label.
 
@@ -174,6 +191,12 @@ Icons are Tabler font icons: `<i class="ti ti-users" aria-hidden="true"></i>`.
 TypeScript and writes a font with only those to `shared/icons/`. It runs
 before `npm start`; after adding an icon while the dev server is running, run
 `npm run icons`. CI fails if the committed font is out of date.
+
+The icon of a card is small and gray, because it only says what the card is about. Color
+and boxes are for numbers.
+
+The logo, `assets/logo.svg`, is a headset whose headband is a dial. It is also the
+favicon; `favicon.png` is the same picture for browsers that take no SVG.
 
 Write icon names out in full. One assembled at runtime (`'ti-' + name`) is
 invisible to the script and will be missing from the font.

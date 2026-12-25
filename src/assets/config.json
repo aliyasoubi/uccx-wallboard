@@ -1,5 +1,5 @@
 {
-  "title": "DotOne Trip Wallboard",
+  "title": "Call Center Wallboard",
   "apiBaseUrl": "/api/v1/wallboard",
   "pollIntervalMs": 3000,
   "thresholds": {

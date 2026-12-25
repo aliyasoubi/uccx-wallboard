@@ -27,6 +27,14 @@
   content: '\ea06';
 }
 
+.ti-arrow-down-left::before {
+  content: '\ea13';
+}
+
+.ti-arrow-up-right::before {
+  content: '\ea24';
+}
+
 .ti-chart-bar::before {
   content: '\ea59';
 }
@@ -37,14 +45,6 @@
 
 .ti-clock-exclamation::before {
   content: '\f847';
-}
-
-.ti-clock-play::before {
-  content: '\f549';
-}
-
-.ti-headset::before {
-  content: '\eb90';
 }
 
 .ti-list-details::before {

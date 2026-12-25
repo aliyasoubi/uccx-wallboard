@@ -1,0 +1,27 @@
+<div class="line">
+  <img class="logo" [src]="brand().logo" alt="The logo now" />
+  <label class="button">
+    Choose a logo
+    <input
+      type="file"
+      accept="image/svg+xml,image/png,image/jpeg,image/webp"
+      #input
+      (change)="setLogo(input)"
+    />
+  </label>
+  <label class="color">
+    Color
+    <input type="color" [value]="brand().color" (input)="setColor($event)" />
+  </label>
+  @if (!isDefault()) {
+    <button type="button" (click)="reset()">Use the default look</button>
+  }
+</div>
+<p class="problem" role="status">{{ logoProblem() }}</p>
+<p class="hint">
+  The board is dark, so choose the light version of a logo. Green, amber, red and gray already mean
+  something on the board, so a color has to be a blue, purple or pink.
+  @if (isLightened()) {
+    This color is shown a little lighter, to be readable from a distance.
+  }
+</p>
