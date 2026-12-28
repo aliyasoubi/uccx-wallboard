@@ -192,13 +192,15 @@ describe('AppConfigService', () => {
   });
 
   it('previews other settings, but keeps getting the data from the same place', () => {
-    const { apiBaseUrl, pollIntervalMs } = DEFAULT_CONFIG;
-    service.preview({ ...DEFAULT_CONFIG, title: 'Draft', apiBaseUrl: '/other', pollIntervalMs: 1 });
-    expect(service.config()).toEqual({
+    service.preview({
       ...DEFAULT_CONFIG,
       title: 'Draft',
-      apiBaseUrl,
-      pollIntervalMs,
+      apiBaseUrl: '/other',
+      paths: { ...DEFAULT_CONFIG.paths, agents: '/other' },
+      pollIntervalMs: 1,
+      requestTimeoutMs: 1,
+      missedPollsBeforeStale: 1,
     });
+    expect(service.config()).toEqual({ ...DEFAULT_CONFIG, title: 'Draft' });
   });
 });

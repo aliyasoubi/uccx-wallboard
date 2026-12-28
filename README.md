@@ -20,13 +20,14 @@ backend is needed. A production build asks the real backend.
 
 ## What to do when
 
-| You want to                                    | Do this                                                         |
-| ---------------------------------------------- | --------------------------------------------------------------- |
-| Change a board: cards, places, names, limits   | Use the board editor, [`CONFIGURATION.md`](CONFIGURATION.md) §2 |
-| Release all boards, or those of one company    | `npm run release`, `CONFIGURATION.md` §3                        |
-| Connect the real backend                       | `CONFIGURATION.md` §4                                           |
-| Add a number, a module or a new source of data | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §1               |
-| Know why something is the way it is            | `docs/ARCHITECTURE.md`, and [the history](docs/CHANGELOG.md)    |
+| You want to                                    | Do this                                                           |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| Change a board: cards, places, names, limits   | Use the board editor, [`CONFIGURATION.md`](CONFIGURATION.md) §2   |
+| Put a company's board on a server              | The editor's Release, or `npm run release`, `CONFIGURATION.md` §3 |
+| Give a release its version and tag             | `npm version`, `CONFIGURATION.md` §3.1                            |
+| Connect the real backend                       | `CONFIGURATION.md` §4                                             |
+| Add a number, a module or a new source of data | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §1                 |
+| Know why something is the way it is            | `docs/ARCHITECTURE.md`, and [the history](docs/CHANGELOG.md)      |
 
 Some numbers have a meaning that the backend team still has to confirm:
 `docs/ARCHITECTURE.md` §10.

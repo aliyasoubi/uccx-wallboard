@@ -12,7 +12,7 @@ import { AvatarComponent, PanelComponent, StatusBadgeComponent } from '../../sha
 import { elementSize, isStacked } from '../../shared/element-size';
 import { GlideDirective } from '../../shared/motion/glide.directive';
 import { FormatDurationPipe } from '../../shared/pipes/format-duration.pipe';
-import { AGENT_STATUS_VISUALS } from '../../shared/status-visuals';
+import { AGENT_STATUS_VISUALS } from '../../shared/visuals';
 
 const ORDER = [AgentStatus.Ready, AgentStatus.Talking, AgentStatus.NotReady];
 

@@ -15,17 +15,17 @@ describe('freshness.policy', () => {
 
   it('turns stale on the third missed poll, not before', () => {
     const after = (missedPolls: number) =>
-      toResourceStatus({ missedPolls, lastUpdated: earlier }, false).freshness;
+      toResourceStatus({ missedPolls, lastUpdated: earlier }, false, 3).freshness;
     expect([0, 1, 2, 3, 4].map(after)).toEqual(['fresh', 'fresh', 'fresh', 'stale', 'stale']);
   });
 
   it('is stale while offline however recent the data is', () => {
-    expect(toResourceStatus({ missedPolls: 0, lastUpdated: later }, true)).toEqual(stale(later));
+    expect(toResourceStatus({ missedPolls: 0, lastUpdated: later }, true, 3)).toEqual(stale(later));
   });
 
   it('waits for what never loaded, and calls it failed after the third miss', () => {
     const after = (missedPolls: number, offline = false) =>
-      toResourceStatus({ missedPolls, lastUpdated: null }, offline);
+      toResourceStatus({ missedPolls, lastUpdated: null }, offline, 3);
     expect(after(2)).toEqual(LOADING_STATUS);
     expect(after(3)).toEqual(FAILED);
     expect(after(0, true)).toEqual(FAILED);

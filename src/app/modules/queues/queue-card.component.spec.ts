@@ -51,13 +51,13 @@ describe('QueueCardComponent', () => {
 
   it('marks a flagged value with a labelled icon, not with color alone', () => {
     show({ slaPercent: 10 });
-    const icons = all('.detail .value i').map((icon) => icon.getAttribute('aria-label'));
+    const icons = all('.detail .value app-icon').map((icon) => icon.getAttribute('aria-label'));
     expect(icons).toEqual(['Critical']);
     expect(all('.detail .value')[1].style.color).toBe('var(--color-status-critical)');
   });
 
   it('draws a bar for the values that are a share of something, and none without data', () => {
-    const bars = () => all('.bar-fill').map((bar) => bar.style.transform);
+    const bars = () => all('app-share-bar .fill').map((bar) => bar.style.transform);
     show({ totalCalls: 200, handledCalls: 150, abandonedCalls: 10, slaPercent: 90 });
     expect(bars()).toEqual(['scaleX(0.9)', 'scaleX(0.05)', 'scaleX(0.75)']);
     show({ totalCalls: 0, handledCalls: 0, slaPercent: NaN });

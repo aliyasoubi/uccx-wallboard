@@ -1176,3 +1176,55 @@ A review of the board at `174fe99` found twelve problems. Eleven are fixed.
 
 Still open is what "AHT" means: the board shows the time to talk under that name
 (`docs/ARCHITECTURE.md` §10). Only the backend team can say which one is right.
+
+## Pass 29 — Versions
+
+1. **Releases have a version**, such as 2.1.0, and a git tag with the same number.
+   `npm version` makes both, and pushing the tag publishes the release on GitHub, after all
+   checks.
+2. **The board editor shows the version**, next to its title. A build that is not of a tag says
+   so.
+
+The Angular 18 board was 1.0.0 and never had a tag. This one still has that number in
+`package.json`, and its first release is to be 2.0.0.
+
+## Pass 30 — A simpler editor, and themes
+
+1. **Six themes** (`brand.theme`): Midnight, which is the look so far, Graphite, Nord,
+   Dracula, Catppuccin and Light. A company's color is on top of any of them, and
+   `brand.color` that is left out is now the one of the theme.
+2. **The editor shows less at a time**: Layout, Look and Settings are three groups, and the
+   limits of a card are folded away.
+3. **Most of its text is gone.** What is left prevents a mistake, and shows when it helps:
+   which file to replace is said after the download.
+
+## Pass 31 — All settings in the editor, and releases for a server
+
+1. **Every setting is in the editor.** New ones: `paths` for each kind of data,
+   `requestTimeoutMs` and `missedPollsBeforeStale`, which were in the code before, and the
+   limits of all cards.
+2. **The editor makes a release**: a zip with the website of a company, its `nginx.conf` and
+   `INSTALL.txt`. `npm run release` makes the same file. It also allows the server of the API in
+   the security policy, which was a step by hand.
+3. **A company can have a `server.json`**, with the address of its backend and its domain. It is
+   not copied to the website.
+4. **`apiBaseUrl` is checked**: a path that starts with `/`, or an address with `http://` or
+   `https://`. Anything else is refused now, and the usual one is used.
+
+`nginx.conf` has not run in a real nginx yet. Try the first one with `nginx -t`.
+
+## Pass 32 — One place for each thing
+
+No screen looks or works differently. 50 screens of the board and the editor were compared
+with those from before.
+
+1. **The folders of the app depend on each other one way only**, and lint checks it. Before,
+   `config`, `metrics`, `data-access` and `state` all used each other. New ones are
+   `core/resources/`, `core/cards/` and `core/memory/`.
+2. **What was written several times is one component**: the icon, the bar for a share, a flag
+   in the band, and in the editor the text field, the group of buttons and the list of
+   problems. A panel takes the whole card, and not five things out of it.
+3. **The editor is in parts that do one thing each.** `EditorStore` has the draft and its
+   undo, `UndoShortcutsDirective` the keyboard, and the form of a card is five components.
+4. **A spec that failed now and then doesn't any more.** It read the clock twice, and expected
+   the same time.

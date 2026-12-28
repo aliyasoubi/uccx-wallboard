@@ -1,4 +1,5 @@
-import { CARD_COLOR, DEFAULT_BRAND, parseBrand, readableOnCard } from './brand';
+import { accentOf, DEFAULT_BRAND, parseBrand } from './brand';
+import { THEMES } from './themes';
 
 describe('parseBrand', () => {
   let report: jasmine.Spy;
@@ -67,37 +68,29 @@ describe('parseBrand', () => {
     expect(report).toHaveBeenCalledOnceWith(jasmine.stringContaining('animals, initials'));
   });
 
+  it('takes a theme that there is, and no other', () => {
+    expect(parseBrand({ theme: 'nord' }, report).theme).toBe('nord');
+    expect(report).not.toHaveBeenCalled();
+    expect(parseBrand({ theme: 'toString' }, report).theme).toBe('midnight');
+    expect(report).toHaveBeenCalledOnceWith(jasmine.stringContaining('midnight, graphite, nord'));
+  });
+
   it('says so when a setting is misspelled', () => {
     parseBrand({ colour: '#5b8def' }, report);
     expect(report).toHaveBeenCalledOnceWith(jasmine.stringContaining('brand.colour is not known'));
   });
 });
 
-describe('readableOnCard', () => {
-  it('leaves a color alone that is light enough', () => {
-    expect(readableOnCard('#5b8def')).toBe('#5b8def');
-    expect(readableOnCard('#7dd3fc')).toBe('#7dd3fc');
+describe('accentOf', () => {
+  it('is the color of the theme until a company has its own', () => {
+    expect(accentOf(DEFAULT_BRAND)).toBe(THEMES.midnight.accent);
+    expect(accentOf({ ...DEFAULT_BRAND, theme: 'dracula' })).toBe(THEMES.dracula.accent);
+    expect(accentOf({ ...DEFAULT_BRAND, theme: 'dracula', color: '#a78bfa' })).toBe('#a78bfa');
   });
 
-  it('makes a dark one lighter, and keeps it the same kind of color', () => {
-    const [red, green, blue] = readableOnCard('#0b2e6b')
-      .match(/\w\w/g)!
-      .map((part) => parseInt(part, 16));
-    expect(red).toBeGreaterThan(0x0b);
-    // A clear blue, and not the gray that it becomes when it is mixed with white.
-    expect(blue - red).toBeGreaterThan(100);
-    expect(blue).toBeGreaterThan(green);
-    expect(green).toBeGreaterThan(red);
-  });
-});
-
-// They are written down twice, because TypeScript has to calculate with them.
-describe('the colors in brand.ts', () => {
-  const token = (name: string) =>
-    getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-  it('are the ones in _tokens.scss', () => {
-    expect(token('--color-status-accent')).toBe(DEFAULT_BRAND.color);
-    expect(token('--color-surface-1')).toBe(CARD_COLOR);
+  it('makes a color darker on a light theme, and lighter on a dark one', () => {
+    expect(accentOf({ ...DEFAULT_BRAND, color: '#0b2e6b' })).not.toBe('#0b2e6b');
+    expect(accentOf({ ...DEFAULT_BRAND, theme: 'light', color: '#0b2e6b' })).toBe('#0b2e6b');
+    expect(accentOf({ ...DEFAULT_BRAND, theme: 'light', color: '#a78bfa' })).not.toBe('#a78bfa');
   });
 });

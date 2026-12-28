@@ -1,4 +1,3 @@
-import { ResourceKey } from '../resources/resources';
 import { Severity } from '../models';
 import {
   isNumber,
@@ -9,6 +8,7 @@ import {
   StatusThresholds,
   Thresholds,
 } from '../policies/status-thresholds.policy';
+import { ResourceKey } from '../resources/resources';
 import { formatCount, formatDuration, formatHours, formatOneDecimal, MISSING } from './format';
 
 // How each kind of number is written. A reading that is missing is a dash for all.

@@ -132,48 +132,6 @@
   list-style: none;
 }
 
-.flag {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  height: var(--line);
-  white-space: nowrap;
-}
-
-.number {
-  display: flex;
-  align-items: center;
-  gap: 0.15em;
-  font-size: var(--font-size-metric);
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-
-  .ti {
-    font-size: 0.65em;
-  }
-}
-
-.words {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-
-.place {
-  max-width: 12rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: var(--font-size-heading);
-  font-weight: 600;
-}
-
-.what {
-  font-size: var(--font-size-label);
-  font-weight: 500;
-  color: var(--color-label);
-}
-
 .today {
   flex: none;
   display: flex;
@@ -192,19 +150,6 @@
 
 .flags--small {
   gap: 0 var(--space-5);
-
-  .flag {
-    gap: var(--space-2);
-  }
-
-  .number {
-    font-size: var(--font-size-reading);
-  }
-
-  .place {
-    max-width: 8rem;
-    font-size: var(--font-size-label);
-  }
 }
 
 @media (max-width: 1000px) {

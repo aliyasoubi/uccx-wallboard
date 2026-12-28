@@ -12,6 +12,9 @@ import { BoardComponent } from '../../board/board.component';
 import { AppConfigService } from '../../core/config/app-config.service';
 import { cardsOn } from '../../core/config/board';
 import { CardName } from '../../core/config/modules';
+import { ToggleGroupComponent } from '../controls/toggle-group.component';
+
+const SIZES = ['1920 × 1080', '1366 × 768'] as const;
 
 // The real board, made smaller. `inert` keeps the keyboard and screen readers out of
 // it: it is a picture here. A click on a card picks it. Without a mouse, the layout
@@ -19,27 +22,20 @@ import { CardName } from '../../core/config/modules';
 @Component({
   selector: 'app-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BoardComponent],
+  imports: [BoardComponent, ToggleGroupComponent],
   template: `
-    <div class="sizes" role="group" aria-label="Screen size">
-      <button type="button" [attr.aria-pressed]="!small()" (click)="small.set(false)">
-        1920 × 1080
-      </button>
-      <button type="button" [attr.aria-pressed]="small()" (click)="small.set(true)">
-        1366 × 768
-      </button>
-    </div>
-    <div class="frame" [class.frame--small]="small()">
+    <app-toggle-group class="sizes" label="Screen size" [options]="sizes" [(value)]="size" />
+    <div class="frame" [class.frame--small]="size() !== sizes[0]">
       <app-board inert />
     </div>
     <p class="hint" role="status">
       @if (cutOff(); as cards) {
-        Too much for this screen, so it is cut off: {{ cards }}
+        Cut off on this screen: {{ cards }}
       }
     </p>
-    <p class="hint too-narrow">Make this window wider to see the board as it is on the wall.</p>
+    <p class="hint too-narrow">Make this window wider to see the board.</p>
   `,
-  styleUrls: ['../controls.scss', './preview.component.scss'],
+  styleUrls: ['../controls/controls.scss', './preview.component.scss'],
   host: { '(click)': 'pick($event)' },
 })
 export class PreviewComponent {
@@ -49,7 +45,8 @@ export class PreviewComponent {
   });
 
   readonly picked = output<CardName>();
-  protected readonly small = signal(false);
+  protected readonly sizes = SIZES;
+  protected readonly size = signal<(typeof SIZES)[number]>(SIZES[0]);
   /** The headings of the cards that have more in them than fits. */
   protected readonly cutOff = signal('');
 

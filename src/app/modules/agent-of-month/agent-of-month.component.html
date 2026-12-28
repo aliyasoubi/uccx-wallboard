@@ -1,7 +1,6 @@
 <app-panel
   [heading]="heading()"
-  [icon]="card().info.icon"
-  [status]="card().status"
+  [card]="card()"
   [emptyText]="winners().length === 0 ? 'No winner yet' : ''"
 >
   <!-- In order of rank here, so it is read out that way. The podium puts the

@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Faces } from '../../../core/config/brand';
 import { AgentStatus } from '../../../core/models';
-import { AGENT_STATUS_VISUALS } from '../../status-visuals';
+import { loadableImage } from '../../loadable-image';
+import { AGENT_STATUS_VISUALS } from '../../visuals';
 import { lookOf } from './animals';
 
 // First and last initial, so "Mary Jane Watson" is MW everywhere. Tolerates
@@ -52,17 +53,5 @@ export class AvatarComponent {
     () => this.isTalking() || this.status() === AgentStatus.Ready,
   );
 
-  // Remembers which URL failed, not just that one did. A poll can swap in a
-  // different person at any time, and their working photo must not be
-  // suppressed by the previous person's broken one.
-  private readonly failedPhotoUrl = signal<string | null>(null);
-
-  protected readonly showsPhoto = computed(() => {
-    const url = this.photoUrl();
-    return !!url && url !== this.failedPhotoUrl();
-  });
-
-  protected onPhotoError(): void {
-    this.failedPhotoUrl.set(this.photoUrl());
-  }
+  protected readonly photo = loadableImage(this.photoUrl);
 }

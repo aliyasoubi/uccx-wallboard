@@ -1,6 +1,76 @@
 :host {
   display: grid;
+  gap: var(--space-4);
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--space-2);
+}
+
+.theme {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border-elevated);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover,
+  &:has(:checked) {
+    border-color: var(--color-status-accent);
+  }
+
+  &:has(:checked) {
+    background: var(--color-surface-0);
+  }
+
+  &:focus-within {
+    outline: calc(2 * var(--border-width)) solid var(--color-status-accent);
+    outline-offset: calc(2 * var(--border-width));
+  }
+
+  // Hidden, but still reached with the keyboard.
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+}
+
+// Two cards of a board, in the colors of the theme.
+.swatch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--color-surface-0);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--color-surface-1);
+
+  i {
+    height: var(--size-bar);
+    border-radius: var(--radius-pill);
+  }
+}
+
+.text {
+  width: 60%;
+  background: var(--color-text-primary);
+}
+
+.accent {
+  background: var(--color-status-accent);
 }
 
 .line {
@@ -10,50 +80,30 @@
   gap: var(--space-3);
 }
 
+.logo-place {
+  display: flex;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-0);
+}
+
 .logo {
   height: var(--size-icon-lg);
   max-width: 10rem;
   object-fit: contain;
 }
 
-.color {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-label);
-
-  input {
-    width: 3.5rem;
-    height: var(--size-icon-lg);
-    padding: var(--space-1);
-    cursor: pointer;
-  }
+.color input {
+  width: 3.5rem;
+  height: var(--size-icon-lg);
+  padding: var(--space-1);
+  cursor: pointer;
 }
 
-.problem {
-  margin: 0;
-  color: var(--color-status-warning);
-  font-size: var(--font-size-label);
-
-  &:empty {
-    display: none;
-  }
-}
-
-.caption,
-.choice {
+.caption {
   font-size: var(--font-size-label);
 }
 
-.choice {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.examples {
+app-avatar {
   --avatar-size: var(--size-icon-lg);
-
-  display: flex;
-  gap: var(--space-2);
 }

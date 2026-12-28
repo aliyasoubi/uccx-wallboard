@@ -3,18 +3,19 @@ import { TestBed } from '@angular/core/testing';
 import { NEVER, Observable, of, Subject } from 'rxjs';
 import { AppConfig, DEFAULT_CONFIG } from '../config/app-config';
 import { AppConfigService } from '../config/app-config.service';
+import { Snapshot } from '../resources/resources';
 import { BffClientService } from './bff-client.service';
 import { ConnectionState } from './data-source.token';
 import { PollingDataSource } from './polling-data-source';
-import { Snapshot } from '../resources/resources';
 
 const INTERVAL_MS = 1000;
 
+const fetchedAt = new Date();
 const loaded = (outboundCalls: number): Snapshot => ({
   data: { outboundCalls, queues: null },
-  fetchedAt: new Date(),
+  fetchedAt,
 });
-const FAILED: Snapshot = { data: { outboundCalls: null, queues: null }, fetchedAt: new Date() };
+const FAILED: Snapshot = { data: { outboundCalls: null, queues: null }, fetchedAt };
 
 describe('PollingDataSource', () => {
   let config: WritableSignal<AppConfig>;
@@ -80,6 +81,13 @@ describe('PollingDataSource', () => {
   });
 
   describe('connection', () => {
+    it('says so after as many failures as the settings allow', () => {
+      change({ missedPollsBeforeStale: 1 });
+      fetchSnapshot.and.callFake(() => of(FAILED));
+      start();
+      expect(states).toEqual(['connecting', 'error']);
+    });
+
     it('is "connecting" and not "live" until the first answer', () => {
       expect(states).toEqual(['connecting']);
       start();

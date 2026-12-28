@@ -1,49 +1,37 @@
-import { ChangeDetectionStrategy, Component, computed, model, signal } from '@angular/core';
-import { Brand, DEFAULT_BRAND, Faces, readableOnCard } from '../../core/config/brand';
+import { ChangeDetectionStrategy, Component, model, signal } from '@angular/core';
+import { accentOf, Brand, DEFAULT_BRAND, Faces } from '../../core/config/brand';
+import { THEME_NAMES, ThemeName, THEMES } from '../../core/config/themes';
 import { AgentStatus } from '../../core/models';
 import { AvatarComponent } from '../../shared/components';
+import { textOf } from '../controls/event-values';
 
 // The picture becomes part of config.json, and every screen reads that once a minute.
 export const MAX_LOGO_KB = 100;
 
-// What makes a board look like its company's: logo, color and the pictures of people.
+// What makes a board look like its company's: theme, color, logo and the pictures of people.
 @Component({
   selector: 'app-brand-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AvatarComponent],
   templateUrl: './brand-form.component.html',
-  styleUrls: ['../controls.scss', './brand-form.component.scss'],
+  styleUrls: ['../controls/controls.scss', './brand-form.component.scss'],
 })
 export class BrandFormComponent {
   readonly brand = model.required<Brand>();
 
+  protected readonly themes = THEME_NAMES.map((name) => ({ name, label: THEMES[name].label }));
   protected readonly faces: { value: Faces; label: string }[] = [
     { value: 'animals', label: 'Animals' },
     { value: 'initials', label: 'Initials' },
   ];
-  /** One of each state, to show what the choice means. */
-  protected readonly examples = [
-    { id: 'example-1', name: 'Emily Davis', status: AgentStatus.Ready },
-    { id: 'example-2', name: 'John Smith', status: AgentStatus.Talking },
-    { id: 'example-3', name: 'Sarah Johnson', status: AgentStatus.NotReady },
-  ];
+  protected readonly example = { id: 'example-1', name: 'Emily Davis', status: AgentStatus.Ready };
 
+  protected readonly textOf = textOf;
+  protected readonly usualLogo = DEFAULT_BRAND.logo;
   protected readonly logoProblem = signal('');
-  protected readonly isDefault = computed(() => {
-    const { logo, color, faces } = this.brand();
-    const usual = DEFAULT_BRAND;
-    return logo === usual.logo && color.toLowerCase() === usual.color && faces === usual.faces;
-  });
-  protected readonly isLightened = computed(
-    () => readableOnCard(this.brand().color) !== this.brand().color.toLowerCase(),
-  );
 
-  protected setFaces(faces: Faces): void {
-    this.change({ faces });
-  }
-
-  protected setColor({ target }: Event): void {
-    this.change({ color: (target as HTMLInputElement).value });
+  protected accentIn(theme: ThemeName): string {
+    return accentOf({ ...this.brand(), theme });
   }
 
   async setLogo(input: HTMLInputElement): Promise<void> {
@@ -61,12 +49,12 @@ export class BrandFormComponent {
     }
   }
 
-  protected reset(): void {
+  protected removeLogo(): void {
     this.logoProblem.set('');
-    this.brand.set(DEFAULT_BRAND);
+    this.change({ logo: this.usualLogo });
   }
 
-  private change(changes: Partial<Brand>): void {
+  protected change(changes: Partial<Brand>): void {
     this.brand.set({ ...this.brand(), ...changes });
   }
 }

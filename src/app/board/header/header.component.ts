@@ -11,8 +11,10 @@ import {
 import { DEFAULT_BRAND } from '../../core/config/brand';
 import { ConnectionState } from '../../core/data-access/data-source.token';
 import { Missing } from '../../core/policies/freshness.policy';
+import { IconComponent } from '../../shared/components';
+import { loadableImage } from '../../shared/loadable-image';
 import { PulseDirective } from '../../shared/motion/pulse.directive';
-import { SEVERITY_VISUALS } from '../../shared/severity-visuals';
+import { SEVERITY_VISUALS } from '../../shared/visuals';
 
 const CLOCK_TICK_MS = 1000;
 /** Older than this is worth saying. */
@@ -22,7 +24,7 @@ const FRESH_SECONDS = 10;
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, PulseDirective],
+  imports: [DatePipe, IconComponent, PulseDirective],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
@@ -40,11 +42,8 @@ export class HeaderComponent {
   /** True for made-up numbers, which must never pass for real ones. */
   readonly isSample = input(false);
 
-  // Which logo failed, not just that one did: the settings can bring a new one.
-  private readonly failedLogo = signal('');
-  protected readonly shownLogo = computed(() =>
-    this.logo() === this.failedLogo() ? DEFAULT_BRAND.logo : this.logo(),
-  );
+  protected readonly image = loadableImage(this.logo);
+  protected readonly usualLogo = DEFAULT_BRAND.logo;
 
   private readonly _now = signal(new Date());
   readonly now = this._now.asReadonly();
@@ -75,9 +74,5 @@ export class HeaderComponent {
   constructor() {
     const timerId = setInterval(() => this._now.set(new Date()), CLOCK_TICK_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timerId));
-  }
-
-  protected onLogoError(): void {
-    this.failedLogo.set(this.logo());
   }
 }

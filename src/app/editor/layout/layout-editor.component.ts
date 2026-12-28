@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
 import { Board, BoardColumn, cardsOn, fills } from '../../core/config/board';
 import { AllCardSettings, settingsOf } from '../../core/config/card-settings';
 import { CardName, MODULE_NAMES, moduleInfo } from '../../core/config/modules';
+import { numberOf } from '../controls/event-values';
 import {
   addColumn,
   moveToNewRow,
@@ -22,7 +23,7 @@ type Drop = CdkDragDrop<unknown, unknown, CardName>;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkDrag, CdkDropList, CdkDropListGroup],
   templateUrl: './layout-editor.component.html',
-  styleUrls: ['../controls.scss', './layout-editor.component.scss'],
+  styleUrls: ['../controls/controls.scss', './layout-editor.component.scss'],
 })
 export class LayoutEditorComponent {
   readonly board = model.required<Board>();
@@ -60,9 +61,8 @@ export class LayoutEditorComponent {
     this.board.set(removeCard(this.board(), item.data));
   }
 
-  protected setWidth(column: number, { target }: Event): void {
-    const width = (target as HTMLInputElement).valueAsNumber;
-    this.board.set(setColumnWidth(this.board(), column, width));
+  protected setWidth(column: number, event: Event): void {
+    this.board.set(setColumnWidth(this.board(), column, numberOf(event)));
   }
 
   protected addColumn(): void {

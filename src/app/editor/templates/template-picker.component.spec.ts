@@ -19,12 +19,11 @@ describe('TemplatePickerComponent', () => {
 
   it('names every template, and draws its columns, rows and cards', () => {
     expect(buttons().length).toBe(TEMPLATES.length);
-    for (const [index, { name, hint, board }] of TEMPLATES.entries()) {
+    for (const [index, { name, board }] of TEMPLATES.entries()) {
       const button = buttons()[index];
-      expect(button.textContent).toContain(name);
-      expect(button.textContent).toContain(hint);
+      expect(button.textContent!.trim()).toBe(name);
       const drawn = [...button.querySelectorAll('.column')].map((column) =>
-        [...column.querySelectorAll('.row')].map((row) => row.querySelectorAll('i').length),
+        [...column.querySelectorAll('.row')].map((row) => row.querySelectorAll('app-icon').length),
       );
       expect(drawn).toEqual(board.columns.map(({ rows }) => rows.map((row) => row.length)));
     }

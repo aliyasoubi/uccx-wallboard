@@ -12,6 +12,9 @@
   height: 100dvh;
   padding: var(--space-3) var(--board-edge) var(--board-edge);
   overflow: hidden;
+  // Here and not on the page, because the theme is the board's.
+  background: var(--glow-board) no-repeat var(--color-surface-0);
+  color: var(--color-text-primary);
 }
 
 .columns {

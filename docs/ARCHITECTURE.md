@@ -6,22 +6,30 @@ changed and when is in `docs/CHANGELOG.md`.
 ## 1. Structure
 
 ```
-companies/<name>/              one company's settings, and its logo
+companies/<name>/              one company's settings, its logo and its web server
 src/main.ts                    opens the board, or the editor at #editor
 src/app/
 ├── board/                     draws the layout, the header and the band under it
 ├── modules/<name>/            the cards
 ├── editor/                    the board editor, loaded only when it is opened
 ├── core/
-│   ├── config/                reads and checks config.json; the MODULES table
-│   ├── metrics/               every number a board can show, and what needs attention
-│   ├── data-access/           the RESOURCES table, the requests, the polling, the sample
 │   ├── models/                the data as the board uses it
 │   ├── policies/              when a number is amber or red, when data is old
-│   └── state/                 all live data, and what the browser remembers
+│   ├── resources/             the RESOURCES table, and what the backend's answers mean
+│   ├── metrics/               every number a board can show
+│   ├── config/                reads and checks config.json; the MODULES table
+│   ├── cards/                 all that a card has to know, and what needs attention
+│   ├── data-access/           the requests, the polling, the sample
+│   ├── memory/                what the browser remembers
+│   └── state/                 all live data
 ├── shared/                    components and motion that know nothing about requests
 └── testing/                   sample data for specs
 ```
+
+**A folder only uses the ones below it**: `core/` from its first line to its last, then
+`shared/`, `modules/`, `board/` and `editor/`. `modules/` and `shared/` don't use the requests
+or the store either. Two folders that use each other can only be understood, tested and
+changed together. `npm run lint` checks it (`LAYERS` in `eslint.config.js`).
 
 Four tables describe what there is, and everything else works from them:
 
@@ -75,6 +83,8 @@ Only what the cards on the board show is requested, and only that can be out of 
 | Component                                 | What it owns                                                                         |
 | ----------------------------------------- | ------------------------------------------------------------------------------------ |
 | `PanelComponent` (`app-panel`)            | The card: surface, heading, and the loading, empty and stale states. In every module |
+| `IconComponent` (`app-icon`)              | An icon, hidden from screen readers unless it has a `label`                          |
+| `ShareBarComponent` (`app-share-bar`)     | How large a part of something is, as a bar                                           |
 | `MetricTileComponent` (`app-metric-tile`) | One number with its name, its color and a bar when it is a part of something         |
 | `MeterComponent` (`app-meter`)            | The dial, with the number and a word in it                                           |
 | `SparklineComponent` (`app-sparkline`)    | How a number moved during the last hour                                              |
@@ -83,7 +93,8 @@ Only what the cards on the board show is requested, and only that can be out of 
 | `GlideDirective` (`appGlide`)             | Lets rows glide to their new places                                                  |
 | `PulseDirective` (`appPulse`)             | Lights up for a moment when a value changes                                          |
 
-A component that needs to fetch something doesn't belong in `shared/`.
+A component that needs to fetch something doesn't belong in `shared/`. What only the editor
+needs is in `editor/controls/`: a text field, a group of buttons, a list of problems.
 
 ## 2. Tech stack
 
@@ -113,12 +124,12 @@ backend → BffClientService → PollingDataSource → BoardStore → BoardCompo
   telephony system. The board never talks to that system itself.
 - **Each request can fail alone.** It has a time limit of its own, so one that hangs doesn't
   take the answers of the others with it. When every request of three polls in a row
-  fails, the connection counts as lost.
+  fails, the connection counts as lost. Both numbers are settings.
 - **A response is checked before it is used** (`core/resources/checks.ts`). One of
   the wrong shape counts as failed, and the last good numbers stay. 0 and an empty list are
   good answers. An average can be `null`, before the first call of the day. A provisional
   field (§10) can also be left out, which costs a dash and not the card.
-- **Another `apiBaseUrl` is another call center.** The old requests are cancelled, and
+- **Another `apiBaseUrl` is another call center.** (Other `paths` are the same one.) The old requests are cancelled, and
   numbers, trends and best agents start again (`DataSource.source`).
 - **What no card shows is forgotten.** A card that comes back waits for a new answer,
   instead of showing numbers from when it left.
@@ -170,9 +181,17 @@ the default.
 - **A limit can belong to one card.** Two callers in the VIP queue can be too many, while
   the other queues go to six.
 
+**A theme** is a block of colors in `shared/styles/_themes.scss` and a line in `THEMES`
+(`core/config/themes.ts`), which the editor offers by itself. `BoardComponent` puts
+`data-theme` on its host and paints the background, so the preview has the theme of the
+board and the editor around it keeps its own. What follows from other colors, such as a
+shadow, is in the block for `[data-theme]` in `_tokens.scss`. `themes.spec.ts` checks the
+contrast of §6.3 in every theme.
+
 **A company's color** (`core/config/brand.ts`) replaces `--color-status-accent` on
-the board. A color that is close to green, amber, red or gray is refused, and a dark one
-is made lighter until small text in it has the contrast of §6.3.
+the board. A color that is close to green, amber, red or gray is refused. One that is hard
+to read on a card of the theme is made lighter, or darker on a light one, until small text
+in it has that contrast.
 
 How to use the settings is in `CONFIGURATION.md`.
 
@@ -185,8 +204,8 @@ and shows as a dash: unknown is not the same as bad. A limit counts for the numb
 shows: 4.6% shows as "5%", so it is amber from 5% on. Otherwise one of two numbers that look
 the same could be amber and the other one not.
 
-What a severity looks like is a separate concern, in `shared/severity-visuals.ts`. The
-agent-state equivalent is `shared/status-visuals.ts`. Rules for both:
+What a severity and the state of an agent look like is a separate concern, in
+`shared/visuals.ts`. Rules for both:
 
 - **Warning and critical colors mean "needs attention" and nothing else.** That is also
   why the animals have no orange, and Not Ready is neutral gray, not red.
@@ -212,8 +231,8 @@ again, so that nothing changes places with every second that someone waits.
 ### 5.2 Stale data
 
 `core/policies/freshness.policy.ts` decides when data is too old to be presented as
-current: after three missed polls in a row (`MISSED_POLLS_BEFORE_STALE`, also the
-point at which `PollingDataSource` reports the connection as lost).
+current: after three missed polls in a row (`missedPollsBeforeStale` in the settings, also
+the point at which `PollingDataSource` reports the connection as lost).
 
 - `BoardStore.statusOf()` gives the status of any set of resources, because one
   request can fail while the rest work.
@@ -252,7 +271,7 @@ touching signal/effect code anywhere in this app:
 
 ### 6.2 Icons and type
 
-Icons are Tabler font icons: `<i class="ti ti-users" aria-hidden="true"></i>`.
+Icons are Tabler font icons: `<app-icon name="ti-users" />`.
 `scripts/build-icons.mjs` finds every icon name in the templates and
 TypeScript and writes a font with only those to `shared/icons/`. It runs
 before `npm start`; after adding an icon while the dev server is running, run
@@ -334,7 +353,7 @@ every card, the motion and the editor. `npm run test:ci` fails below the floor i
 `karma.conf.js`.
 
 - `npm run companies:check` reads the settings of every folder in `companies/` with the
-  board's own `parseConfig()`, so a misspelled name fails there and not on the wall. A
+  app's own `parseConfig()` and `parseServer()`, so a misspelled name fails there and not on the wall. A
   release does the same before it builds. The scripts have tests too: `npm run test:scripts`.
 - `metric.spec.ts` lists what each number shows for the same data, so one that is
   connected to the wrong field of the backend fails there.
@@ -346,6 +365,18 @@ CI (`.github/workflows/ci.yml`) runs formatting, lint with no warnings allowed, 
 check, the settings of the companies, tests, a production build within the size budgets in
 `angular.json`, and the security check (§12). A separate job fails on any known
 vulnerability in a production package.
+
+### 7.1 Versions
+
+The version is in `package.json` and nowhere else. A git tag with the same number makes it a
+release. How to make one is in `CONFIGURATION.md` §3.1.
+
+- **The editor shows it, and the board doesn't.** It is for whoever looks after the boards,
+  and would mean nothing to those who watch one.
+- **Only a build of the tag shows the plain number** (`scripts/version.mjs`). Any other one
+  has its commit behind it. Otherwise two different boards could claim to be the same version.
+- **The tag starts the release, and not a merge.** What goes on the walls, and when, is a
+  decision of its own.
 
 ## 8. Layout: one screen, no scrolling
 
@@ -384,8 +415,9 @@ vulnerability in a production package.
 
 ## 9. The board editor
 
-`editor/` makes a `config.json`. It has no server part, on purpose: nothing in it can
-change what is on a wall, so there is nothing to protect with a login.
+`editor/` makes files to download: the `config.json` of a board, or a complete release. It has
+no server part, on purpose: nothing in it can change what is on a wall, so there is nothing
+to protect with a login.
 
 - **It is loaded with a plain `import()`** in `main.ts`. `@defer` or a router would add
   more to what every wall display downloads.
@@ -394,20 +426,45 @@ change what is on a wall, so there is nothing to protect with a login.
 - **Every change goes through the file.** The draft is written as `config.json` and read
   back by `parseConfig()`, the way a wall does it. So the preview and the list of
   problems can't differ from what happens there.
-- **The forms are drawn from `MODULES` and `LIMITS`.** They know no module by name.
+- **The forms are drawn from `MODULES`, `LIMITS` and `RESOURCES`.** They know no module by
+  name.
 - **Undo keeps whole drafts** (`history.ts`). A draft is never altered, only replaced, so a
   step costs next to nothing. That only works while every change goes through `change()` of
-  `EditorComponent`. What was selected comes back as well, so the form shows the card where
-  something changes.
-- **A template is an entry in `TEMPLATES`** (`templates/templates.ts`): a name, a hint and a
+  `EditorStore`, which has all that someone is working on. The components only draw it. The tab and what was selected come back as well, so the editor shows
+  where something changes.
+- **A template is an entry in `TEMPLATES`** (`templates/templates.ts`): a name and a
   layout. Its small plan is drawn from that layout. The spec draws each one as a real
   board, and fails when something doesn't fit on one of the two screens of the preview.
 - **A click in the preview finds the card by its place.** The board in it is `inert`, which
   keeps the keyboard out but hides the cards from the mouse as well.
+- **A text has to earn its place.** What a click or the preview shows needs no hint. One
+  that helps shows when it does: which file to replace after a download, that a limit counts
+  for other cards too, or that a column is empty at the bottom.
 - **All moves are functions in `layout/layout.ts`**, shared by dragging and by the arrow
   buttons.
 - Rows and gaps keep their size while something is dragged, because CDK measures the
   places to drop only once.
+
+### 9.1 Releases
+
+A release is made in two places, the editor and `npm run release`, by the same code
+(`editor/release/server.ts` and `zip.ts`). So these files have nothing of Angular or of the
+browser in them.
+
+- **The editor needs no build**, because the code is the same for every company. It fetches the
+  files of the website that it is on, changes the settings and the policy, and packs them
+  again. `assets/release.json`, which the script writes, says which files these are.
+  `npm start` has no finished website: there, the editor makes the folder for `companies/`.
+- **The policy is made anew each time** (`allowApis()`), from the APIs in the release. Packed
+  from the website of another company, it would otherwise still allow that one's server.
+- **What the web server has to know is not in `config.json`**, which everybody can read who
+  opens the board. Opening a file in the editor also empties the backend: it would
+  belong to the company before, and the board would show somebody else's numbers.
+- **Two companies can't have one `apiBaseUrl` and two backends.** Such a release stops.
+- **Addresses are checked strictly** (`core/config/address.ts`), because they end up in the
+  policy and in `nginx.conf`, where a space or a `;` would begin something else.
+- **The zip is not compressed.** That takes a few lines and no package, and the whole website is
+  about half a megabyte.
 
 ## 10. Open items
 
@@ -433,7 +490,7 @@ meaning matters more than before.
 
 1. Confirm §10 with the backend team.
 2. Let the editor save: a small service with a login that keeps a draft and the history
-   of each company's `config.json`, and publishes it.
+   of each company's settings, and publishes them.
 3. What other wallboards have and this one doesn't: a sound for a new alert, several boards
    that take turns on one screen, and numbers of earlier days.
 4. End-to-end tests against a real backend.

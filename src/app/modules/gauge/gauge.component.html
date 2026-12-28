@@ -1,8 +1,8 @@
-<app-panel [heading]="card().settings.title" [icon]="card().info.icon" [status]="card().status">
+<app-panel [card]="card()">
   @if (change(); as change) {
     <span panelAside class="change">
       @if (change.icon) {
-        <i class="ti {{ change.icon }}" aria-hidden="true"></i>
+        <app-icon [name]="change.icon" />
       }
       {{ change.text }}
     </span>

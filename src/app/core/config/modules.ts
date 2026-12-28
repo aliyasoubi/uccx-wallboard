@@ -1,8 +1,8 @@
-import { BoardData, ResourceKey } from '../resources/resources';
 import { CALLS } from '../metrics/call-metrics';
 import { Metric } from '../metrics/metric';
 import { QUEUE_FIELDS } from '../metrics/queue-metrics';
 import { Severity } from '../models';
+import { BoardData, ResourceKey } from '../resources/resources';
 
 /** Something a company can show or leave out: a number, or another part of a card. */
 export type Field = Metric<never> | { label: string };
@@ -12,6 +12,11 @@ export interface Choice {
   label: string;
   /** The value in config.json, and what the board editor calls it. */
   values: Record<string, string>;
+}
+
+export interface Each {
+  label: string;
+  of: (data: Partial<BoardData>) => { name: string }[] | undefined;
 }
 
 export interface ModuleInfo {
@@ -36,7 +41,7 @@ export interface ModuleInfo {
   /** The data it needs besides that of its fields. */
   uses?: ResourceKey[];
   /** What there is one card or row for each of. A company can choose which ones. */
-  each?: { label: string; of: (data: Partial<BoardData>) => { name: string }[] | undefined };
+  each?: Each;
   choices?: Record<string, Choice>;
   /** For a gauge: where its scale ends, and its word for each severity. */
   gauge?: { max: number; words: Record<Severity, string> };

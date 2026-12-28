@@ -23,9 +23,12 @@ describe('parseConfig', () => {
     const config = parseConfig(
       {
         title: 'Our Wallboard',
-        brand: { logo: 'assets/ours.svg', color: '#7c3aed', faces: 'initials' },
+        brand: { theme: 'nord', logo: 'assets/ours.svg', color: '#7c3aed', faces: 'initials' },
         apiBaseUrl: 'https://bff.example.com/api',
+        paths: { queues: '/v2/queues' },
         pollIntervalMs: 5000,
+        requestTimeoutMs: 20000,
+        missedPollsBeforeStale: 5,
         attention: false,
         thresholds: { slaPercent: { warning: 90, critical: 70 } },
         board: { columns: [{ rows: ['sla'] }] },
@@ -35,12 +38,16 @@ describe('parseConfig', () => {
     );
     expect(config.title).toBe('Our Wallboard');
     expect(config.brand).toEqual({
+      theme: 'nord',
       logo: 'assets/ours.svg',
       color: '#7c3aed',
       faces: 'initials',
     });
     expect(config.apiBaseUrl).toBe('https://bff.example.com/api');
+    expect(config.paths).toEqual({ ...DEFAULT_CONFIG.paths, queues: '/v2/queues' });
     expect(config.pollIntervalMs).toBe(5000);
+    expect(config.requestTimeoutMs).toBe(20000);
+    expect(config.missedPollsBeforeStale).toBe(5);
     expect(config.attention).toBeFalse();
     expect(config.thresholds).toEqual({
       ...DEFAULT_CONFIG.thresholds,
@@ -74,6 +81,13 @@ describe('parseConfig', () => {
     expect(parseConfig({ pollIntervalMs: 500 }, report).pollIntervalMs).toBe(500);
     expect(parseConfig({ pollIntervalMs: 2147483647 }, report).pollIntervalMs).toBe(2147483647);
     expect(report).not.toHaveBeenCalled();
+  });
+
+  it('refuses times and counts that would break the board', () => {
+    const wrong = { requestTimeoutMs: 8, missedPollsBeforeStale: 0, paths: { queue: '/q' } };
+    expect(parseConfig(wrong, report)).toEqual(DEFAULT_CONFIG);
+    expect(report).toHaveBeenCalledTimes(3);
+    expect(report).toHaveBeenCalledWith(jasmine.stringContaining('paths.queue is not known'));
   });
 
   it('uses the default address and title for empty ones', () => {
@@ -141,8 +155,11 @@ describe('toConfigFile', () => {
   it('writes a file that gives the same config again', () => {
     const config = parseConfig(dotone, fail);
     config.attention = false;
+    config.paths = { ...config.paths, agents: '/people' };
+    config.requestTimeoutMs = 20000;
+    config.missedPollsBeforeStale = 5;
     config.thresholds = { ...config.thresholds, csatScore: { warning: 4.5, critical: 4 } };
-    config.brand = { logo: 'assets/ours.svg', color: '#7c3aed', faces: 'initials' };
+    config.brand = { theme: 'nord', logo: 'assets/ours.svg', color: '#7c3aed', faces: 'initials' };
     config.board.columns[0].rows.push(['queues:vip']);
     const usual = defaultSettings('queues');
     config.modules = {

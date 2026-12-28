@@ -1,0 +1,51 @@
+name: Release
+
+# Runs for a tag such as v2.1.0, which `npm version` makes (CONFIGURATION.md §3.1). Checks it
+# like every other change, and then publishes the website with all boards on GitHub.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-*']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the tags, and main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      # A release that is not on main would lose its changes with the next one.
+      - name: Check that the tag is on main
+        run: git merge-base --is-ancestor HEAD origin/main
+
+      - name: Check that the tag and package.json name the same version
+        run: node scripts/version.mjs "$GITHUB_REF_NAME"
+
+      - run: npm ci
+
+      - run: npm run release
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="dist/wallboard-${GITHUB_REF_NAME#v}.zip"
+          options=(--verify-tag --generate-notes --title "$GITHUB_REF_NAME")
+          # v2.1.0-rc.1 is there to be tried out, and is not the latest release.
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then options+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "$file" "${options[@]}"

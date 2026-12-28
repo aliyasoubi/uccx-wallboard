@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Card } from '../../core/cards/card';
 import { AgentStateSummary, AgentStatus } from '../../core/models';
-import { PanelComponent } from '../../shared/components';
-import { AGENT_STATUS_VISUALS } from '../../shared/status-visuals';
+import { IconComponent, PanelComponent } from '../../shared/components';
+import { AGENT_STATUS_VISUALS } from '../../shared/visuals';
 
 const STATES = [
   { key: 'ready', visual: AGENT_STATUS_VISUALS[AgentStatus.Ready] },
@@ -14,7 +14,7 @@ const STATES = [
 @Component({
   selector: 'app-agent-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PanelComponent],
+  imports: [IconComponent, PanelComponent],
   templateUrl: './agent-state.component.html',
   styleUrls: ['../compact-module.scss', './agent-state.component.scss'],
 })

@@ -7,6 +7,8 @@ describe('QueueTableComponent', () => {
   let fixture: ComponentFixture<QueueTableComponent>;
   let host: HTMLElement;
 
+  // Before there is a component: Angular draws one while it waits, also without its inputs.
+  beforeAll(loadFonts);
   beforeEach(() => {
     spyOn(window, 'matchMedia').and.returnValue({ matches: false } as MediaQueryList);
     fixture = TestBed.createComponent(QueueTableComponent);
@@ -77,7 +79,6 @@ describe('QueueTableComponent', () => {
   });
 
   it('gives a long name a second line', async () => {
-    await loadFonts();
     const names = ['Complaints and returns', 'CSQ_International_Sales'];
     for (const count of [2, 12]) {
       await show([...names.map((name) => queue(name)), ...many(count)], 520);
@@ -93,11 +94,10 @@ describe('QueueTableComponent', () => {
 
   // "5⚠73.6%" looked like a warning about the 5.
   it('has more space between two numbers than between a number and its icon', async () => {
-    await loadFonts();
     for (let width = 480; width <= 1080; width += 30) {
       await show([queue('Sales', 0, { slaPercent: 73.6 })], width);
-      const cell = host.querySelector('.value:has(.ti)')!;
-      const icon = cell.querySelector('.ti')!.getBoundingClientRect();
+      const cell = host.querySelector('.value:has(app-icon)')!;
+      const icon = cell.querySelector('app-icon')!.getBoundingClientRect();
       const number = document.createRange();
       number.selectNode([...cell.childNodes].find((node) => node.textContent!.includes('73.6%'))!);
       const own = number.getBoundingClientRect().left - icon.right;

@@ -18,7 +18,7 @@
             [attr.aria-label]="'Remove column ' + (c + 1)"
             (click)="removeColumn(c)"
           >
-            Remove
+            ×
           </button>
         </div>
 
@@ -56,7 +56,7 @@
           (cdkDropListDropped)="dropBetweenRows($event, c, column.rows.length)"
         ></div>
         @if (leavesSpace(column)) {
-          <p class="hint">Leaves space at the bottom. These fill it: {{ fillers }}.</p>
+          <p class="hint">Empty at the bottom. These fill it: {{ fillers }}.</p>
         }
       </section>
     }

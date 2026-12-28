@@ -15,7 +15,7 @@ const USUAL_TITLE = MODULES['agent-of-month'].title;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AvatarComponent, PanelComponent],
   templateUrl: './agent-of-month.component.html',
-  styleUrls: ['../filling-module.scss', './agent-of-month.component.scss'],
+  styleUrls: ['../compact-module.scss', './agent-of-month.component.scss'],
 })
 export class AgentOfMonthComponent {
   readonly card = input.required<Card>();

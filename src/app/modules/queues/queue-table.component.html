@@ -1,9 +1,4 @@
-<app-panel
-  [heading]="card().settings.title"
-  [icon]="card().info.icon"
-  [status]="card().status"
-  [severity]="sorted()[0].severity"
->
+<app-panel [card]="card()" [severity]="sorted()[0].severity">
   <div class="space" #space>
     <!-- The roles look redundant but aren't: the stylesheet lays the table out with
          grid, and browsers may then stop treating it as a table. -->
@@ -28,9 +23,9 @@
           <tr class="line row" role="row" [class]="'row--' + row.severity">
             <th class="name" scope="row" role="rowheader">{{ row.name }}</th>
             @for (measure of row.measures; track measure.field) {
-              <td class="value" role="cell" [style.color]="alertOf(measure)?.colorVar">
-                @if (alertOf(measure); as alert) {
-                  <i class="ti {{ alert.icon }}" role="img" [attr.aria-label]="alert.label"></i>
+              <td class="value" role="cell" [style.color]="alertOf(measure.severity)?.colorVar">
+                @if (alertOf(measure.severity); as alert) {
+                  <app-icon [name]="alert.icon" [label]="alert.label" />
                 }
                 {{ measure.percent ?? measure.value }}
               </td>

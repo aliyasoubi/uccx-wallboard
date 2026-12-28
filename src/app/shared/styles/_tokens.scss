@@ -1,5 +1,5 @@
-// Navy-blue theme — the confirmed brand direction. Every component reads
-// colors from here; never a hardcoded hex in a component file.
+// Every component reads colors from here; never a hardcoded hex in a component file.
+// These are the ones of the theme Midnight. The others are in _themes.scss.
 :root {
   // Surfaces
   --color-surface-0: #081221;
@@ -8,21 +8,14 @@
   // in the status colors only just clears 4.5:1 on surface-1.
   --color-surface-1-low: #0c182c;
   --color-surface-2: #1c3153;
-  --color-border: #1c3153;
-  // Between things that belong together: rows in a card, numbers side by side.
-  --color-hairline: rgba(143, 163, 196, 0.16);
   // Border for anything sitting ON surface-2. --color-border is the same
   // value as --color-surface-2, so a surface-2 element bordered with it has
   // no visible edge at all; this is one step lighter so nested cells (metric
   // tiles inside a group card) keep a readable outline.
   --color-border-elevated: #2a4672;
-  // Light catching the top edge of a card.
-  --color-edge: rgba(232, 238, 247, 0.07);
-
-  // Still, painted once behind everything.
-  --glow-board:
-    radial-gradient(70rem 32rem at 12% -12rem, rgba(91, 141, 239, 0.24), transparent 70%),
-    radial-gradient(60rem 30rem at 95% calc(100% + 14rem), rgba(46, 98, 190, 0.3), transparent 70%);
+  // The light behind everything, at the top and at the bottom.
+  --color-glow-top: rgba(91, 141, 239, 0.24);
+  --color-glow-bottom: rgba(46, 98, 190, 0.3);
 
   // Text
   --color-text-primary: #e8eef7;
@@ -38,10 +31,8 @@
   --color-status-warning: #f2b544;
   // Bright enough for small text on its own tint: 4.8:1 (#e5636b was 4.2:1).
   --color-status-critical: #f2707a;
-  --color-status-critical-bg: rgba(242, 112, 122, 0.14);
   // On a board, the color of the company takes its place (core/config/brand.ts).
   --color-status-accent: #5b8def;
-  --color-status-accent-bg: rgba(91, 141, 239, 0.08);
   // For states that are neither good nor bad (an agent who is Not Ready).
   // Checked against --color-status-normal and --color-status-accent, which it
   // sits beside in the Agent State bar: distinguishable from both, including
@@ -51,6 +42,9 @@
   // What the animals are folded from (shared/components/avatar/).
   --color-paper: #ffffff;
   --color-paper-shade: #dfe5f1;
+
+  // Old numbers. Brightened, because red without its color is too dark to read.
+  --filter-stale: grayscale(1) brightness(1.15);
 
   // Every length below is in rem so that it scales with the screen; see the
   // root font size in _typography.scss.
@@ -79,11 +73,6 @@
   --size-panel-head: 1.75rem;
   --size-band: 5.5rem;
 
-  // Elevation
-  --shadow-panel:
-    inset 0 0.0625rem 0 var(--color-edge), 0 0.0625rem 0.125rem rgba(0, 0, 0, 0.28),
-    0 0.875rem 2rem -0.875rem rgba(2, 6, 16, 0.8);
-
   // Motion. The rules are in docs/ARCHITECTURE.md §6.4, the scripted part is in
   // shared/motion/.
   --motion-rise: 600ms;
@@ -93,6 +82,36 @@
   --motion-pulse: 1200ms;
   // For something that arrives: quick to start and slow to settle, as if it had weight.
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+// What follows from the colors above. Also on [data-theme], because a value with var() in
+// it is worked out where it is written, and not where it is used.
+:root,
+[data-theme] {
+  --color-border: var(--color-surface-2);
+  // Between things that belong together: rows in a card, numbers side by side.
+  --color-hairline: color-mix(in srgb, var(--color-text-secondary) 16%, transparent);
+  // Light catching the top edge of a card.
+  --color-edge: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
+  --color-status-critical-bg: color-mix(in srgb, var(--color-status-critical) 14%, transparent);
+  --color-status-accent-bg: color-mix(in srgb, var(--color-status-accent) 8%, transparent);
+
+  // The darkest shade of the animals, and what is drawn over them.
+  --color-ink: var(--color-surface-0);
+  --color-chalk: var(--color-text-primary);
+  --color-chalk-low: var(--color-text-secondary);
+
+  // Still, painted once behind everything.
+  --glow-board:
+    radial-gradient(70rem 32rem at 12% -12rem, var(--color-glow-top), transparent 70%),
+    radial-gradient(
+      60rem 30rem at 95% calc(100% + 14rem),
+      var(--color-glow-bottom),
+      transparent 70%
+    );
+  --shadow-panel:
+    inset 0 0.0625rem 0 var(--color-edge), 0 0.0625rem 0.125rem rgba(0, 0, 0, 0.28),
+    0 0.875rem 2rem -0.875rem rgba(2, 6, 16, 0.8);
 }
 
 @media (prefers-reduced-motion: reduce) {

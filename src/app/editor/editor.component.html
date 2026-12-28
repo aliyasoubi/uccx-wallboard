@@ -1,134 +1,122 @@
 <header>
   <h1>Board editor</h1>
-  <a class="button" [href]="boardAddress">Back to the board</a>
+  <span class="version">v{{ version }}</span>
   <button
     type="button"
     title="Ctrl+Z or ⌘Z"
-    [disabled]="!history.canUndo()"
-    (click)="history.undo()"
+    [disabled]="!store.history.canUndo()"
+    (click)="store.history.undo()"
   >
     Undo
   </button>
   <button
     type="button"
     title="Ctrl+Y or ⇧⌘Z"
-    [disabled]="!history.canRedo()"
-    (click)="history.redo()"
+    [disabled]="!store.history.canRedo()"
+    (click)="store.history.redo()"
   >
     Redo
   </button>
-  <label class="button">
-    Open a config.json
-    <input type="file" accept=".json,application/json" #input (change)="open(input)" />
-  </label>
-  <button type="button" [disabled]="draft() === original" (click)="startOver()">Start over</button>
-  <button type="button" class="primary" [disabled]="problems().length > 0" (click)="download()">
-    Download config.json
+  <button type="button" [disabled]="store.isOriginal()" (click)="store.startOver()">
+    Start over
   </button>
-  <p class="hint">
-    Your changes show here only. To use them, put the downloaded file in place of {{ path }} on the
-    server. Every screen with this board follows within a minute.
+  <label class="button" title="A config.json from this computer">
+    Open
+    <input type="file" accept=".json,application/json" #input (change)="openFile(input)" />
+  </label>
+  <a class="button" [href]="boardAddress">Back to the board</a>
+  <button
+    type="button"
+    class="primary"
+    [disabled]="store.problems().length > 0"
+    (click)="download()"
+  >
+    Download settings
+  </button>
+  <p class="hint" role="status">
+    @if (downloaded() === store.file()) {
+      Now put this file in place of {{ path }} on the server. The screens follow within a minute.
+    }
   </p>
 </header>
 
-<main>
+<main [appUndoShortcuts]="store.history">
   <div class="side">
-    <section aria-labelledby="templates">
-      <h2 id="templates">Start from a template</h2>
-      <app-template-picker [board]="draft().board" (boardChange)="change({ board: $event })" />
-      <p class="hint">
-        This only changes which cards are on the board, and where. Title, look, limits and names
-        stay.
-      </p>
-    </section>
+    <app-toggle-group
+      class="tabs"
+      label="What to change"
+      [options]="tabs"
+      [value]="store.tab()"
+      (valueChange)="store.show($event)"
+    />
 
-    <section aria-labelledby="layout">
-      <h2 id="layout">Layout</h2>
-      <p class="hint">
-        Drag a card onto a row to share it, or between rows to give it its own. Click it to change
-        what it shows, to move it without dragging, or to add a second one like it.
-      </p>
+    <!-- Hidden and not left out, so that each stays as it was. -->
+    <section aria-label="Layout" [hidden]="store.tab() !== 'Layout'">
+      <h2>Templates</h2>
+      <app-template-picker
+        [board]="store.draft().board"
+        (boardChange)="store.change({ board: $event })"
+      />
+      <h2>Cards</h2>
+      <p class="hint">Drag a card to move it. Click it to edit it.</p>
       <app-layout-editor
-        [board]="draft().board"
-        [settings]="draft().modules"
-        (boardChange)="change({ board: $event })"
-        [selected]="selected()"
-        (selectedChange)="select($event)"
+        [board]="store.draft().board"
+        [settings]="store.draft().modules"
+        (boardChange)="store.change({ board: $event })"
+        [selected]="store.selected()"
+        (selectedChange)="store.select($event)"
       />
     </section>
 
-    <section aria-labelledby="general">
-      <h2 id="general">General</h2>
-      <div class="fields">
-        <label>
-          Title
-          <input type="text" [value]="draft().title" (input)="setText('title', $event)" />
-        </label>
-        <label>
-          Address of the API
-          <input type="text" [value]="draft().apiBaseUrl" (input)="setText('apiBaseUrl', $event)" />
-        </label>
-        <label>
-          Seconds between updates
-          <input
-            type="number"
-            [min]="seconds.min"
-            [max]="seconds.max"
-            step="0.5"
-            [value]="draft().pollIntervalMs / 1000"
-            (change)="setSeconds($event)"
-          />
-        </label>
-      </div>
-      <label class="switch">
-        <input type="checkbox" [checked]="draft().attention" (change)="toggleAttention()" />
-        Show what needs attention at the top
-      </label>
+    <section aria-label="Look" [hidden]="store.tab() !== 'Look'">
+      <app-brand-form
+        [brand]="store.draft().brand"
+        (brandChange)="store.change({ brand: $event })"
+      />
     </section>
 
-    <section aria-labelledby="look">
-      <h2 id="look">Look</h2>
-      <app-brand-form [brand]="draft().brand" (brandChange)="change({ brand: $event })" />
+    <section aria-label="Settings" [hidden]="store.tab() !== 'Settings'">
+      <app-settings-form [draft]="store.draft()" (draftChange)="store.change($event)" />
+    </section>
+
+    <section aria-label="Release" [hidden]="store.tab() !== 'Release'">
+      <app-release-form
+        [company]="store.company()"
+        (companyChange)="store.changeCompany($event)"
+        [config]="store.config()"
+        [file]="store.file()"
+        [blocked]="store.problems().length > 0"
+        (made)="store.markAsSaved()"
+      />
     </section>
   </div>
 
   <div class="side side--preview">
-    <section aria-labelledby="preview">
-      <h2 id="preview">Preview</h2>
-      <app-preview (picked)="select($event)" />
+    <section aria-label="Preview">
+      <app-preview (picked)="store.select($event)" />
       <div role="status">
-        @if (problems().length > 0) {
-          <h3>Correct this before you download</h3>
-          <ul>
-            @for (problem of problems(); track problem) {
-              <li>{{ problem }}</li>
-            }
-          </ul>
-        }
-        @if (problemsInFile().length > 0) {
-          <h3>Mistakes in the file you opened</h3>
-          <ul>
-            @for (problem of problemsInFile(); track problem) {
-              <li>{{ problem }}</li>
-            }
-          </ul>
-        }
+        <app-problem-list
+          heading="Correct this before you download"
+          [problems]="store.problems()"
+        />
+        <app-problem-list
+          heading="Mistakes in the file you opened"
+          [problems]="store.problemsInFile()"
+        />
       </div>
     </section>
 
-    @if (selected(); as name) {
+    @if (store.selected(); as name) {
       <section aria-labelledby="module">
         <h2 id="module">{{ selectedTitle() }}</h2>
         <app-card-form
           [name]="name"
           [data]="data()"
-          [draft]="draft()"
-          (draftChange)="change($event)"
-          (added)="select($event)"
+          [draft]="store.draft()"
+          (draftChange)="store.change($event)"
+          (added)="store.select($event)"
         />
       </section>
-    } @else {
-      <p class="hint">Click a card, here or in the layout, to change what it shows.</p>
     }
   </div>
 </main>

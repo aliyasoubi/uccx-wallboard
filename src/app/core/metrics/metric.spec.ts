@@ -1,7 +1,7 @@
 import { boardData, buildQueue } from '../../testing';
-import { BoardData } from '../resources/resources';
 import { Queue } from '../models';
 import { DEFAULT_STATUS_THRESHOLDS, StatusThresholds } from '../policies/status-thresholds.policy';
+import { BoardData } from '../resources/resources';
 import { CALLS } from './call-metrics';
 import { Measure, measure, Metric, worstNow } from './metric';
 import { QUEUE_FIELDS } from './queue-metrics';

@@ -2,26 +2,21 @@
   <span class="glow" [appPulse]="count()"></span>
   <p class="label">
     @if (measure().icon; as icon) {
-      <i class="ti {{ icon }}" aria-hidden="true"></i>
+      <app-icon [name]="icon" />
     }
     <span class="label-text">{{ measure().label }}</span>
   </p>
   <p class="value" [style.color]="alert()?.colorVar">
     {{ measure().value }}
     @if (alert(); as alert) {
-      <i class="ti {{ alert.icon }} alert-icon" role="img" [attr.aria-label]="alert.label"></i>
+      <app-icon class="alert-icon" [name]="alert.icon" [label]="alert.label" />
     }
   </p>
   @if (measure().isPart) {
+    @let share = measure().share;
     <p class="share">
-      @if (measure().share !== undefined) {
-        <span class="bar" aria-hidden="true">
-          <span
-            class="bar-fill"
-            [style.color]="alert()?.colorVar"
-            [style.transform]="'scaleX(' + measure().share + ')'"
-          ></span>
-        </span>
+      @if (share !== undefined) {
+        <app-share-bar class="bar" [share]="share" [severity]="measure().severity" />
         {{ measure().percent }}
       }
     </p>

@@ -37,7 +37,7 @@ describe('MetricTileComponent', () => {
     expect([text('.label'), text('.value')]).toEqual(['Incoming', '102']);
     expect(find('.label .ti-phone-incoming')).not.toBeNull();
     show({ icon: '' });
-    expect(find('.label i')).toBeNull();
+    expect(find('.label app-icon')).toBeNull();
   });
 
   it('names a severity with an icon as well as a color, and only when there is one', () => {
@@ -54,8 +54,10 @@ describe('MetricTileComponent', () => {
     show();
     expect(find('.share')).toBeNull();
     show({ isPart: true, share: 0.96, percent: '96%' });
-    expect(find('.bar-fill')!.style.transform).toBe('scaleX(0.96)');
+    expect(find('.bar .fill')!.style.transform).toBe('scaleX(0.96)');
     expect(text('.share')).toBe('96%');
+    show({ isPart: true, share: 0, percent: '0%' });
+    expect(find('.bar .fill')!.style.transform).toBe('scaleX(0)');
   });
 
   it('keeps the space of the bar while there is no data, and draws none', () => {

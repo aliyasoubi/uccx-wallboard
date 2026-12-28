@@ -1,6 +1,6 @@
-import { isNumber, Reading } from '../policies/status-thresholds.policy';
 import { recall, remember } from '../memory/board-memory';
 import { TREND_SPAN_MS, TrendPoint, Trends } from '../models';
+import { isNumber, Reading } from '../policies/status-thresholds.policy';
 
 const STEP_MS = 60_000;
 

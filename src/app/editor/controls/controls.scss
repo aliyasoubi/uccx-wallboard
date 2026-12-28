@@ -58,6 +58,13 @@ input {
   accent-color: var(--color-status-accent);
 }
 
+// Someone who goes back up with the keyboard has to see where they are.
+button,
+input,
+summary {
+  scroll-margin-top: var(--covered, 0);
+}
+
 :focus-visible,
 .button:focus-within {
   outline: calc(2 * var(--border-width)) solid var(--color-status-accent);
@@ -68,4 +75,66 @@ input {
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-label);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-label);
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: var(--border-width) solid var(--color-border-elevated);
+  border-radius: var(--radius-sm);
+}
+
+legend {
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+}
+
+summary {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details fieldset {
+  margin-top: var(--space-3);
+}
+
+// The one that finishes the work.
+.primary:enabled {
+  border-color: var(--color-status-accent);
+  background: var(--color-status-accent);
+  color: var(--color-surface-0);
+}
+
+// A box to tick, or one of several to choose from, with its text.
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-label);
+}
+
+fieldset .hint {
+  flex-basis: 100%;
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-status-warning);
+  font-size: var(--font-size-label);
+
+  &:empty {
+    display: none;
+  }
 }

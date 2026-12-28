@@ -13,10 +13,9 @@ import {
   timer,
 } from 'rxjs';
 import { AppConfigService } from '../config/app-config.service';
-import { MISSED_POLLS_BEFORE_STALE } from '../policies/freshness.policy';
+import { Snapshot } from '../resources/resources';
 import { BffClientService } from './bff-client.service';
 import { ConnectionState, DataSource } from './data-source.token';
-import { Snapshot } from '../resources/resources';
 
 @Injectable()
 export class PollingDataSource implements DataSource {
@@ -53,7 +52,7 @@ export class PollingDataSource implements DataSource {
           // know as well: it counts what each kind of data has missed.
           const failed = Object.values(data).every((value) => value === null);
           failures = failed ? failures + 1 : 0;
-          const lost = failures >= MISSED_POLLS_BEFORE_STALE;
+          const lost = failures >= this.appConfig.config().missedPollsBeforeStale;
           this.connectionState.next(lost ? 'error' : failed ? 'stale' : 'live');
         }),
       );

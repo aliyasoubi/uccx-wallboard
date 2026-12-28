@@ -21,7 +21,7 @@ says that it could not be loaded.
 ```json
 {
   "title": "Company A Wallboard",
-  "brand": { "logo": "assets/boards/company-a/logo.svg", "color": "#7c3aed" },
+  "brand": { "theme": "graphite", "logo": "assets/boards/company-a/logo.svg", "color": "#7c3aed" },
   "apiBaseUrl": "/api/v1/wallboard",
   "pollIntervalMs": 3000,
   "thresholds": {
@@ -49,25 +49,32 @@ says that it could not be loaded.
 
 Leave out what should be as usual.
 
-| Setting          | Meaning                                                                                                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`          | At the top of the board and in the browser tab                                                                                                                          |
-| `brand`          | The company's `logo` and `color`, and how people are shown (`faces`), see below                                                                                         |
-| `apiBaseUrl`     | Where the backend is. On another server, also see §5                                                                                                                    |
-| `pollIntervalMs` | Time between two updates, a whole number from 500 to 2147483647. Each update is one request for each kind of data on the board, so many boards with a low number add up |
-| `attention`      | `false` takes away the band at the top that says what needs attention                                                                                                   |
-| `thresholds`     | From where a number is amber (`warning`) or red (`critical`). The names and defaults are in `core/policies/status-thresholds.policy.ts`                                 |
-| `board`          | Which cards show, and where                                                                                                                                             |
-| `modules`        | The settings of each card, see below                                                                                                                                    |
+| Setting                  | Meaning                                                                                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`                  | At the top of the board and in the browser tab                                                                                                                          |
+| `brand`                  | The `theme`, the company's `logo` and `color`, and how people are shown (`faces`), see below                                                                            |
+| `apiBaseUrl`             | Where the backend is: a path on the board's own server, or a complete address (§5)                                                                                      |
+| `paths`                  | Where each kind of data is behind that address, such as `"queues": "/csqs"`. The names and defaults are in `core/resources/resources.ts`                                |
+| `pollIntervalMs`         | Time between two updates, a whole number from 500 to 2147483647. Each update is one request for each kind of data on the board, so many boards with a low number add up |
+| `requestTimeoutMs`       | How long to wait for an answer, from 1000 to 120000. Usually 8000                                                                                                       |
+| `missedPollsBeforeStale` | After how many failed updates in a row the numbers count as old, from 1 to 100. Usually 3                                                                               |
+| `attention`              | `false` takes away the band at the top that says what needs attention                                                                                                   |
+| `thresholds`             | From where a number is amber (`warning`) or red (`critical`). The names and defaults are in `core/policies/status-thresholds.policy.ts`                                 |
+| `board`                  | Which cards show, and where                                                                                                                                             |
+| `modules`                | The settings of each card, see below                                                                                                                                    |
+
+**The theme** is the look of the whole board: `midnight` (the usual one), `graphite`, `nord`,
+`dracula`, `catppuccin` or `light`, which is for bright rooms. Green, amber and red mean the
+same in all of them.
 
 **The logo** is the address of a picture, or the picture itself, which is what the board
-editor writes. The board is dark, so use the light version of a logo. When it can't be
-loaded, the usual one shows.
+editor writes. Every theme but `light` is dark, and needs the light version of a logo.
+When it can't be loaded, the usual one shows.
 
-**The color** takes the place of the blue, everywhere on the board. It is made lighter
-when it is too dark to read on a card. Green, amber, red and gray are refused, because
-they already mean something: a company with a red logo keeps the blue numbers, and its
-logo shows in red.
+**The color** takes the place of the one of the theme, everywhere on the board. It is made
+lighter, or in `light` darker, when it is hard to read on a card. Green, amber, red and gray
+are refused, because they already mean something: a company with a red logo keeps the color
+of the theme, and its logo shows in red.
 
 **People** without a photo are animals. Everybody always has the same one, in the color of
 their state. With `"faces": "initials"` they have their initials instead.
@@ -130,21 +137,24 @@ Add `#editor` to the address of a board, for example http://localhost:4200/#edit
 http://localhost:4200/?board=dotone#editor.
 
 1. It starts with the settings of that board. To change another company's board, use
-   **Open a config.json**.
-2. For a new board, start from the template that comes closest. It only changes which
-   cards are on the board, and where. Everything else stays as it is.
-3. Drag cards to their places. Click one, there or in the preview, to change what it
-   shows, its names and its limits, to move it without dragging, or to add another one
-   like it.
+   **Open** with its `config.json`.
+2. **Layout**: for a new board, start from the template that comes closest. It only changes
+   which cards are on the board, and where. Then drag cards to their places: onto a row to
+   share it, or between rows for a row of its own. Click one, there or in the preview, to
+   change what it shows, its names and its limits, to move it without dragging, or to
+   duplicate it. A name that is emptied goes back to the usual one.
+3. **Look**: theme, color, logo and pictures of people. **Settings**: everything else, such
+   as the title, the addresses of the API, times and the limits of all cards.
 4. Look at the preview in both sizes. It is the real board, so what is cut off there
    is cut off on the wall. Under it, it says which cards have too much in them.
-5. **Download config.json** and put it in `companies/<name>/` (then run
-   `npm run format`), or in place of the file on the server that the editor names.
+5. For a board that is already on a server, **Download settings** gives its new
+   `config.json`, and the editor says which file it replaces. For a new server, or an API at
+   another address, use **Release** (§3).
 
 **Undo** takes back every step, also opening a file and starting over. Ctrl+Z and ⌘Z do the
 same. The steps are gone when the page is closed.
 
-Nothing changes on any wall until step 5, so the editor needs no login. It is made
+Nothing changes on any wall until somebody puts these files on a server, so the editor needs no login. It is made
 for a computer, not a phone.
 
 | Template     | What it is for                                                                                                       |
@@ -162,14 +172,22 @@ board says that they are sample numbers.
 
 ## 3. Releases
 
-```bash
-npm run release              # one website with the boards of all companies
-npm run release -- dotone    # a website for one company, on its own server
-```
+A release is a zip file with all that a server needs: the website, the settings of nginx for
+it, and `INSTALL.txt`, which says what to do with them. There are two ways to make one:
 
-The first builds `dist/all/browser`. Copy it to one web server, and point each screen to
-its own address, such as `/?board=dotone`. The second builds `dist/dotone/browser`, where
-that board is also at `/`, and which holds nothing about other companies.
+- **In the board editor of a board that is on a server**, under **Release**. It has the
+  version of that board. Enter the company, and which backend answers its API.
+- **From this repository**, with the version that is checked out:
+
+  ```bash
+  npm run release              # one website with the boards of all companies
+  npm run release -- dotone    # a website for one company, on its own server
+  ```
+
+  The files are `dist/wallboard-<version>.zip` and `dist/wallboard-dotone-<version>.zip`.
+
+With one company, its board is at `/` as well, and there is nothing about others in the
+file. With all of them, each has its own address, such as `/?board=dotone`.
 
 **On a shared website:**
 
@@ -179,11 +197,64 @@ that board is also at `/`, and which holds nothing about other companies.
   board on it. Keep companies apart in the backend or the web server, or give each its
   own website.
 
-For a new company, add a folder in `companies/` with its `config.json` and, if it is a
-file, its logo. Use letters, digits, `-` and `_` in the name. `npm start` shows it at
-`/?board=<name>`. `npm run companies:check` finds a misspelled setting, and a release with
-one stops before it builds. **Don't make a branch for a company:** every fix would have to
-be repeated on it.
+**For a new company**, open the editor with `npm start`, set up its board, and use
+**Release**. That gives a folder for `companies/`:
+
+| File          | Holds                                                                      |
+| ------------- | -------------------------------------------------------------------------- |
+| `config.json` | The settings of its board (§1)                                             |
+| `server.json` | For the web server: `backend` and `domain`. Not needed when both are empty |
+| A logo        | If it is a file, and not in `config.json`                                  |
+
+`npm start` then shows its board at `/?board=<name>`, and `npm run companies:check` finds a
+misspelled setting. A release with one stops before it builds. **Don't make a branch for a
+company:** every fix would have to be repeated on it.
+
+- **`backend`** is the address that the web server passes `apiBaseUrl` on to: with
+  `/api/dotone` and `http://10.0.0.5:8080/v1`, a request for `/api/dotone/csqs` goes to
+  `http://10.0.0.5:8080/v1/csqs`. Without it, there is a gap to fill in `nginx.conf`. In
+  Docker, `localhost` is the container and not its computer.
+- **`server.json` is not on the website**, because everybody could read it there. But it is in
+  this repository. If that is public and the address is not, leave `backend` empty.
+
+### 3.1 Versions
+
+A release has a number such as 2.1.0 ([semantic versioning](https://semver.org)), and a git
+tag with the same one, `v2.1.0`. What has to go up depends on who has to do something:
+
+| Part  | When                                                                                                | Command             |
+| ----- | --------------------------------------------------------------------------------------------------- | ------------------- |
+| Major | An update needs work first: an old `config.json` means something else, or the backend has to change | `npm version major` |
+| Minor | There is something new, and everything goes on as before                                            | `npm version minor` |
+| Patch | Something is fixed                                                                                  | `npm version patch` |
+
+1. On an up-to-date `main` with nothing left to commit, run the command. It runs the checks,
+   raises the version in `package.json`, and makes the commit and the tag. Never change the
+   number or make a tag by hand.
+2. Push both:
+
+   ```bash
+   git push --follow-tags
+   ```
+
+3. GitHub runs all checks again (`.github/workflows/release.yml`), and then publishes the
+   release with a list of its pull requests and `wallboard-2.1.0.zip` (§3) with the
+   boards of all companies.
+
+To let somebody try a version first, use `npm version preminor --preid rc`. That makes
+`v2.1.0-rc.0`, which GitHub marks as a pre-release.
+
+**A published version never changes.** With a mistake in it, release the next patch, and don't
+move the tag.
+
+The board editor shows the version next to its title: add `#editor` to the address of a
+board. It is the version that is on the server. A screen that was not refreshed since then can
+still show an older one. Anything but the exact files of a tag says so:
+`v2.1.0+dev` is a build for development, and `v2.1.0+342e3bf` a release made from another
+commit. With `.changed` at the end, it also had changes that are in no commit.
+
+For the website of one company, check out the tag first: `git switch --detach v2.1.0`, then
+`npm ci` and `npm run release -- dotone`.
 
 ## 4. Connecting the backend
 
@@ -192,7 +263,8 @@ backend. That choice is `useMockFixtures` in `src/environments/`, and is the onl
 setting that needs a new build.
 
 1. Set `apiBaseUrl`. If it is on another server than the board, see §5.
-2. Compare the addresses in `core/resources/resources.ts` with the backend's.
+2. Compare the paths in `core/resources/resources.ts` with the backend's. Another one is
+   a setting (`paths`).
 3. Compare the responses with the `Dto` types in `core/resources/`, and
    the open questions in `docs/ARCHITECTURE.md` §10.
 
@@ -204,20 +276,22 @@ it, in the same file. Nothing else knows the backend's names.
 `index.html` carries a Content Security Policy that lets the page run code from,
 and talk to, only the server it came from. Agent photos may come from anywhere.
 
-**If `apiBaseUrl` is on another server, changing `config.json` is not enough.**
-The board shows "Connection lost" and the browser console says what was blocked,
-until you also add the address to `connect-src` in the deployed `index.html` (no
-rebuild):
+**If `apiBaseUrl` is on another server, changing `config.json` is not enough.** The page
+has to allow that server, and a release (§3) sees to it. Without one, the board shows
+"Connection lost", until you add the address to `connect-src` in `index.html` on the server:
 
 ```
 connect-src 'self' https://your-real-bff.example.com
 ```
 
-Add only the exact address, never `*` or `https:`. Leave `script-src` alone. To
-keep the policy unchanged, serve the API from the same address as the board, for
-example under `/api` through the web server.
+Add only the exact address, never `*` or `https:`, and leave `script-src` alone. That
+server also has to allow the address of the board (CORS).
 
-Some protections can't be set in the page. Have the web server send:
+It is simpler to have the web server pass the API on, as `nginx.conf` in a release does:
+then the policy stays as it is, and nobody outside sees where the backend is.
+
+Some protections can't be set in the page. The `nginx.conf` of a release has the first two.
+Another web server has to send them as well:
 
 - `Content-Security-Policy: frame-ancestors 'none'`, so that no other site can
   show the board inside its own page. If you do embed it somewhere, name that site

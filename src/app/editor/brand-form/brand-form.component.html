@@ -1,7 +1,54 @@
+<div class="themes" role="radiogroup" aria-label="Theme">
+  @for (theme of themes; track theme.name) {
+    <label class="theme">
+      <input
+        type="radio"
+        name="theme"
+        [checked]="brand().theme === theme.name"
+        (change)="change({ theme: theme.name })"
+      />
+      <span
+        class="swatch"
+        [attr.data-theme]="theme.name"
+        [style.--color-status-accent]="accentIn(theme.name)"
+        aria-hidden="true"
+      >
+        <span class="card">
+          <i class="text"></i>
+          <i class="accent"></i>
+        </span>
+        <span class="card">
+          <i class="text"></i>
+          <i class="accent"></i>
+        </span>
+      </span>
+      {{ theme.label }}
+    </label>
+  }
+</div>
+
 <div class="line">
-  <img class="logo" [src]="brand().logo" alt="The logo now" />
+  <label class="check color">
+    Color
+    <input
+      type="color"
+      [value]="brand().color || accentIn(brand().theme)"
+      (input)="change({ color: textOf($event) })"
+    />
+  </label>
+  @if (brand().color) {
+    <button type="button" (click)="change({ color: '' })">Use the theme's color</button>
+  }
+</div>
+
+<div class="line">
+  <span class="caption">Logo</span>
+  <!-- On the theme, where a dark logo may not show. -->
+  <span class="logo-place" [attr.data-theme]="brand().theme">
+    <img class="logo" [src]="brand().logo" alt="The logo now" />
+  </span>
   <label class="button">
-    Choose a logo
+    Choose
     <input
       type="file"
       accept="image/svg+xml,image/png,image/jpeg,image/webp"
@@ -9,45 +56,29 @@
       (change)="setLogo(input)"
     />
   </label>
-  <label class="color">
-    Color
-    <input type="color" [value]="brand().color" (input)="setColor($event)" />
-  </label>
-  @if (!isDefault()) {
-    <button type="button" (click)="reset()">Use the default look</button>
+  @if (brand().logo !== usualLogo) {
+    <button type="button" (click)="removeLogo()">Remove</button>
   }
 </div>
 <p class="problem" role="status">{{ logoProblem() }}</p>
-<p class="hint">
-  The board is dark, so choose the light version of a logo. Green, amber, red and gray already mean
-  something on the board, so a color has to be a blue, purple or pink.
-  @if (isLightened()) {
-    This color is shown a little lighter, to be readable from a distance.
-  }
-</p>
 
 <div class="line" role="radiogroup" aria-label="People without a photo">
   <span class="caption">People without a photo</span>
   @for (option of faces; track option.value) {
-    <label class="choice">
+    <label class="check">
       <input
         type="radio"
         name="faces"
         [checked]="brand().faces === option.value"
-        (change)="setFaces(option.value)"
+        (change)="change({ faces: option.value })"
+      />
+      <app-avatar
+        [personId]="example.id"
+        [name]="example.name"
+        [status]="example.status"
+        [faces]="option.value"
       />
       {{ option.label }}
     </label>
   }
-  <span class="examples">
-    @for (person of examples; track person.id) {
-      <app-avatar
-        [personId]="person.id"
-        [name]="person.name"
-        [status]="person.status"
-        [faces]="brand().faces"
-      />
-    }
-  </span>
 </div>
-<p class="hint">Everybody always has the same picture. Its color is the color of their state.</p>
