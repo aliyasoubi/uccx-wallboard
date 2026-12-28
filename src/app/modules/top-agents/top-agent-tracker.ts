@@ -1,4 +1,4 @@
-import { recall, remember } from '../../core/state/board-memory';
+import { recall, remember } from '../../core/memory/board-memory';
 
 export const TOP_AGENT_RESET_INTERVAL_MS = 24 * 60 * 60 * 1000;
 

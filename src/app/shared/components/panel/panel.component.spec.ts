@@ -12,9 +12,8 @@ import { PanelComponent } from './panel.component';
   imports: [PanelComponent],
   template: `
     <app-panel
-      heading="Queues"
-      icon="ti-users"
-      [status]="status()"
+      [card]="{ info, settings, status: status() }"
+      [heading]="heading()"
       [severity]="severity()"
       [emptyText]="emptyText()"
     >
@@ -24,6 +23,9 @@ import { PanelComponent } from './panel.component';
   `,
 })
 class HostComponent {
+  readonly info = { icon: 'ti-users', fill: true };
+  readonly settings = { title: 'Queues' };
+  readonly heading = signal<string | undefined>(undefined);
   readonly status = signal<ResourceStatus>(FRESH_STATUS);
   readonly severity = signal<Severity>('normal');
   readonly emptyText = signal('');
@@ -48,9 +50,16 @@ describe('PanelComponent', () => {
 
   it('renders a real heading, the aside and the content', () => {
     expect(el.querySelector('h2')?.textContent).toContain('Queues');
+    expect(el.querySelector('h2 .ti-users')).not.toBeNull();
     expect(el.querySelector('.aside')).not.toBeNull();
     expect(el.querySelector('.content')).not.toBeNull();
     expect(el.querySelector('.panel--stale')).toBeNull();
+  });
+
+  it('can have another heading than the title of the card', () => {
+    fixture.componentInstance.heading.set('Sales');
+    fixture.detectChanges();
+    expect(el.querySelector('h2')?.textContent!.trim()).toBe('Sales');
   });
 
   // The aside is where "On Target" or "5 agents online" sits, which is exactly

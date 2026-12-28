@@ -1,9 +1,4 @@
-<app-panel
-  [heading]="queue().name"
-  [icon]="card().info.icon"
-  [status]="card().status"
-  [severity]="severity()"
->
+<app-panel [heading]="queue().name" [card]="card()" [severity]="severity()">
   @if (headline().length > 0) {
     <div class="headline">
       @for (measure of headline(); track measure.field) {
@@ -15,9 +10,9 @@
     @for (measure of details(); track measure.field) {
       <div class="detail">
         <dt class="label">{{ measure.label }}</dt>
-        <dd class="value" [style.color]="alertOf(measure)?.colorVar">
-          @if (alertOf(measure); as alert) {
-            <i class="ti {{ alert.icon }}" role="img" [attr.aria-label]="alert.label"></i>
+        <dd class="value" [style.color]="alertOf(measure.severity)?.colorVar">
+          @if (alertOf(measure.severity); as alert) {
+            <app-icon [name]="alert.icon" [label]="alert.label" />
           }
           {{ measure.value }}
           @if (measure.percent; as percent) {
@@ -25,13 +20,7 @@
           }
         </dd>
         @if (measure.share !== undefined) {
-          <span class="bar" aria-hidden="true">
-            <span
-              class="bar-fill"
-              [style.color]="alertOf(measure)?.colorVar"
-              [style.transform]="'scaleX(' + measure.share + ')'"
-            ></span>
-          </span>
+          <app-share-bar class="bar" [share]="measure.share" [severity]="measure.severity" />
         }
       </div>
     }

@@ -37,7 +37,7 @@ describe('HeaderComponent', () => {
       }
       fixture.detectChanges();
       const state: HTMLElement = fixture.nativeElement.querySelector('.state');
-      return { text: state.textContent!.trim(), icon: state.querySelector('i')?.className };
+      return { text: state.textContent!.trim(), icon: state.querySelector('app-icon')?.className };
     };
     const ago = (seconds: number) =>
       new Date(fixture.componentInstance.now().getTime() - 1000 * seconds);

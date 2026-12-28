@@ -11,7 +11,7 @@ describe('StatusBadgeComponent', () => {
     const element: HTMLElement = fixture.nativeElement;
     return {
       text: element.textContent!.trim(),
-      icon: element.querySelector('i')!.className,
+      icon: element.querySelector('app-icon')!.className,
       color: element.style.color,
     };
   };

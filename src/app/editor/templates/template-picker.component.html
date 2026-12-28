@@ -14,7 +14,7 @@
           @for (row of column.rows; track $index) {
             <span class="row" [class.row--fill]="fills(row)">
               @for (name of row; track name) {
-                <i class="ti {{ iconOf(name) }}"></i>
+                <app-icon [name]="iconOf(name)" />
               }
             </span>
           }
@@ -22,6 +22,5 @@
       }
     </span>
     {{ template.name }}
-    <span class="hint">{{ template.hint }}</span>
   </button>
 }

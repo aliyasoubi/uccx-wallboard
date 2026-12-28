@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, mock, test } from 'node:test';
-import { checkCompanies, findCompanies, problemsOf } from './check-companies.mjs';
+import { checkCompanies, findCompanies, problemsOf, readCompany } from './check-companies.mjs';
 
 let folder;
 before(async () => (folder = await mkdtemp(join(tmpdir(), 'companies-'))));
@@ -33,6 +33,23 @@ for (const [name, content, expected] of CASES) {
     else assert.deepEqual(problems, []);
   });
 }
+
+test('reads what the web server has to know, and finds the mistakes in it', async () => {
+  await add('fine', '{}');
+  const write = (content) => writeFile(join(folder, 'fine', 'server.json'), content);
+  try {
+    assert.equal((await readCompany(folder, 'fine')).server.backend, '');
+    await write('{ "backend": "http://10.0.0.5:8080/api" }');
+    const { server, problems } = await readCompany(folder, 'fine');
+    assert.deepEqual([server.backend, problems], ['http://10.0.0.5:8080/api', []]);
+    await write('{ "backend": "10.0.0.5; }" }');
+    assert.match((await problemsOf(folder, 'fine')).join(), /backend has to be like/);
+    await write('{');
+    assert.match((await problemsOf(folder, 'fine')).join(), /server\.json can't be read/);
+  } finally {
+    await rm(join(folder, 'fine', 'server.json'), { force: true });
+  }
+});
 
 test('finds every company by itself, and fails for all when one is broken', async (t) => {
   const error = mock.method(console, 'error', () => undefined);

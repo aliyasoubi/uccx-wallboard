@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { AgentStatus } from '../../../core/models';
-import { AGENT_STATUS_VISUALS } from '../../status-visuals';
+import { AGENT_STATUS_VISUALS } from '../../visuals';
+import { IconComponent } from '../icon/icon.component';
 
 // An agent's state as an icon and a word, in its color.
 @Component({
   selector: 'app-status-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent],
   template: `
-    <i class="ti {{ visual().icon }}" aria-hidden="true"></i>
+    <app-icon [name]="visual().icon" />
     <span class="word">{{ label() }}</span>
   `,
   styleUrl: './status-badge.component.scss',

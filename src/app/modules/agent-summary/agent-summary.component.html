@@ -1,9 +1,4 @@
-<app-panel
-  [heading]="card().settings.title"
-  [icon]="card().info.icon"
-  [status]="card().status"
-  [emptyText]="agents().length === 0 ? 'No activity' : ''"
->
+<app-panel [card]="card()" [emptyText]="agents().length === 0 ? 'No activity' : ''">
   @if (agents().length > 0) {
     <span panelAside class="count">{{ agents().length }} online</span>
   }

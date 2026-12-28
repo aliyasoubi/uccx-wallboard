@@ -1,7 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Severity } from '../../../core/models';
-import { FRESH_STATUS, ResourceStatus } from '../../../core/policies/freshness.policy';
+import { ResourceStatus } from '../../../core/policies/freshness.policy';
+import { IconComponent } from '../icon/icon.component';
+
+/** What a panel has to know about a card. */
+export interface PanelCard {
+  info: { icon: string; fill: boolean };
+  settings: { title: string };
+  status: ResourceStatus;
+}
 
 // The card every dashboard module renders inside: surface, heading row, and
 // the loading / empty / stale states, so no module styles or words its own.
@@ -16,23 +24,22 @@ import { FRESH_STATUS, ResourceStatus } from '../../../core/policies/freshness.p
 @Component({
   selector: 'app-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe],
+  imports: [DatePipe, IconComponent],
   templateUrl: './panel.component.html',
   styleUrl: './panel.component.scss',
-  host: { '[class.fill]': 'fill()' },
+  // Not for a card that is as tall as its content: it must not take height: 100%.
+  host: { '[class.fill]': 'card().info.fill' },
 })
 export class PanelComponent {
-  readonly heading = input.required<string>();
-  /** Tabler icon class, e.g. 'ti-users'. */
-  readonly icon = input<string>('');
-  /** False for bands sized by their own content; they must not take height: 100%. */
-  readonly fill = input<boolean>(true);
-  readonly status = input<ResourceStatus>(FRESH_STATUS);
+  readonly card = input.required<PanelCard>();
+  /** Instead of the title of the card. */
+  readonly heading = input<string>();
   /** The worst thing in the card. Lights its upper edge. */
   readonly severity = input<Severity>('normal');
   /** Set when there is nothing to show; replaces the content with a message. */
   readonly emptyText = input<string>('');
 
+  protected readonly status = computed(() => this.card().status);
   readonly isStale = computed(() => this.status().freshness === 'stale');
   readonly isLoading = computed(() => this.status().freshness === 'loading');
 

@@ -6,13 +6,13 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { Card, measuresOf } from '../../core/config/card';
-import { byUrgency, Measure, worstNow } from '../../core/metrics/metric';
+import { Card, measuresOf } from '../../core/cards/card';
+import { byUrgency, worstNow } from '../../core/metrics/metric';
 import { Queue } from '../../core/models';
-import { PanelComponent } from '../../shared/components';
+import { IconComponent, PanelComponent } from '../../shared/components';
 import { elementSize, isStacked } from '../../shared/element-size';
 import { GlideDirective } from '../../shared/motion/glide.directive';
-import { SEVERITY_VISUALS } from '../../shared/severity-visuals';
+import { alertOf } from '../../shared/visuals';
 
 // All in rem. The stylesheet gets them from the component, so the two can't drift apart.
 const NAME_WIDTH = 8;
@@ -35,7 +35,7 @@ const NAME_SHARE = 1.8;
 @Component({
   selector: 'app-queue-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [GlideDirective, PanelComponent],
+  imports: [GlideDirective, IconComponent, PanelComponent],
   templateUrl: './queue-table.component.html',
   styleUrls: ['../filling-module.scss', './queue-table.component.scss'],
   host: {
@@ -110,9 +110,7 @@ export class QueueTableComponent {
     return { row, value: clamp(Math.min(row / 2, column / VALUE_WIDTH), VALUE_SIZE) };
   });
 
-  protected alertOf({ severity }: Measure) {
-    return severity === 'normal' ? null : SEVERITY_VISUALS[severity];
-  }
+  protected readonly alertOf = alertOf;
 }
 
 function clamp(value: number, { min, max }: { min: number; max: number }): number {

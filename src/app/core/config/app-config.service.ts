@@ -71,10 +71,11 @@ export class AppConfigService {
   /** Shows other settings on the board of this page, for the board editor. The data
    * keeps coming from where it does now: the new address may not work from here. */
   preview(config: AppConfig): void {
-    this._config.update(({ apiBaseUrl, pollIntervalMs }) => ({
-      ...config,
-      apiBaseUrl,
-      pollIntervalMs,
-    }));
+    this._config.update(
+      ({ apiBaseUrl, paths, pollIntervalMs, requestTimeoutMs, missedPollsBeforeStale }) => ({
+        ...config,
+        ...{ apiBaseUrl, paths, pollIntervalMs, requestTimeoutMs, missedPollsBeforeStale },
+      }),
+    );
   }
 }

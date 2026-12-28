@@ -1,0 +1,49 @@
+<app-text-field
+  class="name"
+  label="Company"
+  [value]="company().name"
+  (valueChange)="change({ name: $event.trim() })"
+/>
+@if (needsBackend()) {
+  <app-text-field
+    class="backend"
+    [label]="'Backend that answers ' + config().apiBaseUrl"
+    [placeholder]="'http://10.0.0.5:8080' + config().apiBaseUrl"
+    [value]="company().server.backend"
+    (valueChange)="changeServer({ backend: $event.trim() })"
+  />
+}
+<app-text-field
+  class="domain"
+  label="Domain (optional)"
+  placeholder="wallboard.example.com"
+  [value]="company().server.domain"
+  (valueChange)="changeServer({ domain: $event.trim() })"
+/>
+
+<button
+  type="button"
+  class="primary"
+  [disabled]="blocked() || !isNamed() || problems().length > 0 || isBusy()"
+  (click)="make()"
+>
+  {{ isWebsite() ? 'Download release' : 'Download company folder' }}
+</button>
+
+<div role="status">
+  @for (problem of problems(); track $index) {
+    <p class="problem">{{ problem }}</p>
+  }
+  @if (failure()) {
+    <p class="problem">{{ failure() }}</p>
+  }
+  @if (isMade()) {
+    @if (isWebsite()) {
+      <p class="hint">Unpack it on the server and follow INSTALL.txt.</p>
+    } @else {
+      <p class="hint">
+        Unpack it in companies/, then run <code>npm run release -- {{ company().name }}</code>
+      </p>
+    }
+  }
+</div>

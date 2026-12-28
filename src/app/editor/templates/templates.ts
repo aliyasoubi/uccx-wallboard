@@ -3,16 +3,13 @@ import { Board, DEFAULT_BOARD } from '../../core/config/board';
 /** A board to start from. */
 export interface Template {
   name: string;
-  /** What it is good for, in a few words. */
-  hint: string;
   board: Board;
 }
 
 export const TEMPLATES: readonly Template[] = [
-  { name: 'Standard', hint: 'A bit of everything', board: DEFAULT_BOARD },
+  { name: 'Standard', board: DEFAULT_BOARD },
   {
     name: 'Small team',
-    hint: 'Few cards, more room for each',
     board: {
       columns: [
         { width: 1.4, rows: [['queues'], ['calls-summary', 'agent-state']] },
@@ -22,7 +19,6 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     name: 'Large team',
-    hint: 'Room for many names',
     board: {
       columns: [
         { width: 1, rows: [['calls-summary'], ['queues'], ['agent-state']] },
@@ -32,7 +28,6 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     name: 'Many queues',
-    hint: 'All numbers of every queue',
     board: {
       columns: [
         { width: 2, rows: [['queues'], ['calls-summary', 'agent-state']] },
@@ -42,7 +37,6 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     name: 'For visitors',
-    hint: 'Large results, no names',
     board: {
       columns: [
         {

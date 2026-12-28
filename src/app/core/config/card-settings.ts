@@ -1,7 +1,7 @@
 import { LimitName, StatusThresholds } from '../policies/status-thresholds.policy';
 import { parseLimits } from './limits';
 import { CardName, isCardName, isMetric, MODULE_NAMES, moduleInfo } from './modules';
-import { Report, reportUnknown, toObject } from './parsing';
+import { changedOnly, parseText, Report, reportUnknown, toObject } from './parsing';
 
 /** What a company can change about one card. */
 export interface CardSettings {
@@ -35,6 +35,15 @@ export function defaultSettings(card: CardName): CardSettings {
 
 export function settingsOf(all: AllCardSettings, card: CardName): CardSettings {
   return all[card] ?? defaultSettings(card);
+}
+
+/** All settings with these changes for one card. */
+export function withChanges(
+  all: AllCardSettings,
+  card: CardName,
+  changes: Partial<CardSettings>,
+): AllCardSettings {
+  return { ...all, [card]: { ...settingsOf(all, card), ...changes } };
 }
 
 /** The limits that can turn a number on this card amber or red. */
@@ -89,12 +98,6 @@ function parseCard(
     only: each ? parseNames(block['only'], `${path}.only`, report) : [],
     limits: parseLimits(block['limits'], `${path}.limits`, limitsIn(card), thresholds, report),
   };
-}
-
-export function parseText(raw: unknown, fallback: string, path: string, report: Report): string {
-  if (typeof raw === 'string' && raw.trim()) return raw.trim();
-  if (raw !== undefined) report(`${path} has to be text, so "${fallback}" is used`);
-  return fallback;
 }
 
 function parseFields(card: CardName, raw: unknown, report: Report): readonly string[] {
@@ -152,15 +155,6 @@ export function toCardSettingsFile(all: AllCardSettings): object | undefined {
     return Object.values(block).some((value) => value !== undefined) ? [[name, block]] : [];
   });
   return blocks.length > 0 ? Object.fromEntries(blocks) : undefined;
-}
-
-/** What differs from the usual, or undefined when nothing does. */
-export function changedOnly<T extends object>(values: T, usual: T): Partial<T> | undefined {
-  const changed = (Object.keys(values) as (keyof T)[]).filter(
-    (key) => JSON.stringify(values[key]) !== JSON.stringify(usual[key]),
-  );
-  if (changed.length === 0) return undefined;
-  return Object.fromEntries(changed.map((key) => [key, values[key]])) as Partial<T>;
 }
 
 function mapValues<V, R>(

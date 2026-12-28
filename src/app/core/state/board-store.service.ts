@@ -1,10 +1,11 @@
 import { computed, inject, Injectable, linkedSignal, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { AppConfigService } from '../config/app-config.service';
 import { DATA_SOURCE } from '../data-access/data-source.token';
-import { BoardData, ResourceKey, Snapshot } from '../data-access/resources';
-import { withNamesFrom } from '../data-access/resources/agents-of-month';
+import { BOARD_MEMORY } from '../memory/board-memory';
 import { CALLS } from '../metrics/call-metrics';
 import { Metric } from '../metrics/metric';
+import { Trends } from '../models';
 import {
   combineStatus,
   NEVER_LOADED,
@@ -12,8 +13,9 @@ import {
   ResourceStatus,
   toResourceStatus,
 } from '../policies/freshness.policy';
-import { BOARD_MEMORY } from './board-memory';
-import { TrendLog, Trends } from './trend-log';
+import { withNamesFrom } from '../resources/agents-of-month';
+import { BoardData, ResourceKey, Snapshot } from '../resources/resources';
+import { TrendLog } from './trend-log';
 
 type CallMetric = Metric<Partial<BoardData>>;
 const TREND_METRICS = Object.entries<CallMetric>(CALLS).filter(([, metric]) => metric.trend);
@@ -23,6 +25,7 @@ const TREND_METRICS = Object.entries<CallMetric>(CALLS).filter(([, metric]) => m
 @Injectable({ providedIn: 'root' })
 export class BoardStore {
   private readonly dataSource = inject(DATA_SOURCE);
+  private readonly config = inject(AppConfigService).config;
   private readonly keyFor = inject(BOARD_MEMORY);
   private readonly source = computed(() => this.dataSource.source?.() ?? '');
 
@@ -58,7 +61,12 @@ export class BoardStore {
   statusOf(keys: readonly ResourceKey[]): ResourceStatus {
     const offline = this.connectionState() === 'error';
     const health = this.health();
-    return combineStatus(keys.map((key) => toResourceStatus(health[key] ?? NEVER_LOADED, offline)));
+    const { missedPollsBeforeStale } = this.config();
+    return combineStatus(
+      keys.map((key) =>
+        toResourceStatus(health[key] ?? NEVER_LOADED, offline, missedPollsBeforeStale),
+      ),
+    );
   }
 
   // A failed request changes nothing on screen: the old value stays, and after a

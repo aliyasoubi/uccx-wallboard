@@ -9,15 +9,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Card } from '../../core/config/card';
+import { Attention, Flag } from '../../core/cards/attention';
+import { Card } from '../../core/cards/card';
 import { ConnectionState } from '../../core/data-access/data-source.token';
-import { Attention, Flag } from '../../core/metrics/attention';
 import { Severity } from '../../core/models';
 import { worstMissing } from '../../core/policies/freshness.policy';
+import { IconComponent } from '../../shared/components';
 import { elementSize } from '../../shared/element-size';
 import { GlideDirective } from '../../shared/motion/glide.directive';
 import { PulseDirective } from '../../shared/motion/pulse.directive';
-import { SEVERITY_VISUALS } from '../../shared/severity-visuals';
+import { FlagComponent } from './flag.component';
 
 /** What the band says while no number needs attention. */
 interface Message {
@@ -41,7 +42,7 @@ const MOST = { now: 6, today: 3, todayBesideNow: 2, titles: 2 };
 @Component({
   selector: 'app-attention',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, GlideDirective, PulseDirective],
+  imports: [DatePipe, FlagComponent, GlideDirective, IconComponent, PulseDirective],
   templateUrl: './attention.component.html',
   styleUrl: './attention.component.scss',
 })
@@ -114,9 +115,6 @@ export class AttentionComponent {
   }
 
   protected readonly keyOf = keyOf;
-  protected lookOf({ measure }: Flag) {
-    return SEVERITY_VISUALS[measure.severity];
-  }
 }
 
 function titlesOf(cards: readonly Card[]): string {

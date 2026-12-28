@@ -79,6 +79,6 @@ describe('LayoutEditorComponent', () => {
   it('says so when nothing in a column fills the height of the screen', () => {
     expect(texts('.column p').length).toBe(0);
     drop('.spare', 0, 'agent-summary');
-    expect(texts('.column p')[0]).toContain('Leaves space');
+    expect(texts('.column p')[0]).toContain('Empty at the bottom');
   });
 });

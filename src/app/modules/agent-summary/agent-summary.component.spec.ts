@@ -15,6 +15,8 @@ describe('AgentSummaryComponent', () => {
   let fixture: ComponentFixture<AgentSummaryComponent>;
   let element: HTMLElement;
 
+  // Before there is a component: Angular draws one while it waits, also without its inputs.
+  beforeAll(loadFonts);
   beforeEach(() => {
     fixture = TestBed.createComponent(AgentSummaryComponent);
     element = fixture.nativeElement;
@@ -147,7 +149,6 @@ describe('AgentSummaryComponent', () => {
     // With 16 agents, somebody who had been on the phone for an hour used to be "Ch…".
     it('always has room for the name', async () => {
       useWallLayout(true);
-      await loadFonts();
       const shortened = (count: number, name: string) => {
         show(buildAgents(count).map((agent) => ({ ...agent, name })));
         return all('.name').filter((found) => found.scrollWidth > found.clientWidth).length;

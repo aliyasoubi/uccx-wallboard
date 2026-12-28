@@ -1,9 +1,10 @@
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
-import { boardData, buildAgent, provideConfig } from '../../testing';
+import { boardData, buildAgent, provideConfig, testConfig } from '../../testing';
+import { AppConfig } from '../config/app-config';
 import { ConnectionState, DATA_SOURCE } from '../data-access/data-source.token';
-import { Snapshot } from '../data-access/resources';
+import { Snapshot } from '../resources/resources';
 import { BoardStore } from './board-store.service';
 
 const FIRST = new Date('2026-07-21T08:00:00Z');
@@ -14,6 +15,7 @@ describe('BoardStore', () => {
   let connectionState$: Subject<ConnectionState>;
   let source: WritableSignal<string>;
   let store: BoardStore;
+  let config: WritableSignal<AppConfig>;
 
   beforeEach(() => {
     localStorage.clear();
@@ -22,7 +24,7 @@ describe('BoardStore', () => {
     source = signal('/a');
     TestBed.configureTestingModule({
       providers: [
-        provideConfig(),
+        provideConfig((config = testConfig())),
         { provide: DATA_SOURCE, useValue: { updates$, connectionState$, source } },
       ],
     });
@@ -131,6 +133,13 @@ describe('BoardStore', () => {
     });
 
     // No polls arrive then, so no failures can be counted.
+    it('is stale after as many failures as the settings allow', () => {
+      config.update((current) => ({ ...current, missedPollsBeforeStale: 1 }));
+      poll();
+      poll({ queues: null });
+      expect(queues()).toEqual({ freshness: 'stale', lastUpdated: FIRST });
+    });
+
     it('is stale for everything while the connection is lost', () => {
       poll();
       connectionState$.next('error');

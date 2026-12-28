@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Card } from '../../core/config/card';
-import { Attention, findAttention, Flag } from '../../core/metrics/attention';
+import { Attention, findAttention, Flag } from '../../core/cards/attention';
+import { Card } from '../../core/cards/card';
 import { LOADING_STATUS, ResourceStatus } from '../../core/policies/freshness.policy';
 import { boardData, buildCard, buildQueue } from '../../testing';
 import { AttentionComponent } from './attention.component';
@@ -45,8 +45,8 @@ describe('AttentionComponent', () => {
 
   it('lists what needs attention with an icon and a color, and lights up for the worst', () => {
     show({ attention: { now: waiting(7, 3), today: [] } });
-    expect(texts('.now .flag')).toEqual(['7 Queue 0In queue', '3 Queue 1In queue']);
-    const icons = [...element.querySelectorAll('.now .flag i')];
+    expect(texts('.now app-flag')).toEqual(['7 Queue 0In queue', '3 Queue 1In queue']);
+    const icons = [...element.querySelectorAll('.now app-flag app-icon')];
     expect(icons.map((icon) => icon.getAttribute('aria-label'))).toEqual(['Critical', 'Warning']);
     expect(light()).toContain('critical');
     show({ attention: { now: waiting(3), today: [] } });
@@ -58,13 +58,13 @@ describe('AttentionComponent', () => {
     const cards = [buildCard('sla'), buildCard('csat'), buildCard('kpi')];
     const { today } = findAttention(cards, { ...boardData, serviceMetrics });
     show({ attention: { now: [], today } });
-    expect(texts('.today .flag').length).toBe(3);
+    expect(texts('.today app-flag').length).toBe(3);
     expect(texts('.now')).toEqual(['Nothing needs attention right now']);
     expect(light()).toContain('calm');
 
     // What is wrong now gets the room first.
     show({ attention: { now: waiting(3), today } });
-    expect(texts('.today .flag').length).toBe(2);
+    expect(texts('.today app-flag').length).toBe(2);
     expect(texts('.today .more')).toEqual(['+1']);
   });
 
@@ -79,7 +79,7 @@ describe('AttentionComponent', () => {
       TestBed.tick();
       fixture.detectChanges();
       const list = element.querySelector('.flags')!.getBoundingClientRect();
-      const flags = [...element.querySelectorAll('.flag')].map((f) => f.getBoundingClientRect());
+      const flags = [...element.querySelectorAll('app-flag')].map((f) => f.getBoundingClientRect());
       return flags.filter(({ top }) => top < list.bottom - 1).length;
     };
     show({ attention: { now: waiting(9, 9, 9, 9, 9, 9, 9, 9), today: [] } });
@@ -100,7 +100,7 @@ describe('AttentionComponent', () => {
     show({ outdated: old('SLA', 'CSAT', 'Queues', 'Team') });
     expect(texts('.now')).toEqual(['Old numbers: SLA, CSAT and 2 more']);
     show({ attention: { now: waiting(3), today: [] } });
-    expect(texts('.now .flag').length).toBe(1);
+    expect(texts('.now app-flag').length).toBe(1);
     expect(texts('.message')).toEqual([]);
   });
 
@@ -125,7 +125,7 @@ describe('AttentionComponent', () => {
     expect(texts('.message')).toEqual(['Connection lost.']);
     show({ lastUpdated: new Date(2026, 6, 21, 14, 2) });
     expect(texts('.message')).toEqual(['Connection lost. These numbers are from 14:02.']);
-    expect(texts('.flag')).toEqual([]);
+    expect(texts('app-flag')).toEqual([]);
     expect(light()).toContain('critical');
   });
 

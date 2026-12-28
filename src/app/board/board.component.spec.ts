@@ -6,7 +6,7 @@ import { Board } from '../core/config/board';
 import { CardSettings, defaultSettings } from '../core/config/card-settings';
 import { CardName } from '../core/config/modules';
 import { ConnectionState, DATA_SOURCE } from '../core/data-access/data-source.token';
-import { ResourceKey, Snapshot } from '../core/data-access/resources';
+import { ResourceKey, Snapshot } from '../core/resources/resources';
 import { boardData, buildAgent, buildQueue, provideConfig, testConfig } from '../testing';
 import { BoardComponent } from './board.component';
 
@@ -88,7 +88,7 @@ describe('BoardComponent', () => {
     expect(text()).toContain('No numbers yet: Queues');
     expect(text()).toContain('Some numbers missing');
     expect(text()).not.toContain('Nothing needs attention');
-    expect(fixture.nativeElement.querySelector('app-header .state i')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-header .state app-icon')).toBeNull();
 
     poll({ queues: null }, 2);
     expect(text()).toContain('No numbers yet: Queues');
@@ -160,9 +160,10 @@ describe('BoardComponent', () => {
     expect(show()).toEqual({ accent: blue, logo: DEFAULT_CONFIG.brand.logo });
 
     const logo = 'data:image/png;base64,AAAA';
-    configure({ brand: { logo, color: '#a78bfa', faces: 'animals' } });
+    configure({ brand: { theme: 'nord', logo, color: '#a78bfa', faces: 'animals' } });
     const violet = 'rgb(167, 139, 250)';
     expect(show()).toEqual({ accent: violet, logo });
+    expect(board.dataset['theme']).toBe('nord');
   });
 
   it('draws the default board', () => {

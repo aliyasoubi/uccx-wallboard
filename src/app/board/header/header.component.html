@@ -1,6 +1,6 @@
 <header class="header">
   <h1 class="title">
-    <img class="logo" [src]="shownLogo()" alt="" (error)="onLogoError()" />
+    <img class="logo" [src]="image.url() ?? usualLogo" alt="" (error)="image.fail()" />
     {{ title() }}
   </h1>
   @if (isSample()) {
@@ -8,7 +8,7 @@
   }
   <span class="state" [style.color]="state().alert?.colorVar">
     @if (state().alert; as alert) {
-      <i class="ti {{ alert.icon }}" aria-hidden="true"></i>
+      <app-icon [name]="alert.icon" />
     } @else {
       <!-- Lights up with every update that arrives. When it stops, the updates have
            stopped. -->

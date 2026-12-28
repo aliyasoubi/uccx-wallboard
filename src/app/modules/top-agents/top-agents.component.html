@@ -1,9 +1,4 @@
-<app-panel
-  [heading]="card().settings.title"
-  [icon]="card().info.icon"
-  [fill]="false"
-  [status]="card().status"
->
+<app-panel [card]="card()">
   <div class="columns">
     @for (direction of card().settings.fields; track direction) {
       @let label = card().settings.labels[direction];

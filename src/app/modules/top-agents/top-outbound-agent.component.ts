@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Agent } from '../../core/models';
-import { AvatarComponent } from '../../shared/components';
+import { AvatarComponent, IconComponent } from '../../shared/components';
 import { TopAgentBase } from './top-agent-base';
 
 @Component({
   selector: 'app-top-outbound-agent',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent],
+  imports: [AvatarComponent, IconComponent],
   templateUrl: './top-agent-base.html',
   styleUrl: './top-agent-base.scss',
 })

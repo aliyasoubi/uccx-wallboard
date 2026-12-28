@@ -2,10 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import { concatMap, expand, forkJoin, from, map, Observable, of, switchMap, timer } from 'rxjs';
 import { AppConfigService } from '../../config/app-config.service';
-import { Agent } from '../../models';
-import { TREND_SPAN_MS } from '../../state/trend-log';
+import { Agent, TREND_SPAN_MS } from '../../models';
+import { BoardData, ResourceKey, RESOURCES, Snapshot } from '../../resources/resources';
 import { ConnectionState, DataSource } from '../data-source.token';
-import { BoardData, ResourceKey, RESOURCES, Snapshot } from '../resources';
 import { SampleCallCenter } from './sample-call-center';
 
 /** What stands after ?sample= in the address: `large`, or nothing. */

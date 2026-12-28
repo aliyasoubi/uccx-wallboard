@@ -1,6 +1,6 @@
 import { InjectionToken, Signal } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Snapshot } from './resources';
+import { Snapshot } from '../resources/resources';
 
 /** 'connecting' until the first response, so a board without data never says "Live". */
 export type ConnectionState = 'connecting' | 'live' | 'stale' | 'error';

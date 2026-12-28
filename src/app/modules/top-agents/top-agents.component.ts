@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Card } from '../../core/config/card';
+import { Card } from '../../core/cards/card';
 import { Agent } from '../../core/models';
 import { PanelComponent } from '../../shared/components';
 import { TopInboundAgentComponent } from './top-inbound-agent.component';

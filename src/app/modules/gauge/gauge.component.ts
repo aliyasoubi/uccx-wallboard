@@ -6,12 +6,17 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { Card, measuresOf } from '../../core/config/card';
-import { BoardData } from '../../core/data-access/resources';
-import { TREND_SPAN_MS, TrendPoint } from '../../core/state/trend-log';
-import { MeterComponent, PanelComponent, SparklineComponent } from '../../shared/components';
+import { Card, measuresOf } from '../../core/cards/card';
+import { BoardData } from '../../core/resources/resources';
+import { TREND_SPAN_MS, TrendPoint } from '../../core/models';
+import {
+  IconComponent,
+  MeterComponent,
+  PanelComponent,
+  SparklineComponent,
+} from '../../shared/components';
 import { elementSize } from '../../shared/element-size';
-import { SEVERITY_VISUALS } from '../../shared/severity-visuals';
+import { SEVERITY_VISUALS } from '../../shared/visuals';
 
 /** Fewer than these say nothing about a direction. */
 const FEWEST_POINTS = 5;
@@ -25,7 +30,7 @@ const LOWEST_LINE = 3;
 @Component({
   selector: 'app-gauge',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MeterComponent, PanelComponent, SparklineComponent],
+  imports: [IconComponent, MeterComponent, PanelComponent, SparklineComponent],
   templateUrl: './gauge.component.html',
   styleUrls: ['../filling-module.scss', './gauge.component.scss'],
 })

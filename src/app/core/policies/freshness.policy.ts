@@ -15,10 +15,6 @@ export interface ResourceHealth {
   lastUpdated: Date | null;
 }
 
-// How many polls in a row have to fail before old numbers stop passing for current
-// ones. The same for one failing request and for a lost connection.
-export const MISSED_POLLS_BEFORE_STALE = 3;
-
 export const NEVER_LOADED: ResourceHealth = { missedPolls: 0, lastUpdated: null };
 export const FRESH_STATUS: ResourceStatus = { freshness: 'fresh', lastUpdated: null };
 export const LOADING_STATUS: ResourceStatus = {
@@ -27,8 +23,13 @@ export const LOADING_STATUS: ResourceStatus = {
   missing: 'waiting',
 };
 
-export function toResourceStatus(health: ResourceHealth, offline: boolean): ResourceStatus {
-  if (offline || health.missedPolls >= MISSED_POLLS_BEFORE_STALE) {
+/** `most`: how many polls in a row have to fail before old numbers stop passing for current ones. */
+export function toResourceStatus(
+  health: ResourceHealth,
+  offline: boolean,
+  most: number,
+): ResourceStatus {
+  if (offline || health.missedPolls >= most) {
     const { lastUpdated } = health;
     if (!lastUpdated) return { freshness: 'stale', lastUpdated, missing: 'failed' };
     return { freshness: 'stale', lastUpdated };

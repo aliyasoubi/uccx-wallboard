@@ -10,6 +10,7 @@
     "start": "ng serve",
     "build": "ng build",
     "release": "node scripts/release.mjs",
+    "preversion": "npm run lint && npm run companies:check && npm run test:scripts && npm run test:ci",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI --code-coverage",
     "icons": "node scripts/build-icons.mjs",

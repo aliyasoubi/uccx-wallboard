@@ -1,6 +1,6 @@
 import { boardData, buildAgent, buildQueue } from '../../../testing';
 import { AgentStatus } from '../../models';
-import { BoardData } from '../resources';
+import { BoardData } from '../../resources/resources';
 import { SampleCallCenter } from './sample-call-center';
 
 /** Numbers that look random and are the same every time. */

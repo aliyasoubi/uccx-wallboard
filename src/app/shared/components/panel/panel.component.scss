@@ -118,8 +118,7 @@
   --color-text-primary: var(--color-text-muted);
 
   color: var(--color-text-primary);
-  // Brightened, because red without its color is too dark to read as small text.
-  filter: grayscale(1) brightness(1.15);
+  filter: var(--filter-stale);
 }
 
 // Not amber: during an outage every card has one, and the band at the top says it once.

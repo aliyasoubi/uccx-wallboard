@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
 import { Board, columnWidths, fills } from '../../core/config/board';
 import { CardName, moduleInfo } from '../../core/config/modules';
+import { IconComponent } from '../../shared/components';
 import { TEMPLATES } from './templates';
 
 // Ready-made boards to start from, each drawn as a small plan. Only the layout comes from
@@ -8,8 +9,9 @@ import { TEMPLATES } from './templates';
 @Component({
   selector: 'app-template-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent],
   templateUrl: './template-picker.component.html',
-  styleUrls: ['../controls.scss', './template-picker.component.scss'],
+  styleUrls: ['../controls/controls.scss', './template-picker.component.scss'],
 })
 export class TemplatePickerComponent {
   readonly board = model.required<Board>();

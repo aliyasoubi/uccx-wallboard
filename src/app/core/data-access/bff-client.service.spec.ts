@@ -5,8 +5,8 @@ import { provideConfig, testConfig } from '../../testing';
 import { DEFAULT_CONFIG } from '../config/app-config';
 import { DEFAULT_BOARD } from '../config/board';
 import { ModuleName } from '../config/modules';
-import { BffClientService, REQUEST_TIMEOUT_MS } from './bff-client.service';
-import { ResourceKey, RESOURCES, Snapshot } from './resources';
+import { ResourceKey, RESOURCES, Snapshot } from '../resources/resources';
+import { BffClientService } from './bff-client.service';
 
 function agentDto(id: string, inboundTotal: number, outboundTotal: number) {
   return {
@@ -114,7 +114,7 @@ describe('BffClientService', () => {
   let snapshot: Snapshot | undefined;
 
   beforeEach(() => {
-    config.update((current) => ({ ...current, board: DEFAULT_BOARD }));
+    config.set({ ...DEFAULT_CONFIG, board: DEFAULT_BOARD });
     snapshot = undefined;
     spyOn(console, 'error');
     TestBed.configureTestingModule({
@@ -219,6 +219,23 @@ describe('BffClientService', () => {
     expect(Object.values(snapshot!.data).every((value) => value === null)).toBeTrue();
   });
 
+  it('asks where the settings say, and waits as long as they say', () => {
+    const paths = { ...DEFAULT_CONFIG.paths, serviceMetrics: '/kpis?team=1' };
+    config.set({ ...DEFAULT_CONFIG, apiBaseUrl: '/api/', paths, requestTimeoutMs: 2000 });
+    show('sla');
+    jasmine.clock().install();
+    try {
+      fetch();
+      const asked = httpMock.expectOne('/api/kpis?team=1');
+      jasmine.clock().tick(1999);
+      expect(asked.cancelled).toBeFalse();
+      jasmine.clock().tick(1);
+      expect(asked.cancelled).toBeTrue();
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
   // Every request once shared one time limit, so one that hung took the answers of all the
   // others with it, on every poll.
   it('loses only the data whose request hangs', () => {
@@ -227,7 +244,7 @@ describe('BffClientService', () => {
       fetch();
       for (const key of ON_DEFAULT_BOARD) if (key !== 'agentsOfMonth') answer(key);
       const hanging = request('agentsOfMonth');
-      jasmine.clock().tick(REQUEST_TIMEOUT_MS - 1);
+      jasmine.clock().tick(DEFAULT_CONFIG.requestTimeoutMs - 1);
       expect(snapshot).toBeUndefined();
       jasmine.clock().tick(1);
 

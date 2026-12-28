@@ -7,14 +7,12 @@
 >
   <header class="panel-head">
     <h2 class="panel-heading">
-      @if (icon()) {
-        <i class="ti {{ icon() }} panel-icon" aria-hidden="true"></i>
-      }
-      <span class="panel-heading-text">{{ heading() }}</span>
+      <app-icon class="panel-icon" [name]="card().info.icon" />
+      <span class="panel-heading-text">{{ heading() ?? card().settings.title }}</span>
     </h2>
     @if (isStale()) {
       <span class="stale-chip">
-        <i class="ti ti-clock-exclamation" aria-hidden="true"></i>
+        <app-icon name="ti-clock-exclamation" />
         @if (status().lastUpdated; as since) {
           <span class="stale-words">Stale since</span>
           <span class="stale-time">{{ since | date: 'HH:mm' }}</span>

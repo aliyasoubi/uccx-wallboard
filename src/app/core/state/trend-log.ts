@@ -1,17 +1,8 @@
+import { recall, remember } from '../memory/board-memory';
+import { TREND_SPAN_MS, TrendPoint, Trends } from '../models';
 import { isNumber, Reading } from '../policies/status-thresholds.policy';
-import { recall, remember } from './board-memory';
-
-export interface TrendPoint {
-  /** Milliseconds, as from Date.now(). */
-  at: number;
-  value: number;
-}
-
-/** The last hour of each number, by its name in CALLS. */
-export type Trends = Readonly<Record<string, readonly TrendPoint[]>>;
 
 const STEP_MS = 60_000;
-export const TREND_SPAN_MS = 60 * STEP_MS;
 
 // Remembers what a few numbers were during the last hour, because the backend only says
 // what they are. One point a minute, and the last one is always the latest number. Kept

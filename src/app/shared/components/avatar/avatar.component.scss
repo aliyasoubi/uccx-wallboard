@@ -4,12 +4,12 @@
 :host {
   --shade-1: color-mix(in srgb, var(--tone) 36%, var(--color-paper));
   --shade-2: color-mix(in srgb, var(--tone) 82%, var(--color-paper));
-  --shade-3: color-mix(in srgb, var(--tone) 78%, var(--color-surface-0));
-  --shade-4: color-mix(in srgb, var(--tone) 54%, var(--color-surface-0));
+  --shade-3: color-mix(in srgb, var(--tone) 78%, var(--color-ink));
+  --shade-4: color-mix(in srgb, var(--tone) 54%, var(--color-ink));
   --pale: var(--color-paper);
   --pale-2: var(--color-paper-shade);
-  --ink: color-mix(in srgb, var(--tone) 10%, var(--color-surface-0));
-  --back: color-mix(in srgb, var(--tone) 26%, var(--color-surface-0));
+  --ink: color-mix(in srgb, var(--tone) 10%, var(--color-ink));
+  --back: color-mix(in srgb, var(--tone) 26%, var(--color-ink));
 
   position: relative;
   display: block;
@@ -29,10 +29,10 @@
 }
 
 :host(.dark) {
-  --shade-1: color-mix(in srgb, var(--tone) 94%, var(--color-surface-0));
-  --shade-2: color-mix(in srgb, var(--tone) 74%, var(--color-surface-0));
-  --shade-3: color-mix(in srgb, var(--tone) 57%, var(--color-surface-0));
-  --shade-4: color-mix(in srgb, var(--tone) 42%, var(--color-surface-0));
+  --shade-1: color-mix(in srgb, var(--tone) 94%, var(--color-ink));
+  --shade-2: color-mix(in srgb, var(--tone) 74%, var(--color-ink));
+  --shade-3: color-mix(in srgb, var(--tone) 57%, var(--color-ink));
+  --shade-4: color-mix(in srgb, var(--tone) 42%, var(--color-ink));
   --pale: color-mix(in srgb, var(--tone) 30%, var(--color-paper));
   --pale-2: color-mix(in srgb, var(--tone) 50%, var(--color-paper-shade));
 }
@@ -41,12 +41,12 @@
 :host(.trophy) {
   --tone: var(--color-status-accent);
   --shade-1: var(--color-paper);
-  --shade-2: var(--color-text-primary);
-  --shade-3: color-mix(in srgb, var(--color-text-primary) 48%, var(--color-text-secondary));
-  --shade-4: var(--color-text-secondary);
+  --shade-2: var(--color-chalk);
+  --shade-3: color-mix(in srgb, var(--color-chalk) 48%, var(--color-chalk-low));
+  --shade-4: var(--color-chalk-low);
   --pale: var(--color-paper);
   --pale-2: var(--color-paper-shade);
-  --back: color-mix(in srgb, var(--tone) 46%, var(--color-surface-0));
+  --back: color-mix(in srgb, var(--tone) 46%, var(--color-ink));
 }
 
 // A ring in the color of the state, over the edge of the picture.
@@ -81,7 +81,7 @@
   font-size: calc(var(--avatar-size, var(--size-avatar)) * 0.4);
   font-weight: 600;
   line-height: 1;
-  color: var(--color-text-primary);
+  color: var(--color-chalk);
 }
 
 // A thin line in its own color closes the gaps that browsers leave between planes.
@@ -123,7 +123,7 @@
 .tip,
 .gap {
   fill: none;
-  stroke: var(--color-text-primary);
+  stroke: var(--color-chalk);
   stroke-width: 3;
   stroke-linecap: round;
 }

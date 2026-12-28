@@ -29,3 +29,18 @@ export function reportUnknown(
     report(`${path}${key} is not known, so it is ignored. Known: ${known.join(', ')}`);
   }
 }
+
+export function parseText(raw: unknown, fallback: string, path: string, report: Report): string {
+  if (typeof raw === 'string' && raw.trim()) return raw.trim();
+  if (raw !== undefined) report(`${path} has to be text, so "${fallback}" is used`);
+  return fallback;
+}
+
+/** What differs from the usual, or undefined when nothing does. */
+export function changedOnly<T extends object>(values: T, usual: T): Partial<T> | undefined {
+  const changed = (Object.keys(values) as (keyof T)[]).filter(
+    (key) => JSON.stringify(values[key]) !== JSON.stringify(usual[key]),
+  );
+  if (changed.length === 0) return undefined;
+  return Object.fromEntries(changed.map((key) => [key, values[key]])) as Partial<T>;
+}

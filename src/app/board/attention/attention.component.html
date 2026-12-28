@@ -12,7 +12,7 @@
   <div class="now">
     @if (offline()) {
       <p class="message">
-        <i class="ti ti-plug-connected-x critical" aria-hidden="true"></i>
+        <app-icon class="critical" name="ti-plug-connected-x" />
         Connection lost.
         @if (lastUpdated(); as since) {
           These numbers are from {{ since | date: 'HH:mm' }}.
@@ -24,20 +24,7 @@
       @if (now().length > 0) {
         <ul class="flags" #list [appGlide]="order()">
           @for (flag of now(); track keyOf(flag)) {
-            <li class="flag">
-              <span class="number" [style.color]="lookOf(flag).colorVar">
-                <i
-                  class="ti {{ lookOf(flag).icon }}"
-                  role="img"
-                  [attr.aria-label]="lookOf(flag).label"
-                ></i>
-                {{ flag.measure.value }}
-              </span>
-              <span class="words">
-                <span class="place" dir="auto">{{ flag.place }}</span>
-                <span class="what">{{ flag.measure.label }}</span>
-              </span>
-            </li>
+            <li><app-flag [flag]="flag" /></li>
           }
         </ul>
         @if (more() > 0) {
@@ -45,7 +32,7 @@
         }
       } @else {
         <p class="message">
-          <i class="ti {{ message().icon }} {{ message().tone }}" aria-hidden="true"></i>
+          <app-icon [class]="message().tone" [name]="message().icon" />
           {{ message().text }}
         </p>
       }
@@ -57,20 +44,7 @@
       <h2 class="today-title">Today</h2>
       <ul class="flags flags--small">
         @for (flag of today(); track keyOf(flag)) {
-          <li class="flag">
-            <span class="number" [style.color]="lookOf(flag).colorVar">
-              <i
-                class="ti {{ lookOf(flag).icon }}"
-                role="img"
-                [attr.aria-label]="lookOf(flag).label"
-              ></i>
-              {{ flag.measure.percent ?? flag.measure.value }}
-            </span>
-            <span class="words">
-              <span class="place" dir="auto">{{ flag.place }}</span>
-              <span class="what">{{ flag.measure.label }}</span>
-            </span>
-          </li>
+          <li><app-flag [flag]="flag" small /></li>
         }
       </ul>
       @if (moreToday() > 0) {

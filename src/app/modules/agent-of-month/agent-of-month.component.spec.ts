@@ -13,6 +13,8 @@ describe('AgentOfMonthComponent', () => {
   let fixture: ComponentFixture<AgentOfMonthComponent>;
   let element: HTMLElement;
 
+  // Before there is a component: Angular draws one while it waits, also without its inputs.
+  beforeAll(loadFonts);
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [AgentOfMonthComponent] }).compileComponents();
     fixture = TestBed.createComponent(AgentOfMonthComponent);
@@ -77,7 +79,6 @@ describe('AgentOfMonthComponent', () => {
   // As wide as the card is on the standard board at 1366x768. A name can wrap between two
   // words, but one long word used to lose its end.
   it('gives a long name more room than a short one', async () => {
-    await loadFonts();
     document.body.append(element);
     element.style.cssText = 'display: grid; width: 17.3rem';
     show(winner(1, 'John Smith'), winner(2, 'Priya Krishnamurthy'), winner(3, 'Emily Davis'));

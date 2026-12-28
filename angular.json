@@ -18,7 +18,8 @@
             "tsConfig": "tsconfig.app.json",
             "assets": ["src/assets"],
             "styles": ["src/styles.scss"],
-            "scripts": []
+            "scripts": [],
+            "define": { "VERSION_SUFFIX": "'+dev'" }
           },
           "configurations": {
             "production": {
@@ -82,6 +83,7 @@
             "assets": ["src/assets"],
             "styles": ["src/styles.scss"],
             "scripts": [],
+            "define": { "VERSION_SUFFIX": "'+dev'" },
             "karmaConfig": "karma.conf.js"
           }
         }

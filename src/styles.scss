@@ -1,4 +1,5 @@
 @use './app/shared/styles/tokens';
+@use './app/shared/styles/themes';
 @use './app/shared/styles/typography';
 @use './app/shared/icons/icons';
 
@@ -18,5 +19,4 @@ body {
 
 body {
   min-height: 100vh;
-  background: var(--glow-board) no-repeat var(--color-surface-0);
 }

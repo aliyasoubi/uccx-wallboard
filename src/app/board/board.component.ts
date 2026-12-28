@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { findAttention } from '../core/cards/attention';
+import { Card, cardFor, itemsOf } from '../core/cards/card';
 import { AppConfigService } from '../core/config/app-config.service';
 import { cardsOn, columnWidths, fills } from '../core/config/board';
-import { readableOnCard } from '../core/config/brand';
-import { Card, cardFor, itemsOf } from '../core/config/card';
+import { accentOf } from '../core/config/brand';
 import { CardName } from '../core/config/modules';
-import { findAttention } from '../core/metrics/attention';
 import { worstMissing } from '../core/policies/freshness.policy';
 import { BoardStore } from '../core/state/board-store.service';
 import { AgentOfMonthComponent } from '../modules/agent-of-month/agent-of-month.component';
@@ -35,14 +35,15 @@ import { HeaderComponent } from './header/header.component';
   ],
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
-  host: { '[style.--color-status-accent]': 'accent()' },
+  host: { '[attr.data-theme]': 'brand().theme', '[style.--color-status-accent]': 'accent()' },
 })
 export class BoardComponent {
   protected readonly store = inject(BoardStore);
   protected readonly config = inject(AppConfigService).config;
 
   protected readonly data = this.store.data;
-  protected readonly accent = computed(() => readableOnCard(this.config().brand.color));
+  protected readonly brand = computed(() => this.config().brand);
+  protected readonly accent = computed(() => accentOf(this.brand()));
   protected readonly columns = computed(() => this.config().board.columns);
   protected readonly columnWidths = computed(() => columnWidths(this.config().board));
 

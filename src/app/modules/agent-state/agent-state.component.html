@@ -1,18 +1,9 @@
-<app-panel
-  [heading]="card().settings.title"
-  [icon]="card().info.icon"
-  [fill]="false"
-  [status]="card().status"
->
+<app-panel [card]="card()">
   <dl class="states">
     @for (state of states(); track state.key) {
       <div class="state">
         <dt class="label">
-          <i
-            class="ti {{ state.visual.icon }}"
-            [style.color]="state.visual.colorVar"
-            aria-hidden="true"
-          ></i>
+          <app-icon [name]="state.visual.icon" [style.color]="state.visual.colorVar" />
           {{ state.visual.label }}
         </dt>
         <dd class="value">{{ state.value }}</dd>

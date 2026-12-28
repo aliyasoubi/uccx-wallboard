@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Card, measuresOf } from '../../core/config/card';
-import { BoardData } from '../../core/data-access/resources';
+import { Card, measuresOf } from '../../core/cards/card';
 import { worstNow } from '../../core/metrics/metric';
+import { BoardData } from '../../core/resources/resources';
 import { charactersOf, MetricTileComponent, PanelComponent } from '../../shared/components';
 
 // A card with numbers side by side. Calls Summary, KPI Metrics, Total Calls and Our
@@ -11,13 +11,7 @@ import { charactersOf, MetricTileComponent, PanelComponent } from '../../shared/
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MetricTileComponent, PanelComponent],
   template: `
-    <app-panel
-      [heading]="card().settings.title"
-      [icon]="card().info.icon"
-      [fill]="false"
-      [status]="card().status"
-      [severity]="severity()"
-    >
+    <app-panel [card]="card()" [severity]="severity()">
       <div class="tiles">
         @for (measure of measures(); track measure.field) {
           <app-metric-tile [measure]="measure" [characters]="characters()" />

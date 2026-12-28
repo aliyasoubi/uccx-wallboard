@@ -1,4 +1,4 @@
-import { BoardData, ResourceKey } from '../data-access/resources';
+import { BoardData, ResourceKey } from '../resources/resources';
 import { Metric } from './metric';
 
 type CallMetric = Metric<Partial<BoardData>> & { uses: ResourceKey };

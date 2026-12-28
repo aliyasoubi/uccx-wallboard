@@ -1,4 +1,5 @@
-import { TREND_SPAN_MS, TrendLog } from './trend-log';
+import { TREND_SPAN_MS } from '../models';
+import { TrendLog } from './trend-log';
 
 const KEY = 'trend-log-spec';
 const SECOND = 1000;

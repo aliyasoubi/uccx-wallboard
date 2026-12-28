@@ -1,5 +1,5 @@
-@if (showsPhoto()) {
-  <img class="photo" [src]="photoUrl()" alt="" (error)="onPhotoError()" />
+@if (photo.url(); as url) {
+  <img class="photo" [src]="url" alt="" (error)="photo.fail()" />
 } @else if (faces() === 'initials') {
   <span class="initials">{{ initials() }}</span>
 } @else {

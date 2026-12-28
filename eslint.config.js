@@ -3,6 +3,48 @@ const eslint = require('@eslint/js');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
+// The folders of src/app, from the bottom up: each may only use what stands before it
+// (docs/ARCHITECTURE.md §1). Two that use each other can only be understood, tested and
+// changed together.
+const LAYERS = [
+  'core/models',
+  'core/policies',
+  'core/resources',
+  'core/metrics',
+  'core/config',
+  'core/cards',
+  'core/data-access',
+  'core/memory',
+  'core/state',
+  'shared',
+  'modules',
+  'board',
+  'editor',
+];
+// What gets its numbers from outside, so that it can be shown with any.
+const WITHOUT_STORE = ['shared', 'modules'];
+
+const layerRules = LAYERS.map((layer, index) => {
+  const forbidden = LAYERS.slice(index + 1);
+  if (WITHOUT_STORE.includes(layer)) forbidden.push('core/data-access', 'core/state');
+  return {
+    files: [`src/app/${layer}/**/*.ts`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: forbidden.map((other) => `**/${other.replace('core/', '')}/**`),
+              message: `${layer} must not depend on this folder: see LAYERS in eslint.config.js.`,
+            },
+          ],
+        },
+      ],
+    },
+  };
+}).filter(({ files }) => !files[0].includes('/editor/'));
+
 // `npm run lint` (package.json) has had no config at all to run against —
 // ESLint 9 requires a flat eslint.config.js and none existed, so the
 // command failed outright with "ESLint couldn't find an eslint.config.js"
@@ -31,6 +73,7 @@ module.exports = tseslint.config(
       ],
     },
   },
+  ...layerRules,
   {
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],

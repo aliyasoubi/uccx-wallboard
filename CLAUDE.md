@@ -16,17 +16,21 @@ ARCHITECTURE.md.
   or the store.
 - Backend = BFF only. Never point anything at a raw telephony/reporting endpoint.
 - Runtime config = `assets/config.json`, or `assets/boards/<name>/config.json` for
-  `?board=<name>`, via `AppConfigService`: `title`, `brand`, `apiBaseUrl`,
-  `pollIntervalMs`, `attention`, `thresholds`, `board` and `modules`. It can change while
-  the board runs, so read it inside a `computed()`, never once. `useMockFixtures` IS a
+  `?board=<name>`, via `AppConfigService` (`AppConfig` has the list). It can change while the
+  board runs, so read it inside a `computed()`, never once. A new setting also goes into
+  the editor. `useMockFixtures` IS a
   build-time `environment.ts` flag — leave that one alone.
 - Styling = SCSS + CSS custom properties in `shared/styles/_tokens.scss` and
   `_typography.scss`. **Never hardcode a color, spacing value, or font size in a
   component.** Use the tokens.
+- A theme is a block in `shared/styles/_themes.scss` and a line in `THEMES`
+  (`core/config/themes.ts`). Look at a change of color in all of them, also in `light`.
 - Motion = the browser's own animations, no library. The rules are in
   `docs/ARCHITECTURE.md` §6.4: read them before animating anything.
 - Testing = Jasmine/Karma. `npm test` (interactive) / `npm run test:ci` (headless).
   Lint = `npm run lint`.
+- Version = `package.json`, raised only by `npm version`, which makes the tag as well
+  (`CONFIGURATION.md` §3.1). Never write the number anywhere else, and never move a tag.
 - No new runtime package without asking. Everything the board loads reaches every wall.
 
 ## Numbers, modules and data
@@ -39,14 +43,16 @@ ARCHITECTURE.md.
   `@case` in `board.component.html`; the build fails while that is missing.
 - A board can have several cards of one module: `queues` and `queues:vip`. Never assume
   that there is one.
-- A kind of data is a line in `RESOURCES` (`core/data-access/resources.ts`) and a file
-  in `core/data-access/resources/` with its DTO and mapper. Only that file knows the
-  backend's field names.
-- A company is a file, `companies/<name>/config.json`, never a branch, and never an
+- A kind of data is a line in `RESOURCES` (`core/resources/resources.ts`) and a file
+  in `core/resources/` with its DTO and mapper. Only that file knows the backend's field
+  names.
+- A company is a folder, `companies/<name>/`, with its `config.json` and, for the web server
+  only, `server.json` (never on the website). It is never a branch, and never an
   `if (company)` in a shared module. A company's own version of a module is a new module
   with its own name. A smaller difference is one of its `choices` in `MODULES`.
 - The editor (`src/app/editor/`) works from `MODULES` and `LIMITS`. Don't teach it about
-  a single module. Every change goes through `EditorComponent.change()`, or undo misses it.
+  a single module. Every change goes through `EditorStore.change()`, or undo misses it.
+- Keep the text in the editor short: only what prevents a mistake, and only when it helps.
 - A ready-made board is an entry in `TEMPLATES` (`editor/templates/templates.ts`). It has to
   fit on 1366x768, and its spec says for how many queues and agents.
 - What the browser remembers gets its key from `BOARD_MEMORY`. Never call `localStorage`
@@ -57,10 +63,14 @@ ARCHITECTURE.md.
 - `ChangeDetectionStrategy.OnPush`, signal `input()`s, standalone.
 - Only `BoardComponent` and the editor read the store. Every other component receives data
   via `input()` — never inject the store into a module.
+- **A folder may only use the ones below it** (`LAYERS` in `eslint.config.js`). When lint
+  refuses an import, move the code to where it belongs. Never switch the rule off.
+- Look in `shared/components/` and `editor/controls/` before writing markup for something
+  that is there: an icon is `<app-icon>`, never an `<i class="ti">`.
 - Shared components (`shared/`) must stay free of HTTP/store knowledge. If a component
   needs to fetch data, it's not a shared one.
-- Every module has a `card` input, which has its settings, limits and status, and passes
-  `card().status` to its panel.
+- Every module has a `card` input, which has its settings, limits and status, and passes it
+  to its panel: `<app-panel [card]="card()">`.
 - **Top Inbound Agent and Top Outbound Agent are one card, but two components.**
   `TopAgentsComponent` owns the card; the two are bare columns in it, each with its own
   file, selector and spec. Don't merge them into one component with a `direction` input.

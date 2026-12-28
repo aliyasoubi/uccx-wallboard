@@ -85,7 +85,7 @@ describe('PreviewComponent', () => {
     fixture.detectChanges();
     TestBed.tick();
     fixture.detectChanges();
-    expect(hint()).toContain('Too much for this screen');
+    expect(hint()).toContain('Cut off on this screen');
     expect(cards()).toContain('SLA');
   });
 

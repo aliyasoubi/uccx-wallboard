@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { Card, measuresOf } from '../../core/config/card';
+import { Card, measuresOf } from '../../core/cards/card';
 import { Queue } from '../../core/models';
 import { PanelComponent } from '../../shared/components';
 import { elementSize, isStacked } from '../../shared/element-size';

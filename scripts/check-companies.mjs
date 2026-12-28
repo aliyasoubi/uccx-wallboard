@@ -5,38 +5,15 @@
 //   npm run companies:check -- dotone    only that one
 //
 // npm run release does the same before it builds.
-import { existsSync, readFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
-import { registerHooks } from 'node:module';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
+import { importFromApp } from './import-from-app.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-
-// The parser of the board itself, and not a copy of its rules. Node can't read the app's
-// TypeScript by itself: its imports have no file extension.
-registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier.startsWith('.') && context.parentURL?.endsWith('.ts')) {
-      const found = ['.ts', '/index.ts']
-        .map((end) => new URL(specifier + end, context.parentURL))
-        .find((url) => existsSync(url));
-      if (found) return { url: found.href, shortCircuit: true };
-    }
-    return next(specifier, context);
-  },
-  load(url, context, next) {
-    if (!url.endsWith('.ts')) return next(url, context);
-    const { outputText } = ts.transpileModule(readFileSync(new URL(url), 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-    });
-    return { format: 'module', source: outputText, shortCircuit: true };
-  },
-});
-const { parseConfig } = await import(
-  pathToFileURL(join(root, 'src/app/core/config/app-config.ts')).href
-);
+// The parsers of the app itself, and not a copy of their rules.
+const { parseConfig } = await importFromApp('core/config/app-config.ts');
+const { parseServer } = await importFromApp('editor/release/server.ts');
 
 /** The names of all companies: the folders in companies/. */
 export async function findCompanies(folder) {
@@ -44,21 +21,34 @@ export async function findCompanies(folder) {
   return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 }
 
-/** What is wrong with one company, a sentence each. */
-export async function problemsOf(folder, name) {
+/** What a release needs to know about a company: the settings of its board and of its web
+ * server (server.json, which it doesn't need to have), and what is wrong with them. */
+export async function readCompany(folder, name) {
   // The board refuses any other name in its address (isBoardName() in board-name.ts).
-  if (!/^[\w-]+$/.test(name)) return ['use only letters, digits, - and _ in a folder name'];
-
-  let file;
-  try {
-    file = JSON.parse(await readFile(join(folder, name, 'config.json'), 'utf8'));
-  } catch (error) {
-    if (error.code === 'ENOENT') return ['there is no config.json'];
-    return [`config.json can't be read: ${error.message}`];
+  if (!/^[\w-]+$/.test(name)) {
+    return { problems: ['use only letters, digits, - and _ in a folder name'] };
   }
   const problems = [];
-  parseConfig(file, (problem) => problems.push(problem));
-  return problems;
+  const read = async (file, parse, isOptional) => {
+    let content;
+    try {
+      content = JSON.parse(await readFile(join(folder, name, file), 'utf8'));
+    } catch (error) {
+      if (error.code === 'ENOENT' && isOptional) return parse({}, () => undefined);
+      const isMissing = error.code === 'ENOENT';
+      problems.push(isMissing ? `there is no ${file}` : `${file} can't be read: ${error.message}`);
+      return undefined;
+    }
+    return parse(content, (problem) => problems.push(problem));
+  };
+  const config = await read('config.json', parseConfig);
+  const server = await read('server.json', parseServer, true);
+  return { name, config, server, problems };
+}
+
+/** What is wrong with one company, a sentence each. */
+export async function problemsOf(folder, name) {
+  return (await readCompany(folder, name)).problems;
 }
 
 /** Whether all of these companies are fine. Says what is wrong with the others. */
