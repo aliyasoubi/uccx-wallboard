@@ -1,219 +1,182 @@
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Subject, of, throwError } from 'rxjs';
-import { PollingDataSource } from './polling-data-source';
-import { BffClientService } from './bff-client.service';
+import { NEVER, Observable, of, Subject } from 'rxjs';
+import { AppConfig, DEFAULT_CONFIG } from '../config/app-config';
 import { AppConfigService } from '../config/app-config.service';
-import { AppConfig } from '../config/app-config';
+import { BffClientService } from './bff-client.service';
 import { ConnectionState } from './data-source.token';
+import { PollingDataSource } from './polling-data-source';
 import { Snapshot } from './resources';
 
+const INTERVAL_MS = 1000;
+
+const loaded = (outboundCalls: number): Snapshot => ({
+  data: { outboundCalls, queues: null },
+  fetchedAt: new Date(),
+});
+const FAILED: Snapshot = { data: { outboundCalls: null, queues: null }, fetchedAt: new Date() };
+
 describe('PollingDataSource', () => {
-  const dummySnapshot = {} as Snapshot;
-  let fetchSnapshotSpy: jasmine.Spy;
+  let config: WritableSignal<AppConfig>;
+  let fetchSnapshot: jasmine.Spy<() => Observable<Snapshot>>;
+  let states: ConnectionState[];
+  let snapshots: Snapshot[];
   let dataSource: PollingDataSource;
-
-  let config: { apiBaseUrl: string; pollIntervalMs: number };
-
-  function setup(pollIntervalMs: number): void {
-    config = { apiBaseUrl: 'x', pollIntervalMs };
-    const bffClientStub = { fetchSnapshot: () => of(dummySnapshot) };
-    fetchSnapshotSpy = spyOn(bffClientStub, 'fetchSnapshot').and.callThrough();
-
-    const appConfigStub = { config: () => config as AppConfig };
-
-    TestBed.configureTestingModule({
-      providers: [
-        PollingDataSource,
-        { provide: BffClientService, useValue: bffClientStub },
-        { provide: AppConfigService, useValue: appConfigStub },
-      ],
-    });
-    dataSource = TestBed.inject(PollingDataSource);
-  }
 
   beforeEach(() => {
     jasmine.clock().install();
-    jasmine.clock().mockDate(new Date('2026-07-21T08:00:00Z'));
+    config = signal({ ...DEFAULT_CONFIG, apiBaseUrl: '/a', pollIntervalMs: INTERVAL_MS });
+    fetchSnapshot = jasmine.createSpy('fetchSnapshot').and.callFake(() => of(loaded(1)));
+    TestBed.configureTestingModule({
+      providers: [
+        PollingDataSource,
+        { provide: BffClientService, useValue: { fetchSnapshot } },
+        { provide: AppConfigService, useValue: { config } },
+      ],
+    });
+    dataSource = TestBed.inject(PollingDataSource);
+    states = [];
+    snapshots = [];
+    dataSource.connectionState$.subscribe((state) => states.push(state));
+    dataSource.updates$.subscribe((snapshot) => snapshots.push(snapshot));
   });
 
-  afterEach(() => {
-    jasmine.clock().uninstall();
-  });
+  afterEach(() => jasmine.clock().uninstall());
 
-  it('fetches immediately on subscribe rather than waiting a full interval', () => {
-    setup(1000);
-    const snapshots: Snapshot[] = [];
-    const sub = dataSource.updates$.subscribe((s) => snapshots.push(s));
-
+  // The address is a signal, and what follows it hears of a change with the next tick.
+  const start = () => {
+    TestBed.tick();
     jasmine.clock().tick(0);
-    expect(fetchSnapshotSpy).toHaveBeenCalledTimes(1);
-    expect(snapshots.length).toBe(1);
+  };
+  const change = (changes: Partial<AppConfig>) =>
+    config.update((current) => ({ ...current, ...changes }));
+  const nextPolls = (count = 1) => {
+    for (let i = 0; i < count; i++) jasmine.clock().tick(INTERVAL_MS);
+  };
 
-    sub.unsubscribe();
+  it('asks at once, and not only after the first interval', () => {
+    start();
+    expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+    expect(snapshots).toEqual([loaded(1)]);
   });
 
-  it('re-fetches on every poll interval tick', () => {
-    setup(1000);
-    const sub = dataSource.updates$.subscribe();
-
-    jasmine.clock().tick(0);
-    jasmine.clock().tick(1000);
-    jasmine.clock().tick(1000);
-    expect(fetchSnapshotSpy).toHaveBeenCalledTimes(3);
-
-    sub.unsubscribe();
+  it('asks again after each interval', () => {
+    start();
+    nextPolls(2);
+    expect(fetchSnapshot).toHaveBeenCalledTimes(3);
   });
 
   it('goes on with another interval when the settings change', () => {
-    setup(1000);
-    const sub = dataSource.updates$.subscribe();
-    jasmine.clock().tick(0);
-    config.pollIntervalMs = 5000;
+    start();
+    change({ pollIntervalMs: 5000 });
+    TestBed.tick();
     jasmine.clock().tick(1000); // was planned before the change
-    expect(fetchSnapshotSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSnapshot).toHaveBeenCalledTimes(2);
 
     jasmine.clock().tick(4999);
-    expect(fetchSnapshotSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSnapshot).toHaveBeenCalledTimes(2);
     jasmine.clock().tick(1);
-    expect(fetchSnapshotSpy).toHaveBeenCalledTimes(3);
-    sub.unsubscribe();
+    expect(fetchSnapshot).toHaveBeenCalledTimes(3);
   });
 
-  it('starts in the "connecting" connection state, not "live", before any fetch has resolved', () => {
-    setup(1000);
-    const states: ConnectionState[] = [];
-    const sub = dataSource.connectionState$.subscribe((s) => states.push(s));
-    expect(states).toEqual(['connecting']);
-    sub.unsubscribe();
+  describe('connection', () => {
+    it('is "connecting" and not "live" until the first answer', () => {
+      expect(states).toEqual(['connecting']);
+      start();
+      expect(states).toEqual(['connecting', 'live']);
+    });
+
+    it('is stale after a poll without any answer, and lost after the third in a row', () => {
+      fetchSnapshot.and.returnValue(of(FAILED));
+      start();
+      nextPolls();
+      expect(states).toEqual(['connecting', 'stale']);
+      nextPolls(2);
+      expect(states).toEqual(['connecting', 'stale', 'error']);
+    });
+
+    it('is live again with the first answer', () => {
+      fetchSnapshot.and.returnValue(of(FAILED));
+      start();
+      nextPolls(2);
+      fetchSnapshot.and.returnValue(of(loaded(2)));
+      nextPolls();
+      expect(states).toEqual(['connecting', 'stale', 'error', 'live']);
+      expect(snapshots.at(-1)?.data.outboundCalls).toBe(2);
+    });
   });
 
-  it('reports "stale" (not immediately "error") for the first two consecutive failures', () => {
-    setup(1000);
-    fetchSnapshotSpy.and.callFake(() => throwError(() => new Error('boom')));
-
-    const states: ConnectionState[] = [];
-    const subState = dataSource.connectionState$.subscribe((s) => states.push(s));
-    const subUpdates = dataSource.updates$.subscribe();
-
-    jasmine.clock().tick(0); // failure #1
-    jasmine.clock().tick(1000); // failure #2
-
-    expect(states).toEqual(['connecting', 'stale', 'stale']);
-
-    subState.unsubscribe();
-    subUpdates.unsubscribe();
+  // The store counts what each kind of data has missed, also when all of it did.
+  it('passes on a poll without any answer', () => {
+    fetchSnapshot.and.returnValue(of(FAILED));
+    start();
+    expect(snapshots).toEqual([FAILED]);
   });
 
-  it('escalates to "error" from the third consecutive failure onward', () => {
-    setup(1000);
-    fetchSnapshotSpy.and.callFake(() => throwError(() => new Error('boom')));
+  // switchMap once cancelled and restarted every fetch slower than the interval, forever.
+  // It never failed, so the board said "Live" and never got a number.
+  it('waits for a slow fetch instead of starting it again', () => {
+    const slow = new Subject<Snapshot>();
+    fetchSnapshot.and.returnValue(slow);
+    start();
+    nextPolls(2);
+    expect(fetchSnapshot).toHaveBeenCalledTimes(1);
 
-    const states: ConnectionState[] = [];
-    const subState = dataSource.connectionState$.subscribe((s) => states.push(s));
-    const subUpdates = dataSource.updates$.subscribe();
-
-    jasmine.clock().tick(0); // failure #1 -> stale
-    jasmine.clock().tick(1000); // failure #2 -> stale
-    jasmine.clock().tick(1000); // failure #3 -> error
-    jasmine.clock().tick(1000); // failure #4 -> stays error
-
-    expect(states).toEqual(['connecting', 'stale', 'stale', 'error', 'error']);
-
-    subState.unsubscribe();
-    subUpdates.unsubscribe();
+    slow.next(loaded(3));
+    slow.complete();
+    expect(snapshots.map(({ data }) => data.outboundCalls)).toEqual([3]);
+    nextPolls();
+    expect(fetchSnapshot).toHaveBeenCalledTimes(2);
   });
 
-  it('recovers to "live" and resumes emitting snapshots once a fetch succeeds again', () => {
-    setup(1000);
-    let callCount = 0;
-    fetchSnapshotSpy.and.callFake(() =>
-      callCount++ < 2 ? throwError(() => new Error('boom')) : of(dummySnapshot),
-    );
+  describe('with another address for the data', () => {
+    it('cancels the old request, and asks the new address at once', () => {
+      const old = new Subject<Snapshot>();
+      fetchSnapshot.and.returnValue(old);
+      start();
+      expect(old.observed).toBeTrue();
 
-    const states: ConnectionState[] = [];
-    const snapshots: Snapshot[] = [];
-    const subState = dataSource.connectionState$.subscribe((s) => states.push(s));
-    const subUpdates = dataSource.updates$.subscribe((s) => snapshots.push(s));
+      fetchSnapshot.and.returnValue(of(loaded(5)));
+      change({ apiBaseUrl: '/b' });
+      start();
+      expect(old.observed).toBeFalse();
+      expect(snapshots.map(({ data }) => data.outboundCalls)).toEqual([5]);
+    });
 
-    jasmine.clock().tick(0); // failure -> stale
-    jasmine.clock().tick(1000); // failure -> stale
-    jasmine.clock().tick(1000); // success -> live
+    it('takes no answer from the old one, not even before it is cancelled', () => {
+      const old = new Subject<Snapshot>();
+      fetchSnapshot.and.returnValue(old);
+      start();
+      change({ apiBaseUrl: '/b' });
+      old.next(loaded(4));
+      expect(snapshots).toEqual([]);
+      expect(states).toEqual(['connecting']);
+    });
 
-    expect(states).toEqual(['connecting', 'stale', 'stale', 'live']);
-    // Only the one successful fetch should have produced a snapshot — the
-    // two failed ticks must not leak a null/undefined value downstream.
-    expect(snapshots.length).toBe(1);
-    expect(snapshots[0]).toBe(dummySnapshot);
+    it('connects again, and does not count the failures of the old one', () => {
+      fetchSnapshot.and.returnValue(of(FAILED));
+      start();
+      nextPolls();
+      change({ apiBaseUrl: '/b' });
+      start();
+      expect(states).toEqual(['connecting', 'stale', 'connecting', 'stale']);
+    });
 
-    subState.unsubscribe();
-    subUpdates.unsubscribe();
-  });
+    it('has only one round of polls going', () => {
+      start();
+      change({ apiBaseUrl: '/b' });
+      start();
+      fetchSnapshot.calls.reset();
+      nextPolls(3);
+      expect(fetchSnapshot).toHaveBeenCalledTimes(3);
+    });
 
-  // Regression guard for the exact bug fixed by switching switchMap ->
-  // exhaustMap: a fetch slower than the poll interval used to be cancelled
-  // and silently restarted forever by the next tick, never reaching
-  // catchError, so consecutiveFailures never rose and the board could sit on
-  // "Live" indefinitely without ever actually receiving new data.
-  it('does not cancel an in-flight fetch when the next poll tick fires (exhaustMap, not switchMap)', () => {
-    setup(1000);
-    const slowFetch = new Subject<Snapshot>();
-    fetchSnapshotSpy.and.callFake(() => slowFetch.asObservable());
-
-    const snapshots: Snapshot[] = [];
-    const sub = dataSource.updates$.subscribe((s) => snapshots.push(s));
-
-    jasmine.clock().tick(0); // tick #1 starts the slow fetch
-    jasmine.clock().tick(1000); // tick #2: a cancel-happy operator would abandon tick #1's fetch here
-    jasmine.clock().tick(1000); // tick #3: same again
-
-    // Only one fetch should ever have been started — later ticks are
-    // ignored while the first is still outstanding.
-    expect(fetchSnapshotSpy).toHaveBeenCalledTimes(1);
-
-    slowFetch.next(dummySnapshot);
-    slowFetch.complete();
-    jasmine.clock().tick(0);
-
-    // The original, never-cancelled fetch still delivers its result.
-    expect(snapshots).toEqual([dummySnapshot]);
-
-    sub.unsubscribe();
-  });
-
-  // A fetch that never resolves at all (not even an HTTP error — just hangs)
-  // must still eventually be treated as failed, or exhaustMap would ignore
-  // every subsequent tick forever and the board would freeze on stale data
-  // with no path back to "error" and no way to recover.
-  it('times out a fetch that never resolves, so it does not block all future ticks forever', () => {
-    setup(1000);
-    fetchSnapshotSpy.and.callFake(() => new Subject<Snapshot>().asObservable());
-    spyOn(console, 'error');
-
-    const states: ConnectionState[] = [];
-    const subState = dataSource.connectionState$.subscribe((s) => states.push(s));
-    const subUpdates = dataSource.updates$.subscribe();
-
-    jasmine.clock().tick(0);
-    jasmine.clock().tick(8000); // past FETCH_TIMEOUT_MS — the hung fetch should now error out
-
-    expect(states).toEqual(['connecting', 'stale']);
-
-    subState.unsubscribe();
-    subUpdates.unsubscribe();
-  });
-
-  it('does not emit onto updates$ for a failed fetch (errors are swallowed, not forwarded)', () => {
-    setup(1000);
-    fetchSnapshotSpy.and.callFake(() => throwError(() => new Error('boom')));
-    spyOn(console, 'error'); // PollingDataSource logs failures; keep test output clean
-
-    let emittedCount = 0;
-    const sub = dataSource.updates$.subscribe(() => emittedCount++);
-
-    jasmine.clock().tick(0);
-    jasmine.clock().tick(1000);
-    expect(emittedCount).toBe(0);
-
-    sub.unsubscribe();
+    it('goes on as before when something else in the settings changes', () => {
+      fetchSnapshot.and.returnValue(NEVER);
+      start();
+      change({ title: 'Another title' });
+      start();
+      expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+    });
   });
 });

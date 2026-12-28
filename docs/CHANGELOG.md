@@ -1136,3 +1136,43 @@ board's own font and run at 1920x1080.
   "Connecting…" until the first numbers arrive.
 - Agents of the Month cut off a long word in a name, such as "محمدحسینی", while there was
   space next to a short one. The three now share the width by what their names need.
+
+## Pass 28 — Fixes after an outside review
+
+A review of the board at `174fe99` found twelve problems. Eleven are fixed.
+
+**Numbers that looked right and weren't:**
+
+1. **One request that hung stopped the whole board**, because all of them shared one time
+   limit. Each has its own now.
+2. **Old numbers could pass for current ones**: after an outage, for a request that still
+   failed, and on a card that came back to the board after a while.
+3. **"Nothing needs attention" while the queues had never loaded.** The band and the header
+   now say which numbers are missing.
+4. **With another `apiBaseUrl`, the numbers, trends and best agents of the old one stayed.**
+   They start again now. The browser keeps them under new names for this, so after this
+   release each board's best agents and trends start again once.
+5. **A response of the wrong shape replaced good numbers with dashes** and counted as fresh.
+   Every value is checked now. An average may be `null`, and a provisional field missing.
+
+**Settings:**
+
+6. **A server that hung kept the board from starting.** It waits eight seconds now, and never
+   reads the settings twice at the same time.
+7. **`?board=dot.one` opened the board of `dotone`.** Such a name is refused, and so is a file
+   without anything usable in it.
+8. **An interval too long for a browser made it ask without a pause.** 2147483647 ms is the
+   most now.
+9. **Every company in `companies/` is checked**, in CI and before a release, without a list to
+   keep up to date (`npm run companies:check`).
+
+**Layout and editor:**
+
+10. **The lines of a queue's card were printed over each other** when it was low, such as
+    with "Large team" at 1366x768. Its text gets smaller, and then the queues are a table.
+    "Large team" with three queues is one at 1920x1080 too, where the lines touched.
+11. **The only queue could be taken off its card** in the editor, which did nothing. The
+    editor also says now which cards are cut off.
+
+Still open is what "AHT" means: the board shows the time to talk under that name
+(`docs/ARCHITECTURE.md` §10). Only the backend team can say which one is right.

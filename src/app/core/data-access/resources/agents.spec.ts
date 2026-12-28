@@ -137,4 +137,17 @@ describe('mapAgents', () => {
     );
     expect(agent.reason).toBe('Wrap-up');
   });
+
+  it('keeps somebody without a name on the list', () => {
+    expect(mapAgent(buildAgentDto({ name: '' })).name).toBe('');
+  });
+
+  it('fails as a whole when one agent has no ID or no number of calls', () => {
+    const { outboundCallStats } = buildAgentDto();
+    const noCalls = { ...outboundCallStats, totalCalls: undefined as never };
+    expect(() => mapAgents([buildAgentDto(), buildAgentDto({ id: '' })])).toThrowError(/"id"/);
+    expect(() => mapAgents([buildAgentDto({ outboundCallStats: noCalls })])).toThrowError(
+      /"outboundCallStats.totalCalls"/,
+    );
+  });
 });

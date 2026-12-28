@@ -5,6 +5,7 @@
   [lastUpdated]="store.lastUpdated()"
   [pollIntervalMs]="config().pollIntervalMs"
   [hasOldNumbers]="outdated().length > 0"
+  [missing]="worstMissing()"
   [isSample]="store.isSample"
 />
 
@@ -14,6 +15,7 @@
     [connection]="store.connectionState()"
     [lastUpdated]="store.lastUpdated()"
     [outdated]="outdated()"
+    [missing]="missing()"
   />
 }
 

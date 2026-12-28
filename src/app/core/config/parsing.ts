@@ -4,10 +4,12 @@
 /** Receives one sentence for each mistake. */
 export type Report = (problem: string) => void;
 
+export function isObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw);
+}
+
 export function toObject(raw: unknown, path: string, report: Report): Record<string, unknown> {
-  if (typeof raw === 'object' && raw !== null && !Array.isArray(raw)) {
-    return raw as Record<string, unknown>;
-  }
+  if (isObject(raw)) return raw;
   if (raw !== undefined) report(`${path} has to be an object in braces, so it is ignored`);
   return {};
 }

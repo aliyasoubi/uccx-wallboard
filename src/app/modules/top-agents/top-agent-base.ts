@@ -28,11 +28,18 @@ export abstract class TopAgentBase {
 
   private readonly keyFor = inject(BOARD_MEMORY);
   private tracker?: TopAgentTracker;
+  private trackerKey?: string;
 
   constructor() {
     effect(() => {
       // Not in the constructor, where a subclass's storageKey is not set yet.
-      this.tracker ??= new TopAgentTracker(this.keyFor(this.storageKey));
+      const key = this.keyFor(this.storageKey);
+      // Another key means that the numbers come from somewhere else. The best agent of
+      // another team is no record to beat here.
+      if (!this.tracker || key !== this.trackerKey) {
+        this.tracker = new TopAgentTracker(key);
+        this.trackerKey = key;
+      }
       const calls = this.agents().map((agent) => ({
         id: agent.id,
         name: agent.name,

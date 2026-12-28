@@ -76,6 +76,15 @@ describe('HeaderComponent', () => {
       expect(show(inputs).text).toBe('Partly out of date');
     });
 
+    it('says when some numbers never arrived, and warns once that is no first try', () => {
+      const inputs = { connection: 'live', lastUpdated: ago(1) };
+      const text = 'Some numbers missing';
+      expect(show({ ...inputs, missing: 'waiting' })).toEqual({ text, icon: undefined });
+      expect(fixture.nativeElement.querySelector('.dot--live')).toBeNull();
+      expect(show({ missing: 'failed' })).toEqual({ text, icon: 'ti ti-alert-triangle' });
+      expect(show({ missing: undefined }).text).toBe('Live');
+    });
+
     // The band under it can be switched off, so this has to say it as well.
     it('says that the connection is lost, with an icon and in red', () => {
       expect(show({ connection: 'error', lastUpdated: ago(1) })).toEqual({

@@ -70,6 +70,25 @@ describe('PreviewComponent', () => {
     expect(picked).toEqual([]);
   });
 
+  it('says which cards have more in them than fits', () => {
+    const hint = () => element.querySelector('.hint[role="status"]')!.textContent!.trim();
+    const cards = () => hint().split(': ')[1]?.split(', ') ?? [];
+    expect(cards()).not.toContain('SLA');
+
+    const panel = [...element.querySelectorAll('.panel')].find(
+      (found) => found.querySelector('h2')!.textContent!.trim() === 'SLA',
+    )!;
+    const tall = document.createElement('div');
+    tall.style.cssText = 'flex: none; height: 200rem';
+    panel.append(tall);
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(hint()).toContain('Too much for this screen');
+    expect(cards()).toContain('SLA');
+  });
+
   it('is a picture for the keyboard and for screen readers', () => {
     expect(element.querySelector('app-board')!.hasAttribute('inert')).toBeTrue();
   });

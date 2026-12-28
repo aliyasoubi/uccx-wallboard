@@ -2,9 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { BoardComponent } from '../../board/board.component';
 import { DEFAULT_CONFIG, parseConfig, toConfigFile } from '../../core/config/app-config';
-import { cardsOn, fills } from '../../core/config/board';
+import { Board, cardsOn, fills } from '../../core/config/board';
 import { moduleInfo } from '../../core/config/modules';
 import { DATA_SOURCE } from '../../core/data-access/data-source.token';
+import { BoardData } from '../../core/data-access/resources';
 import {
   boardData,
   buildAgent,
@@ -34,6 +35,31 @@ describe('TEMPLATES', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
+  const render = (board: Board, data: BoardData) => {
+    const updates$ = of({ data, fetchedAt: new Date() });
+    TestBed.configureTestingModule({
+      providers: [
+        provideConfig(testConfig({ board })),
+        { provide: DATA_SOURCE, useValue: { updates$, connectionState$: of('live') } },
+      ],
+    });
+    const fixture = TestBed.createComponent(BoardComponent);
+    const element: HTMLElement = fixture.nativeElement;
+
+    const resize = async ({ width, height }: { width: number; height: number }) => {
+      // The cards are measured, so they have to be in their places.
+      element.style.cssText = `width: ${width}rem; height: ${height}rem; --motion-rise: 0ms`;
+      fixture.detectChanges();
+      // The sizes arrive just before the next paint: first the one that turns the queues
+      // into a table, then the one of that table.
+      for (let round = 0; round < 2; round++) {
+        await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+        fixture.detectChanges();
+      }
+    };
+    return { element, resize };
+  };
+
   for (const { name, board } of TEMPLATES) {
     describe(name, () => {
       it('is a board that config.json can hold', () => {
@@ -57,28 +83,12 @@ describe('TEMPLATES', () => {
             buildAgent({ id: `A${i}`, name: 'Christopher Williams' }),
           ),
         };
-        const updates$ = of({ data, fetchedAt: new Date() });
-        TestBed.configureTestingModule({
-          providers: [
-            provideConfig(testConfig({ board })),
-            { provide: DATA_SOURCE, useValue: { updates$, connectionState$: of('live') } },
-          ],
-        });
-        const fixture = TestBed.createComponent(BoardComponent);
-        const element: HTMLElement = fixture.nativeElement;
+        const { element, resize } = render(board, data);
         const all = (selector: string) => [...element.querySelectorAll(selector)];
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
 
-        for (const { width, height } of SCREENS) {
-          // The cards are measured, so they have to be in their places.
-          element.style.cssText = `width: ${width}rem; height: ${height}rem; --motion-rise: 0ms`;
-          fixture.detectChanges();
-          // The sizes arrive just before the next paint: first the one that turns the queues
-          // into a table, then the one of that table.
-          for (let round = 0; round < 2; round++) {
-            await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
-            fixture.detectChanges();
-          }
+        for (const screen of SCREENS) {
+          await resize(screen);
 
           const edge = element.getBoundingClientRect().bottom - rem;
           const rows = all('.column > .row');
@@ -103,6 +113,34 @@ describe('TEMPLATES', () => {
         }
       });
     });
+  }
+
+  // With fewer queues they are cards, whose lines were once printed over each other.
+  for (const { name, board } of TEMPLATES) {
+    if (!cardsOn(board).includes('queues')) continue;
+
+    for (const count of [1, 2, 3]) {
+      it(`keeps the lines of ${count} queues apart in ${name}`, async () => {
+        const queues = Array.from({ length: count }, (_, i) => buildQueue({ name: `Queue ${i}` }));
+        const { element, resize } = render(board, { ...boardData, queues });
+        for (const screen of SCREENS) {
+          await resize(screen);
+          const cards = [...element.querySelectorAll('app-queue-card')];
+          const gaps = cards.flatMap((card) => {
+            const values = [...card.querySelectorAll('.detail .value')].map((value) => {
+              // The text itself, and not the box around it, which can be lower.
+              const range = document.createRange();
+              range.selectNodeContents(value);
+              return range.getBoundingClientRect();
+            });
+            return values.slice(1).map(({ top }, i) => top - values[i].bottom);
+          });
+          expect(Math.min(...gaps, 0))
+            .withContext(`${screen.width}rem wide`)
+            .toBe(0);
+        }
+      });
+    }
   }
 
   it('shows visitors no names of people', () => {

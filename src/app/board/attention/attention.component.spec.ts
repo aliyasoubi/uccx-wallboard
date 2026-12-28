@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Card } from '../../core/config/card';
 import { Attention, findAttention, Flag } from '../../core/metrics/attention';
+import { LOADING_STATUS, ResourceStatus } from '../../core/policies/freshness.policy';
 import { boardData, buildCard, buildQueue } from '../../testing';
 import { AttentionComponent } from './attention.component';
 
@@ -30,9 +31,12 @@ describe('AttentionComponent', () => {
     [...element.querySelectorAll(selector)].map((found) =>
       found.textContent!.replace(/\s+/g, ' ').trim(),
     );
-  const light = () => element.querySelector('.light--on')!.className;
+  const light = () => element.querySelector('.light--on')?.className ?? 'no light';
   const old = (...titles: string[]): Card[] =>
     titles.map((title) => buildCard('sla', { settings: { title } }));
+  const without = (title: string, status: ResourceStatus) =>
+    buildCard('queues', { settings: { title }, status });
+  const FAILED: ResourceStatus = { freshness: 'stale', lastUpdated: null, missing: 'failed' };
 
   it('says so when nothing is wrong', () => {
     expect(texts('.now')).toEqual(['Nothing needs attention right now']);
@@ -100,6 +104,21 @@ describe('AttentionComponent', () => {
     expect(texts('.message')).toEqual([]);
   });
 
+  // A queue with 20 callers can hide behind a request that never worked.
+  it('does not say that all is well while some numbers never arrived', () => {
+    show({ missing: [without('Queues', LOADING_STATUS)] });
+    expect(texts('.now')).toEqual(['No numbers yet: Queues']);
+    expect(light()).toBe('no light'); // the first try can fail without anything being wrong
+
+    show({ missing: [without('SLA', LOADING_STATUS), without('Queues', FAILED)] });
+    expect(texts('.now')).toEqual(['No numbers yet: SLA, Queues']);
+    expect(light()).toContain('warning');
+
+    show({ attention: { now: waiting(9), today: [] } });
+    expect(texts('.message')).toEqual([]);
+    expect(light()).toContain('critical');
+  });
+
   it('says that the connection is lost, and since when, instead of anything else', () => {
     const attention = { now: waiting(9), today: waiting(9) };
     show({ connection: 'error', attention, lastUpdated: null });
@@ -122,11 +141,15 @@ describe('AttentionComponent', () => {
   // A number that changes every second would be read out every second.
   it('announces what is wrong, and not how it goes on', () => {
     const announcement = () => texts('[role="status"]')[0];
-    expect(announcement()).toBe('Nothing needs attention');
+    expect(announcement()).toBe('Nothing needs attention right now');
     show({ attention: { now: waiting(3), today: [] } });
     expect(announcement()).toBe('Needs attention: Queue 0, In queue');
     show({ attention: { now: waiting(5), today: [] } });
     expect(announcement()).toBe('Needs attention: Queue 0, In queue');
+    show({ attention: NOTHING, outdated: old('SLA') });
+    expect(announcement()).toBe('Old numbers: SLA');
+    show({ outdated: [], missing: [without('Queues', FAILED)] });
+    expect(announcement()).toBe('No numbers yet: Queues');
     show({ connection: 'error' });
     expect(announcement()).toBe('Connection lost');
   });

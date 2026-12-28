@@ -1,4 +1,5 @@
 import { ServiceMetrics } from '../../models';
+import { provisional, reading } from './checks';
 
 export interface CustomerServiceMetricsDto {
   sla: number; // percent
@@ -10,8 +11,8 @@ export interface CustomerServiceMetricsDto {
 
 export function mapServiceMetrics(dto: CustomerServiceMetricsDto): ServiceMetrics {
   return {
-    slaPercent: dto.sla,
-    csatScore: dto.csat,
-    fcrPercent: dto.fcr,
+    slaPercent: reading(dto.sla, 'sla'),
+    csatScore: reading(dto.csat, 'csat'),
+    fcrPercent: provisional(dto.fcr, 'fcr'),
   };
 }

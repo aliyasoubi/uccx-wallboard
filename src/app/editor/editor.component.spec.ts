@@ -143,6 +143,21 @@ describe('EditorComponent', () => {
     expect(button('Download config.json').disabled).toBeFalse();
   });
 
+  // Without the largest, the field takes a number that the board then refuses.
+  it('takes seconds between updates, from the least to the most that a board can do', () => {
+    const seconds = element<HTMLInputElement>('[aria-labelledby="general"] [type="number"]');
+    const enter = (value: string) => {
+      seconds.value = value;
+      seconds.dispatchEvent(new Event('change', { bubbles: true }));
+      fixture.detectChanges();
+      return editor.problems().length;
+    };
+    expect(enter('4.0004')).toBe(0);
+    expect(editor.draft().pollIntervalMs).toBe(4000);
+    expect([enter(seconds.min), enter(seconds.max)]).toEqual([0, 0]);
+    expect([enter('0.4'), enter(`${Number(seconds.max) + 1}`)]).toEqual([1, 1]);
+  });
+
   it('downloads the file', async () => {
     const create = spyOn(URL, 'createObjectURL').and.returnValue('blob:test');
     const clicked = spyOn(HTMLAnchorElement.prototype, 'click');

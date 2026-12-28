@@ -43,15 +43,10 @@
         @if (more() > 0) {
           <span class="more">and {{ more() }} more</span>
         }
-      } @else if (outdated().length > 0) {
-        <p class="message">
-          <i class="ti ti-clock-exclamation warning" aria-hidden="true"></i>
-          Old numbers: {{ outdatedTitles() }}
-        </p>
       } @else {
         <p class="message">
-          <i class="ti ti-circle-check normal" aria-hidden="true"></i>
-          Nothing needs attention right now
+          <i class="ti {{ message().icon }} {{ message().tone }}" aria-hidden="true"></i>
+          {{ message().text }}
         </p>
       }
     }

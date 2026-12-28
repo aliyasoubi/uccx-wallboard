@@ -1,10 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { AppConfig, DEFAULT_CONFIG, parseConfig } from './app-config';
-import { BOARD_NAME } from './board-name';
+import { firstValueFrom, timeout } from 'rxjs';
+import { AppConfig, DEFAULT_CONFIG, parseConfig, whyUnusable } from './app-config';
+import { BOARD_NAME, isBoardName } from './board-name';
 
 export const CHECK_INTERVAL_MS = 60_000;
+/** The board only starts after its settings, so a server that hangs may not hold it up. */
+export const CONFIG_TIMEOUT_MS = 8000;
 
 // Reads the settings of a board before it starts (see app.config.ts). They are a file
 // on the server and not part of the build, so one website shows the boards of every
@@ -16,6 +18,7 @@ export class AppConfigService {
   private readonly boardName = inject(BOARD_NAME);
   private readonly _config = signal<AppConfig>(DEFAULT_CONFIG);
   private lastFile = '';
+  private loading?: Promise<void>;
 
   readonly config = this._config.asReadonly();
 
@@ -23,19 +26,33 @@ export class AppConfigService {
     ? `assets/boards/${this.boardName}/config.json`
     : 'assets/config.json';
 
-  async load(): Promise<void> {
+  // One request at a time. Of two, the older one could arrive last and bring back settings
+  // that are no longer true.
+  load(): Promise<void> {
+    this.loading ??= this.read().finally(() => (this.loading = undefined));
+    return this.loading;
+  }
+
+  private async read(): Promise<void> {
     try {
+      if (this.boardName && !isBoardName(this.boardName)) {
+        throw new Error('A board has only letters, digits, - and _ in its name');
+      }
       // no-cache: the browser asks the server whether its copy is still the latest.
       // Otherwise it may go on using an old one for days.
-      const file = await firstValueFrom(this.http.get(this.path, { cache: 'no-cache' }));
+      const file = await firstValueFrom(
+        this.http.get(this.path, { cache: 'no-cache' }).pipe(timeout(CONFIG_TIMEOUT_MS)),
+      );
       const content = JSON.stringify(file);
       if (content === this.lastFile) return;
+      const problem = whyUnusable(file);
+      if (problem) throw new Error(problem);
       this.lastFile = content;
       this._config.set(parseConfig(file, (problem) => console.warn(`[${this.path}] ${problem}`)));
     } catch (error) {
-      console.error(`[${this.path}] Could not be loaded, so the settings stay as they are`, error);
-      // Never the default board under a name that is misspelled in the address: its
-      // numbers would be taken for those of the company.
+      console.error(`[${this.path}] Could not be used, so the settings stay as they are`, error);
+      // Never the default board under a name that is misspelled in the address, or whose
+      // file is broken: its numbers would be taken for those of the company.
       if (this.boardName && !this.lastFile) {
         const title = `The board "${this.boardName}" could not be loaded`;
         this._config.set({ ...DEFAULT_CONFIG, title, attention: false, board: { columns: [] } });

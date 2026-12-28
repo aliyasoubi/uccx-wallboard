@@ -111,9 +111,17 @@ backend → BffClientService → PollingDataSource → BoardStore → BoardCompo
 
 - **The backend is a BFF** (backend for frontend) that does the work of reading the
   telephony system. The board never talks to that system itself.
-- **Each request can fail alone.** So can its translation: a response of the wrong
-  shape costs only the cards that show it. When every request of a poll fails, the
-  connection counts as lost.
+- **Each request can fail alone.** It has a time limit of its own, so one that hangs doesn't
+  take the answers of the others with it. When every request of three polls in a row
+  fails, the connection counts as lost.
+- **A response is checked before it is used** (`core/data-access/resources/checks.ts`). One of
+  the wrong shape counts as failed, and the last good numbers stay. 0 and an empty list are
+  good answers. An average can be `null`, before the first call of the day. A provisional
+  field (§10) can also be left out, which costs a dash and not the card.
+- **Another `apiBaseUrl` is another call center.** The old requests are cancelled, and
+  numbers, trends and best agents start again (`DataSource.source`).
+- **What no card shows is forgotten.** A card that comes back waits for a new answer,
+  instead of showing numbers from when it left.
 - **The store knows only the `DataSource` interface**
   (`core/data-access/data-source.token.ts`). `main.ts` chooses the one to use. Getting the
   data over a WebSocket would be another class there, and no other change.
@@ -136,8 +144,8 @@ Two things that the backend doesn't have are kept in `localStorage`, to survive 
   minute.
 
 Both ask `BOARD_MEMORY` for their key. All boards of a website share one storage, so each
-board has keys of its own, and sample numbers have none: a made-up agent once turned up
-on another board.
+board has keys of its own, and one for each `apiBaseUrl` it had. Sample numbers have none: a
+made-up agent once turned up on another board.
 
 ## 4. Settings
 
@@ -151,8 +159,12 @@ the default.
   reloading the page. A reload while a server is being updated could end in an error
   page, with nobody there to refresh it. The editor doesn't do this: it would replace
   what someone is working on.
-- **A name that doesn't exist shows an empty board that says so.** The default board
-  would show numbers that belong to someone else.
+- **A name that doesn't exist shows an empty board that says so.** So does one that no board
+  can have, and a file with nothing usable in it (`whyUnusable()`). The default board
+  would show numbers that belong to someone else. A board that already runs keeps its last
+  good settings.
+- **Settings are read once at a time, for at most eight seconds.** The board only starts
+  after that, and an older answer can't replace a newer one.
 - **`cardFor()` puts together all that a card has to know**: what its module is, what the
   company chose, its limits, and how current its data is. No card asks for settings itself.
 - **A limit can belong to one card.** Two callers in the VIP queue can be too many, while
@@ -210,6 +222,9 @@ point at which `PollingDataSource` reports the connection as lost).
 - The header says that the connection is lost, or that the numbers are partly out of date,
   because a company can switch the band off. Old numbers are no reason to run, so the band
   leaves them out.
+- **Missing is not the same as old.** Numbers that never arrived have no date
+  (`ResourceStatus.missing`). The band only says that nothing needs attention when every
+  card has its numbers, and otherwise which ones it is waiting for.
 
 ## 6. Component design
 
@@ -318,18 +333,19 @@ the translation of every response, the settings, every number, the policies, the
 every card, the motion and the editor. `npm run test:ci` fails below the floor in
 `karma.conf.js`.
 
-- `app-config.spec.ts` also reads the settings file of every company, so a misspelled
-  name fails there and not on the wall.
+- `npm run companies:check` reads the settings of every folder in `companies/` with the
+  board's own `parseConfig()`, so a misspelled name fails there and not on the wall. A
+  release does the same before it builds. The scripts have tests too: `npm run test:scripts`.
 - `metric.spec.ts` lists what each number shows for the same data, so one that is
   connected to the wrong field of the backend fails there.
 - The specs run at 1920x1080, or the styles for phones would be the ones that are tested.
 - A spec that measures rows sets `--motion-glide: 0ms`, or it measures them on their way.
   One that measures text waits for `loadFonts()`, or it measures another font.
 
-CI (`.github/workflows/ci.yml`) runs formatting, lint with no warnings allowed, the
-icon check, tests, a production build within the size budgets in `angular.json`, and
-the security check (§12). A separate job fails on any known vulnerability in a
-production package.
+CI (`.github/workflows/ci.yml`) runs formatting, lint with no warnings allowed, the icon
+check, the settings of the companies, tests, a production build within the size budgets in
+`angular.json`, and the security check (§12). A separate job fails on any known
+vulnerability in a production package.
 
 ## 8. Layout: one screen, no scrolling
 
@@ -350,10 +366,10 @@ production package.
 - **Lists measure how much fits** with `elementSize()`, and choose. It only works for an
   element whose size comes from outside.
   - **Queues** are a card each while a card is at least 11 rem wide, about three at
-    1920x1080. More of them are one table, the most urgent first. What has no room is left
-    out: numbers from the end, which is why the important ones come first, and queues that
-    are fine. The last line says how many, and whether one of them has a problem after all.
-    A long name gets a second line.
+    1920x1080, and high enough for all of its lines. Otherwise they are one table, the most
+    urgent first. What has no room is left out: numbers from the end, which is why the
+    important ones come first, and queues that are fine. The last line says how many, and
+    whether one of them has a problem after all. A long name gets a second line.
   - **Agents** are never left out. Their rows say less instead, in five steps (`LOOKS` in
     `AgentSummaryComponent`). At 1920x1080 the calls go from 15 agents on, the picture from
     29, the word for the state from 33, and for how long from 51. A screen reader still
@@ -402,6 +418,9 @@ backend yet. Each has a `PROVISIONAL` comment in the code. Confirm them before g
 - **The queue's wait and talk times**: "Current wait" is taken to be the longest caller
   waiting right now, "Longest wait" the longest wait so far, and "AVG Talk Time" the
   average time to handle a call.
+- **AHT in KPI Metrics** is the opposite: the name says handle time, and the number is
+  `avgTalkDuration`, the time to talk. `avgHandleDuration` is in the same response. One of the
+  two, the name or the field, is probably wrong.
 - **SLA of each queue**: the shape of the response.
 - **Total Calls**: which period the totals cover, so the card doesn't say.
 - **The list of queues**: the board shows as many as the backend sends. The sample data

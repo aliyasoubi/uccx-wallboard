@@ -1,4 +1,5 @@
 import { AgentStateSummary } from '../../models';
+import { number } from './checks';
 
 export interface AgentStateCountsDto {
   total: number;
@@ -8,5 +9,10 @@ export interface AgentStateCountsDto {
 }
 
 export function mapAgentStateSummary(dto: AgentStateCountsDto): AgentStateSummary {
-  return { total: dto.total, ready: dto.ready, talking: dto.talking, notReady: dto.notReady };
+  return {
+    total: number(dto.total, 'total'),
+    ready: number(dto.ready, 'ready'),
+    talking: number(dto.talking, 'talking'),
+    notReady: number(dto.notReady, 'notReady'),
+  };
 }

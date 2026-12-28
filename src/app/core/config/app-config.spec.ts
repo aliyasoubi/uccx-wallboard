@@ -1,5 +1,5 @@
 import dotone from '../../../../companies/dotone/config.json';
-import { DEFAULT_CONFIG, parseConfig, toConfigFile } from './app-config';
+import { DEFAULT_CONFIG, parseConfig, toConfigFile, whyUnusable } from './app-config';
 import { defaultSettings, settingsOf } from './card-settings';
 
 describe('parseConfig', () => {
@@ -62,15 +62,18 @@ describe('parseConfig', () => {
   });
 
   // 3 instead of 3000 would flood the backend with requests.
-  for (const pollIntervalMs of [3, 499, -50, NaN, '3000', null]) {
-    it(`does not poll every ${JSON.stringify(pollIntervalMs)} ms`, () => {
+  // So would more than a browser can count to, because it doesn't wait at all then.
+  for (const pollIntervalMs of [3, 499, -50, 1000.5, 2 ** 31, NaN, Infinity, '3000', null]) {
+    it(`does not poll every ${pollIntervalMs} ms (${typeof pollIntervalMs})`, () => {
       expect(parseConfig({ pollIntervalMs }, report).pollIntervalMs).toBe(3000);
       expect(report).toHaveBeenCalledTimes(1);
     });
   }
 
-  it('polls as often as the minimum allows', () => {
+  it('polls as often and as seldom as the limits allow', () => {
     expect(parseConfig({ pollIntervalMs: 500 }, report).pollIntervalMs).toBe(500);
+    expect(parseConfig({ pollIntervalMs: 2147483647 }, report).pollIntervalMs).toBe(2147483647);
+    expect(report).not.toHaveBeenCalled();
   });
 
   it('uses the default address and title for empty ones', () => {
@@ -111,6 +114,23 @@ describe('parseConfig', () => {
       slaPercent: same,
     });
     expect(report).not.toHaveBeenCalled();
+  });
+});
+
+describe('whyUnusable', () => {
+  it('has nothing against a file with mistakes in it', () => {
+    for (const file of [{}, { title: 5 }, { board: { columns: [{ rows: ['sla', 'slaa'] }] } }]) {
+      expect(whyUnusable(file)).withContext(JSON.stringify(file)).toBeUndefined();
+    }
+  });
+
+  it('says why nothing is left of a file', () => {
+    for (const file of [null, [], 'config', 5]) {
+      expect(whyUnusable(file)).withContext(JSON.stringify(file)).toContain('an object');
+    }
+    for (const board of [null, 'sla', {}, { columns: [] }, { columns: [{ rows: ['slaa'] }] }]) {
+      expect(whyUnusable({ board })).withContext(JSON.stringify(board)).toContain('no modules');
+    }
   });
 });
 
@@ -173,15 +193,8 @@ describe('toConfigFile', () => {
   });
 });
 
-// A mistake in one of these would only show up on that company's wall.
-describe('the config files in this repository', () => {
-  // One line for each folder in companies/.
-  for (const [company, file] of Object.entries({ dotone })) {
-    it(`reads the file of ${company} without a problem`, () => {
-      expect(parseConfig(file, fail)).toBeDefined();
-    });
-  }
-
+// The files in companies/ are checked by `npm run companies:check`.
+describe('the config file of this repository', () => {
   it('ships a config.json with the default limits and board', async () => {
     const file = await (await fetch('/assets/config.json')).json();
     const config = parseConfig(file, fail);

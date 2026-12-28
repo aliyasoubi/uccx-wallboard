@@ -1,3 +1,4 @@
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { boardData, buildAgent, provideConfig } from '../../testing';
@@ -11,16 +12,18 @@ const LATER = new Date('2026-07-21T08:05:00Z');
 describe('BoardStore', () => {
   let updates$: Subject<Snapshot>;
   let connectionState$: Subject<ConnectionState>;
+  let source: WritableSignal<string>;
   let store: BoardStore;
 
   beforeEach(() => {
     localStorage.clear();
     updates$ = new Subject();
     connectionState$ = new Subject();
+    source = signal('/a');
     TestBed.configureTestingModule({
       providers: [
         provideConfig(),
-        { provide: DATA_SOURCE, useValue: { updates$, connectionState$ } },
+        { provide: DATA_SOURCE, useValue: { updates$, connectionState$, source } },
       ],
     });
     store = TestBed.inject(BoardStore);
@@ -31,6 +34,11 @@ describe('BoardStore', () => {
   const poll = (changes: Snapshot['data'] = {}, times = 1, fetchedAt = FIRST) => {
     for (let i = 0; i < times; i++)
       updates$.next({ data: { ...boardData, ...changes }, fetchedAt });
+  };
+
+  const failAll = (times: number) => {
+    const data = Object.fromEntries(Object.keys(boardData).map((key) => [key, null]));
+    for (let i = 0; i < times; i++) updates$.next({ data, fetchedAt: LATER });
   };
 
   it('has no data before the first poll', () => {
@@ -44,6 +52,27 @@ describe('BoardStore', () => {
     poll();
     expect(store.data()).toEqual(boardData);
     expect(store.lastUpdated()).toEqual(FIRST);
+  });
+
+  it('has no new numbers when nothing loaded', () => {
+    poll();
+    failAll(1);
+    expect(store.data()).toEqual(boardData);
+    expect(store.lastUpdated()).toEqual(FIRST);
+    expect(store.trends()['sla'].length).toBe(1);
+  });
+
+  // Another address for the data means other people and other numbers.
+  it('starts again when the numbers come from somewhere else', () => {
+    poll();
+    source.set('/b');
+    expect(store.data()).toEqual({});
+    expect(store.lastUpdated()).toBeNull();
+    expect(store.trends()).toEqual({});
+    expect(store.statusOf(['queues']).freshness).toBe('loading');
+
+    poll({ serviceMetrics: { ...boardData.serviceMetrics, slaPercent: 80 } }, 1, LATER);
+    expect(store.trends()['sla'].map(({ value }) => value)).toEqual([80]);
   });
 
   it('follows the connection', () => {
@@ -68,6 +97,8 @@ describe('BoardStore', () => {
 
   it('names an agent of the month from the agent list, also while that list fails', () => {
     const agentsOfMonth = [{ agentId: 'A1', name: null, photoUrl: null }];
+    poll({ agents: null, agentsOfMonth });
+    expect(store.data().agentsOfMonth?.[0].name).toBeNull();
     poll({ agents: [buildAgent({ id: 'A1', name: 'Sarah' })], agentsOfMonth });
     expect(store.data().agentsOfMonth?.[0].name).toBe('Sarah');
     poll({ agents: null, agentsOfMonth });
@@ -110,7 +141,32 @@ describe('BoardStore', () => {
 
     it('has no date for data that never loaded', () => {
       poll({ queues: null }, 3);
-      expect(queues()).toEqual({ freshness: 'stale', lastUpdated: null });
+      expect(queues()).toEqual({ freshness: 'stale', lastUpdated: null, missing: 'failed' });
+    });
+
+    // Failed polls were once not counted while nothing at all loaded. The first request to
+    // succeed then made the others look current, with numbers from before the failure.
+    it('stays stale for what still fails when the connection comes back in part', () => {
+      poll();
+      failAll(3);
+      connectionState$.next('error');
+      connectionState$.next('live');
+      poll({ queues: null }, 1, LATER);
+      expect(queues()).toEqual({ freshness: 'stale', lastUpdated: FIRST });
+      expect(store.statusOf(['agents']).freshness).toBe('fresh');
+    });
+
+    // Its old numbers were still there, and passed for current ones.
+    it('is loading for a card that is back on the board after a while', () => {
+      poll();
+      updates$.next({ data: { agents: boardData.agents }, fetchedAt: LATER });
+      expect(store.data().queues).toBeUndefined();
+
+      poll({ queues: null }, 1, LATER);
+      expect(store.data().queues).toBeUndefined();
+      expect(queues()).toEqual({ freshness: 'loading', lastUpdated: null, missing: 'waiting' });
+      poll();
+      expect(queues().freshness).toBe('fresh');
     });
   });
 

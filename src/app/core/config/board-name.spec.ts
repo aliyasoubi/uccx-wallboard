@@ -1,4 +1,4 @@
-import { boardNameIn } from './board-name';
+import { boardNameIn, isBoardName } from './board-name';
 
 describe('boardNameIn', () => {
   it('reads the name from the address', () => {
@@ -12,9 +12,22 @@ describe('boardNameIn', () => {
     }
   });
 
-  it('cannot leave the folder with the boards', () => {
-    expect(boardNameIn('?board=../../secret')).toBe('secret');
-    expect(boardNameIn('?board=..%2F..%2Fsecret')).toBe('secret');
-    expect(boardNameIn('?board=https://example.com/x')).toBe('httpsexamplecomx');
+  // It once left out what doesn't fit, so ?board=dot.one opened the board of dotone.
+  it('does not make a name fit', () => {
+    expect(boardNameIn('?board=dot.one')).toBe('dot.one');
+    expect(boardNameIn('?board=..%2Fdotone')).toBe('../dotone');
+  });
+});
+
+describe('isBoardName', () => {
+  it('takes letters, digits, - and _', () => {
+    for (const name of ['dotone', 'night-shift_2', 'A']) {
+      expect(isBoardName(name)).withContext(name).toBeTrue();
+    }
+  });
+
+  it('takes nothing that could leave the folder with the boards', () => {
+    const names = ['', ' ', '...', '../../secret', 'dot.one', 'dot one', 'https://example.com/x'];
+    for (const name of names) expect(isBoardName(name)).withContext(name).toBeFalse();
   });
 });

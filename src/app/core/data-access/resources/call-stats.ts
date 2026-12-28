@@ -1,4 +1,5 @@
 import { CallSummary } from '../../models';
+import { number, reading } from './checks';
 
 /** Also the shape of a queue's own calls, see queues.ts. */
 export interface InboundCallStatsDto {
@@ -28,17 +29,19 @@ export interface OutboundCallStatsDto {
 
 export function mapCallSummary(dto: InboundCallStatsDto): CallSummary {
   return {
-    totalCalls: dto.totalCalls,
-    handledCalls: dto.handledCalls,
-    abandonedCalls: dto.abandonedCalls,
-    avgWaitSeconds: dto.avgWaitDuration,
-    avgTalkSeconds: dto.avgTalkDuration,
-    callsWaiting: dto.waitingCalls,
+    totalCalls: number(dto.totalCalls, 'totalCalls'),
+    handledCalls: number(dto.handledCalls, 'handledCalls'),
+    abandonedCalls: number(dto.abandonedCalls, 'abandonedCalls'),
+    avgWaitSeconds: reading(dto.avgWaitDuration, 'avgWaitDuration'),
+    // PROVISIONAL: shows as "AHT", but is the time to talk and not the time to handle a call
+    // (avgHandleDuration). Which one is meant is not confirmed (docs/ARCHITECTURE.md §10).
+    avgTalkSeconds: reading(dto.avgTalkDuration, 'avgTalkDuration'),
+    callsWaiting: number(dto.waitingCalls, 'waitingCalls'),
   };
 }
 
 // The backend's own total. Adding up the agent list would leave out everyone who
 // has logged out.
 export function mapOutboundCalls(dto: OutboundCallStatsDto): number {
-  return dto.totalCalls;
+  return number(dto.totalCalls, 'totalCalls');
 }

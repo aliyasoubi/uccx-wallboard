@@ -6,7 +6,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { AppConfig, parseConfig, toConfigFile } from '../core/config/app-config';
+import {
+  AppConfig,
+  MAX_POLL_INTERVAL_MS,
+  MIN_POLL_INTERVAL_MS,
+  parseConfig,
+  toConfigFile,
+} from '../core/config/app-config';
 import { AppConfigService } from '../core/config/app-config.service';
 import { settingsOf } from '../core/config/card-settings';
 import { CardName } from '../core/config/modules';
@@ -64,6 +70,11 @@ export class EditorComponent {
   readonly selected = computed(() => this.history.now().selected);
   protected readonly problemsInFile = computed(() => this.history.now().problemsInFile);
 
+  protected readonly seconds = {
+    min: MIN_POLL_INTERVAL_MS / 1000,
+    max: Math.floor(MAX_POLL_INTERVAL_MS / 1000),
+  };
+
   /** The field that someone is typing in. */
   protected unfinished: EventTarget | null = null;
 
@@ -110,7 +121,8 @@ export class EditorComponent {
   }
 
   protected setSeconds({ target }: Event): void {
-    this.change({ pollIntervalMs: (target as HTMLInputElement).valueAsNumber * 1000 });
+    const seconds = (target as HTMLInputElement).valueAsNumber;
+    this.change({ pollIntervalMs: Math.round(seconds * 1000) });
   }
 
   async open(input: HTMLInputElement): Promise<void> {

@@ -66,4 +66,36 @@ describe('mapQueues', () => {
     const queues = mapQueues([buildCsqDto({ name: 'Sales' }), buildCsqDto({ name: 'Support' })]);
     expect(queues.map((q) => q.name)).toEqual(['Sales', 'Support']);
   });
+
+  it('takes a day without queues', () => {
+    expect(mapQueues([])).toEqual([]);
+  });
+
+  // The backend may turn out not to have them, or to call them something else.
+  it('does without the provisional fields', () => {
+    const { callStats } = buildCsqDto();
+    const queue = mapQueue(
+      buildCsqDto({
+        callStats: {
+          ...callStats,
+          maxWaitDuration: undefined as never,
+          avgHandleDuration: undefined as never,
+        },
+        serviceMetrics: undefined,
+        timings: undefined,
+      }),
+    );
+    expect(queue.callsWaiting).toBe(2);
+    expect(queue.slaPercent).toBeNull();
+    expect(queue.currentWaitSeconds).toBeNull();
+    expect(queue.maxWaitSeconds).toBeNull();
+    expect(queue.avgTalkSeconds).toBeNull();
+  });
+
+  it('fails without a name or a count', () => {
+    const { callStats } = buildCsqDto();
+    const noCount = { ...callStats, waitingCalls: null as never };
+    expect(() => mapQueues([buildCsqDto({ name: '' })])).toThrowError(/"name"/);
+    expect(() => mapQueues([buildCsqDto({ callStats: noCount })])).toThrowError(/"waitingCalls"/);
+  });
 });

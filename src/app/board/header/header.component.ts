@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { DEFAULT_BRAND } from '../../core/config/brand';
 import { ConnectionState } from '../../core/data-access/data-source.token';
+import { Missing } from '../../core/policies/freshness.policy';
 import { PulseDirective } from '../../shared/motion/pulse.directive';
 import { SEVERITY_VISUALS } from '../../shared/severity-visuals';
 
@@ -34,6 +35,8 @@ export class HeaderComponent {
   readonly pollIntervalMs = input(0);
   /** True when some cards are out of date, although the others are not. */
   readonly hasOldNumbers = input(false);
+  /** Set when some numbers never arrived, although others did. */
+  readonly missing = input<Missing>();
   /** True for made-up numbers, which must never pass for real ones. */
   readonly isSample = input(false);
 
@@ -61,6 +64,11 @@ export class HeaderComponent {
       return { text: `Updated ${age} ago`, alert: warning };
     }
     if (this.hasOldNumbers()) return { text: 'Partly out of date', alert: warning };
+    // The first try can fail without anything being wrong.
+    const missing = this.missing();
+    if (missing) {
+      return { text: 'Some numbers missing', alert: missing === 'failed' ? warning : undefined };
+    }
     return { text: 'Live', isLive: true };
   });
 

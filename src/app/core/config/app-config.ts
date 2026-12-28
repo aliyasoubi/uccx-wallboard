@@ -3,7 +3,7 @@ import {
   LIMIT_NAMES,
   StatusThresholds,
 } from '../policies/status-thresholds.policy';
-import { Board, cardsOn, DEFAULT_BOARD, parseBoard } from './board';
+import { Board, cardsOn, DEFAULT_BOARD, parseBoard, parseColumns } from './board';
 import { Brand, DEFAULT_BRAND, parseBrand } from './brand';
 import {
   AllCardSettings,
@@ -14,7 +14,7 @@ import {
 } from './card-settings';
 import { parseLimits } from './limits';
 import { MODULE_NAMES } from './modules';
-import { Report, reportUnknown, toObject } from './parsing';
+import { isObject, Report, reportUnknown, toObject } from './parsing';
 
 /** Everything a company can change without a new build: its config.json. */
 export interface AppConfig {
@@ -42,6 +42,18 @@ export const DEFAULT_CONFIG: AppConfig = {
 
 // A typing mistake like 3 instead of 3000 would flood the backend with requests.
 export const MIN_POLL_INTERVAL_MS = 500;
+// So would a very long one: a browser counts in 32 bits, and fires a longer timer at once.
+export const MAX_POLL_INTERVAL_MS = 2 ** 31 - 1;
+
+/** Why a file can't be the settings of any board, or undefined when it can. A mistake costs
+ * only the value it is in, but here nothing would be left: the default board would show up,
+ * with the numbers and names of somebody else. */
+export function whyUnusable(raw: unknown): string | undefined {
+  if (!isObject(raw)) return 'The config file has to be an object in braces';
+  const { board } = raw;
+  const showsNothing = board !== undefined && parseColumns(board, () => undefined).length === 0;
+  return showsNothing ? 'board has no modules to show' : undefined;
+}
 
 /** Turns the content of a config file into a complete config. Never throws. */
 export function parseConfig(raw: unknown, report: Report): AppConfig {
@@ -103,10 +115,14 @@ function parseSwitch(raw: unknown, fallback: boolean, path: string, report: Repo
 }
 
 function parsePollInterval(raw: unknown, report: Report): number {
-  if (typeof raw === 'number' && Number.isFinite(raw) && raw >= MIN_POLL_INTERVAL_MS) return raw;
+  const min = MIN_POLL_INTERVAL_MS;
+  const max = MAX_POLL_INTERVAL_MS;
+  if (Number.isInteger(raw) && (raw as number) >= min && (raw as number) <= max) {
+    return raw as number;
+  }
   if (raw !== undefined) {
     report(
-      `pollIntervalMs has to be a number from ${MIN_POLL_INTERVAL_MS}, ` +
+      `pollIntervalMs has to be a whole number from ${min} to ${max}, ` +
         `so ${DEFAULT_CONFIG.pollIntervalMs} is used`,
     );
   }

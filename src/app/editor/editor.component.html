@@ -72,7 +72,8 @@
           Seconds between updates
           <input
             type="number"
-            min="0.5"
+            [min]="seconds.min"
+            [max]="seconds.max"
             step="0.5"
             [value]="draft().pollIntervalMs / 1000"
             (change)="setSeconds($event)"

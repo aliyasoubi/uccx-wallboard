@@ -38,7 +38,16 @@ export function fills(row: readonly CardName[]): boolean {
 /** The "board" block of a config file. */
 export function parseBoard(raw: unknown, report: Report): Board {
   if (raw === undefined) return DEFAULT_BOARD;
+  const columns = parseColumns(raw, report);
+  if (columns.length > 0) return { columns };
 
+  // A wall never gets here, see whyUnusable() in app-config.ts.
+  report('board has no modules to show, so no screen would use this file');
+  return DEFAULT_BOARD;
+}
+
+/** Only the columns with something to show. */
+export function parseColumns(raw: unknown, report: Report): BoardColumn[] {
   const placed = new Set<unknown>();
   const place = (name: unknown): name is CardName => {
     if (!isCardName(name)) {
@@ -59,7 +68,7 @@ export function parseBoard(raw: unknown, report: Report): Board {
     return true;
   };
 
-  const columns = toList(toObject(raw, 'board', report)['columns'])
+  return toList(toObject(raw, 'board', report)['columns'])
     .map((value): BoardColumn => {
       const column = toObject(value, 'A column of the board', report);
       return {
@@ -71,10 +80,6 @@ export function parseBoard(raw: unknown, report: Report): Board {
       };
     })
     .filter((column) => column.rows.length > 0);
-  if (columns.length > 0) return { columns };
-
-  report('board has no modules to show, so the default board is used');
-  return DEFAULT_BOARD;
 }
 
 function parseWidth(raw: unknown, report: Report): number {
