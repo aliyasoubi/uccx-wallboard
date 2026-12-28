@@ -1,4 +1,4 @@
-import { ResourceKey } from '../data-access/resources';
+import { ResourceKey } from '../resources/resources';
 import { Severity } from '../models';
 import {
   isNumber,

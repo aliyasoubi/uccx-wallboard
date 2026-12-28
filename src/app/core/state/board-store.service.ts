@@ -1,8 +1,8 @@
 import { computed, inject, Injectable, linkedSignal, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DATA_SOURCE } from '../data-access/data-source.token';
-import { BoardData, ResourceKey, Snapshot } from '../data-access/resources';
-import { withNamesFrom } from '../data-access/resources/agents-of-month';
+import { BoardData, ResourceKey, Snapshot } from '../resources/resources';
+import { withNamesFrom } from '../resources/agents-of-month';
 import { CALLS } from '../metrics/call-metrics';
 import { Metric } from '../metrics/metric';
 import {
@@ -12,8 +12,9 @@ import {
   ResourceStatus,
   toResourceStatus,
 } from '../policies/freshness.policy';
-import { BOARD_MEMORY } from './board-memory';
-import { TrendLog, Trends } from './trend-log';
+import { BOARD_MEMORY } from '../memory/board-memory';
+import { Trends } from '../models';
+import { TrendLog } from './trend-log';
 
 type CallMetric = Metric<Partial<BoardData>>;
 const TREND_METRICS = Object.entries<CallMetric>(CALLS).filter(([, metric]) => metric.trend);

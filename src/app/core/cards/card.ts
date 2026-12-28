@@ -1,12 +1,12 @@
-import { BoardData, ResourceKey } from '../data-access/resources';
+import { BoardData, ResourceKey } from '../resources/resources';
 import { Measure, measure, Metric } from '../metrics/metric';
 import { ResourceStatus } from '../policies/freshness.policy';
 import { StatusThresholds } from '../policies/status-thresholds.policy';
-import { AppConfig } from './app-config';
-import { cardsOn } from './board';
-import { Faces } from './brand';
-import { CardSettings, settingsOf } from './card-settings';
-import { CardName, isMetric, ModuleInfo, moduleInfo } from './modules';
+import { AppConfig } from '../config/app-config';
+import { cardsOn } from '../config/board';
+import { Faces } from '../config/brand';
+import { CardSettings, settingsOf } from '../config/card-settings';
+import { CardName, isMetric, ModuleInfo, moduleInfo } from '../config/modules';
 
 /** All that a card on the board has to know, except for its numbers. */
 export interface Card {

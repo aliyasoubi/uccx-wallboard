@@ -1,9 +1,9 @@
 import { boardData, buildCard, buildQueue } from '../../testing';
 import { FRESH_STATUS } from '../policies/freshness.policy';
-import { DEFAULT_CONFIG } from './app-config';
+import { DEFAULT_CONFIG } from '../config/app-config';
 import { cardFor, itemsOf, measuresOf, resourcesOf, resourcesOn } from './card';
-import { defaultSettings } from './card-settings';
-import { CardName } from './modules';
+import { defaultSettings } from '../config/card-settings';
+import { CardName } from '../config/modules';
 
 describe('cardFor', () => {
   it('uses the limits of the company, except for the ones of the card', () => {

@@ -1,4 +1,4 @@
-import { BoardData, ResourceKey } from '../data-access/resources';
+import { BoardData, ResourceKey } from '../resources/resources';
 import { CALLS } from '../metrics/call-metrics';
 import { Metric } from '../metrics/metric';
 import { QUEUE_FIELDS } from '../metrics/queue-metrics';

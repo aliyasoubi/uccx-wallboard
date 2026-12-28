@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Card } from '../../core/config/card';
+import { Card } from '../../core/cards/card';
 import { AgentStateSummary, AgentStatus } from '../../core/models';
 import { PanelComponent } from '../../shared/components';
 import { AGENT_STATUS_VISUALS } from '../../shared/status-visuals';

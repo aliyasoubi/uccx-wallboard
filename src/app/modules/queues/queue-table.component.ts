@@ -6,7 +6,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { Card, measuresOf } from '../../core/config/card';
+import { Card, measuresOf } from '../../core/cards/card';
 import { byUrgency, Measure, worstNow } from '../../core/metrics/metric';
 import { Queue } from '../../core/models';
 import { PanelComponent } from '../../shared/components';

@@ -16,7 +16,7 @@ import { AppConfigService } from '../config/app-config.service';
 import { MISSED_POLLS_BEFORE_STALE } from '../policies/freshness.policy';
 import { BffClientService } from './bff-client.service';
 import { ConnectionState, DataSource } from './data-source.token';
-import { Snapshot } from './resources';
+import { Snapshot } from '../resources/resources';
 
 @Injectable()
 export class PollingDataSource implements DataSource {

@@ -9,9 +9,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Card } from '../../core/config/card';
+import { Card } from '../../core/cards/card';
 import { ConnectionState } from '../../core/data-access/data-source.token';
-import { Attention, Flag } from '../../core/metrics/attention';
+import { Attention, Flag } from '../../core/cards/attention';
 import { Severity } from '../../core/models';
 import { worstMissing } from '../../core/policies/freshness.policy';
 import { elementSize } from '../../shared/element-size';

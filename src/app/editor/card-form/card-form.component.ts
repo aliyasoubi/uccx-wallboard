@@ -13,7 +13,7 @@ import { AppConfig } from '../../core/config/app-config';
 import { cardsOn } from '../../core/config/board';
 import { CardSettings, limitsIn, settingsOf } from '../../core/config/card-settings';
 import { CardName, moduleInfo } from '../../core/config/modules';
-import { BoardData } from '../../core/data-access/resources';
+import { BoardData } from '../../core/resources/resources';
 import { LimitName, LIMITS, Thresholds } from '../../core/policies/status-thresholds.policy';
 import {
   addColumn,

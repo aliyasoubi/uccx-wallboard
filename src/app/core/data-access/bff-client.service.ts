@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { catchError, forkJoin, map, Observable, of, timeout } from 'rxjs';
 import { AppConfigService } from '../config/app-config.service';
-import { resourcesOn } from '../config/card';
-import { ResourceKey, RESOURCES, Snapshot } from './resources';
+import { resourcesOn } from '../cards/card';
+import { ResourceKey, RESOURCES, Snapshot } from '../resources/resources';
 
 // Long enough for one slow response, short enough that a request that hangs shows up on
 // the board within a few polls.

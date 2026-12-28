@@ -1,10 +1,10 @@
 import { signal, WritableSignal } from '@angular/core';
 import { AppConfig, DEFAULT_CONFIG } from '../core/config/app-config';
 import { AppConfigService } from '../core/config/app-config.service';
-import { Card, cardFor } from '../core/config/card';
+import { Card, cardFor } from '../core/cards/card';
 import { CardSettings, defaultSettings } from '../core/config/card-settings';
 import { CardName } from '../core/config/modules';
-import { BoardData } from '../core/data-access/resources';
+import { BoardData } from '../core/resources/resources';
 import { Agent, AgentStatus, CallSummary, Queue, ServiceMetrics } from '../core/models';
 import { FRESH_STATUS, ResourceStatus } from '../core/policies/freshness.policy';
 

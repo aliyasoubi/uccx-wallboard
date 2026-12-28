@@ -6,7 +6,7 @@ import { AppConfigService } from '../config/app-config.service';
 import { BffClientService } from './bff-client.service';
 import { ConnectionState } from './data-source.token';
 import { PollingDataSource } from './polling-data-source';
-import { Snapshot } from './resources';
+import { Snapshot } from '../resources/resources';
 
 const INTERVAL_MS = 1000;
 

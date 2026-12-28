@@ -1,4 +1,4 @@
-import { buildAgent } from '../../../testing';
+import { buildAgent } from '../../testing';
 import { mapAgentsOfMonth, withNamesFrom } from './agents-of-month';
 
 describe('mapAgentsOfMonth', () => {

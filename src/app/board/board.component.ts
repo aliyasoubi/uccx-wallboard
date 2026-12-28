@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { AppConfigService } from '../core/config/app-config.service';
 import { cardsOn, columnWidths, fills } from '../core/config/board';
 import { readableOnCard } from '../core/config/brand';
-import { Card, cardFor, itemsOf } from '../core/config/card';
+import { Card, cardFor, itemsOf } from '../core/cards/card';
 import { CardName } from '../core/config/modules';
-import { findAttention } from '../core/metrics/attention';
+import { findAttention } from '../core/cards/attention';
 import { worstMissing } from '../core/policies/freshness.policy';
 import { BoardStore } from '../core/state/board-store.service';
 import { AgentOfMonthComponent } from '../modules/agent-of-month/agent-of-month.component';

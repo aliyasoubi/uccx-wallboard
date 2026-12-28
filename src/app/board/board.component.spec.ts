@@ -6,7 +6,7 @@ import { Board } from '../core/config/board';
 import { CardSettings, defaultSettings } from '../core/config/card-settings';
 import { CardName } from '../core/config/modules';
 import { ConnectionState, DATA_SOURCE } from '../core/data-access/data-source.token';
-import { ResourceKey, Snapshot } from '../core/data-access/resources';
+import { ResourceKey, Snapshot } from '../core/resources/resources';
 import { boardData, buildAgent, buildQueue, provideConfig, testConfig } from '../testing';
 import { BoardComponent } from './board.component';
 

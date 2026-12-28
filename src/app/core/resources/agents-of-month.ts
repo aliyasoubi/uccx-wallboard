@@ -1,4 +1,4 @@
-import { Agent, AgentOfMonth } from '../../models';
+import { Agent, AgentOfMonth } from '../models';
 import { optionalText, text } from './checks';
 
 export interface AgentOfMonthDto {

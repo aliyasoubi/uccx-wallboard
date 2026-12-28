@@ -5,7 +5,7 @@ import { DEFAULT_CONFIG, parseConfig, toConfigFile } from '../../core/config/app
 import { Board, cardsOn, fills } from '../../core/config/board';
 import { moduleInfo } from '../../core/config/modules';
 import { DATA_SOURCE } from '../../core/data-access/data-source.token';
-import { BoardData } from '../../core/data-access/resources';
+import { BoardData } from '../../core/resources/resources';
 import {
   boardData,
   buildAgent,

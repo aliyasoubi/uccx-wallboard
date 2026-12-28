@@ -6,7 +6,7 @@ import { DEFAULT_CONFIG } from '../config/app-config';
 import { DEFAULT_BOARD } from '../config/board';
 import { ModuleName } from '../config/modules';
 import { BffClientService, REQUEST_TIMEOUT_MS } from './bff-client.service';
-import { ResourceKey, RESOURCES, Snapshot } from './resources';
+import { ResourceKey, RESOURCES, Snapshot } from '../resources/resources';
 
 function agentDto(id: string, inboundTotal: number, outboundTotal: number) {
   return {

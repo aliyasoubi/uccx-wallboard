@@ -1,6 +1,6 @@
-import { Card, itemsOf, measuresOf } from '../config/card';
-import { BoardData } from '../data-access/resources';
-import { byUrgency, Measure } from './metric';
+import { Card, itemsOf, measuresOf } from './card';
+import { BoardData } from '../resources/resources';
+import { byUrgency, Measure } from '../metrics/metric';
 
 /** A number that is amber or red, and whose it is: a queue's, or that of all calls. */
 export interface Flag {

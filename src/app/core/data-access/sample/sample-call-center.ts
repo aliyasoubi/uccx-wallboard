@@ -1,5 +1,5 @@
 import { Agent, AgentStatus, Queue } from '../../models';
-import { BoardData } from '../resources';
+import { BoardData } from '../../resources/resources';
 
 interface SampleAgent extends Agent {
   /** Seconds until this agent does something else. */

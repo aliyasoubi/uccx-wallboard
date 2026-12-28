@@ -6,7 +6,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { Card } from '../../core/config/card';
+import { Card } from '../../core/cards/card';
 import { Agent, AgentStatus } from '../../core/models';
 import { AvatarComponent, PanelComponent, StatusBadgeComponent } from '../../shared/components';
 import { elementSize, isStacked } from '../../shared/element-size';

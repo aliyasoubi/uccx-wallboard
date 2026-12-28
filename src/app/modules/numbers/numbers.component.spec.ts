@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BoardData } from '../../core/data-access/resources';
+import { BoardData } from '../../core/resources/resources';
 import { boardData, buildCard } from '../../testing';
 import { NumbersComponent } from './numbers.component';
 

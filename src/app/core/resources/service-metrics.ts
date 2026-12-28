@@ -1,4 +1,4 @@
-import { ServiceMetrics } from '../../models';
+import { ServiceMetrics } from '../models';
 import { provisional, reading } from './checks';
 
 export interface CustomerServiceMetricsDto {

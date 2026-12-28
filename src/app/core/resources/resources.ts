@@ -1,10 +1,10 @@
-import { mapAgentStateSummary } from './resources/agent-state';
-import { mapAgents } from './resources/agents';
-import { mapAgentsOfMonth } from './resources/agents-of-month';
-import { mapCallSummary, mapOutboundCalls } from './resources/call-stats';
-import { mapCallTotals } from './resources/call-totals';
-import { mapQueues } from './resources/queues';
-import { mapServiceMetrics } from './resources/service-metrics';
+import { mapAgentStateSummary } from './agent-state';
+import { mapAgents } from './agents';
+import { mapAgentsOfMonth } from './agents-of-month';
+import { mapCallSummary, mapOutboundCalls } from './call-stats';
+import { mapCallTotals } from './call-totals';
+import { mapQueues } from './queues';
+import { mapServiceMetrics } from './service-metrics';
 
 interface Resource<T> {
   /** After apiBaseUrl. */

@@ -192,8 +192,8 @@ backend. That choice is `useMockFixtures` in `src/environments/`, and is the onl
 setting that needs a new build.
 
 1. Set `apiBaseUrl`. If it is on another server than the board, see §5.
-2. Compare the addresses in `core/data-access/resources.ts` with the backend's.
-3. Compare the responses with the `Dto` types in `core/data-access/resources/`, and
+2. Compare the addresses in `core/resources/resources.ts` with the backend's.
+3. Compare the responses with the `Dto` types in `core/resources/`, and
    the open questions in `docs/ARCHITECTURE.md` §10.
 
 When the backend renames a field, change it in the `Dto` and in the function below

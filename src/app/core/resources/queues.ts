@@ -1,4 +1,4 @@
-import { Queue } from '../../models';
+import { Queue } from '../models';
 import { AgentStateCountsDto, mapAgentStateSummary } from './agent-state';
 import { InboundCallStatsDto } from './call-stats';
 import { list, number, provisional, reading, text } from './checks';

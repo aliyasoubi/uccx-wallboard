@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { boardData, buildAgent, provideConfig } from '../../testing';
 import { ConnectionState, DATA_SOURCE } from '../data-access/data-source.token';
-import { Snapshot } from '../data-access/resources';
+import { Snapshot } from '../resources/resources';
 import { BoardStore } from './board-store.service';
 
 const FIRST = new Date('2026-07-21T08:00:00Z');

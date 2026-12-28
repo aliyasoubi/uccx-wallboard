@@ -29,7 +29,7 @@ Four tables describe what there is, and everything else works from them:
   written, where it comes from and what can turn it red.
 - **`MODULES`** (`core/config/modules.ts`): every module, with the numbers it can show and
   what a company can choose.
-- **`RESOURCES`** (`core/data-access/resources.ts`): every kind of data, with its
+- **`RESOURCES`** (`core/resources/resources.ts`): every kind of data, with its
   address, its sample response and the function that translates it.
 - **`LIMITS`** (`core/policies/status-thresholds.policy.ts`): every limit, with its default.
 
@@ -63,7 +63,7 @@ a line in `choices`.
 
 ### 1.3 Adding data
 
-1. Write a file in `core/data-access/resources/`, with the response (`Dto`) and the
+1. Write a file in `core/resources/`, with the response (`Dto`) and the
    function that translates it into a model.
 2. Add a line to `RESOURCES`, and a sample response to `src/assets/fixtures/`.
 3. Name it in `uses` of the numbers or modules that show it.
@@ -114,7 +114,7 @@ backend → BffClientService → PollingDataSource → BoardStore → BoardCompo
 - **Each request can fail alone.** It has a time limit of its own, so one that hangs doesn't
   take the answers of the others with it. When every request of three polls in a row
   fails, the connection counts as lost.
-- **A response is checked before it is used** (`core/data-access/resources/checks.ts`). One of
+- **A response is checked before it is used** (`core/resources/checks.ts`). One of
   the wrong shape counts as failed, and the last good numbers stay. 0 and an empty list are
   good answers. An average can be `null`, before the first call of the day. A provisional
   field (§10) can also be left out, which costs a dash and not the card.

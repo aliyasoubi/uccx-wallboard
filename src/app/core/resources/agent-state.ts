@@ -1,4 +1,4 @@
-import { AgentStateSummary } from '../../models';
+import { AgentStateSummary } from '../models';
 import { number } from './checks';
 
 export interface AgentStateCountsDto {

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Card } from '../../core/config/card';
-import { Attention, findAttention, Flag } from '../../core/metrics/attention';
+import { Card } from '../../core/cards/card';
+import { Attention, findAttention, Flag } from '../../core/cards/attention';
 import { LOADING_STATUS, ResourceStatus } from '../../core/policies/freshness.policy';
 import { boardData, buildCard, buildQueue } from '../../testing';
 import { AttentionComponent } from './attention.component';

@@ -1,4 +1,4 @@
-import { CallTotals } from '../../models';
+import { CallTotals } from '../models';
 import { number } from './checks';
 
 // Talk times are in seconds. PROVISIONAL: which period the totals cover is not

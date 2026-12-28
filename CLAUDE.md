@@ -39,8 +39,8 @@ ARCHITECTURE.md.
   `@case` in `board.component.html`; the build fails while that is missing.
 - A board can have several cards of one module: `queues` and `queues:vip`. Never assume
   that there is one.
-- A kind of data is a line in `RESOURCES` (`core/data-access/resources.ts`) and a file
-  in `core/data-access/resources/` with its DTO and mapper. Only that file knows the
+- A kind of data is a line in `RESOURCES` (`core/resources/resources.ts`) and a file
+  in `core/resources/` with its DTO and mapper. Only that file knows the
   backend's field names.
 - A company is a file, `companies/<name>/config.json`, never a branch, and never an
   `if (company)` in a shared module. A company's own version of a module is a new module

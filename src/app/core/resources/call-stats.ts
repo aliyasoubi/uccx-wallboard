@@ -1,4 +1,4 @@
-import { CallSummary } from '../../models';
+import { CallSummary } from '../models';
 import { number, reading } from './checks';
 
 /** Also the shape of a queue's own calls, see queues.ts. */

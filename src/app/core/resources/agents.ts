@@ -1,4 +1,4 @@
-import { Agent, AgentStatus } from '../../models';
+import { Agent, AgentStatus } from '../models';
 import { list, number, optionalText, text } from './checks';
 
 export interface AgentDto {

@@ -1,6 +1,6 @@
 import { boardData, buildCard, buildQueue } from '../../testing';
-import { Card } from '../config/card';
-import { BoardData } from '../data-access/resources';
+import { Card } from './card';
+import { BoardData } from '../resources/resources';
 import { findAttention, Flag } from './attention';
 
 describe('findAttention', () => {

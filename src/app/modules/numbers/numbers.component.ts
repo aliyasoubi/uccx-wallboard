@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Card, measuresOf } from '../../core/config/card';
-import { BoardData } from '../../core/data-access/resources';
+import { Card, measuresOf } from '../../core/cards/card';
+import { BoardData } from '../../core/resources/resources';
 import { worstNow } from '../../core/metrics/metric';
 import { charactersOf, MetricTileComponent, PanelComponent } from '../../shared/components';
 

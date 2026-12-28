@@ -1,7 +1,7 @@
 import { computed, Directive, effect, inject, input, signal } from '@angular/core';
 import { Faces } from '../../core/config/brand';
 import { Agent } from '../../core/models';
-import { BOARD_MEMORY } from '../../core/state/board-memory';
+import { BOARD_MEMORY } from '../../core/memory/board-memory';
 import { TopAgent, TopAgentTracker } from './top-agent-tracker';
 
 // What Top Inbound Agent and Top Outbound Agent have in common: each remembers the

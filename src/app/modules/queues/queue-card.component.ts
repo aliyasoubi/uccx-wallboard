@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Card, measuresOf } from '../../core/config/card';
+import { Card, measuresOf } from '../../core/cards/card';
 import { Measure, worstNow } from '../../core/metrics/metric';
 import { Queue } from '../../core/models';
 import { MetricTileComponent, PanelComponent } from '../../shared/components';

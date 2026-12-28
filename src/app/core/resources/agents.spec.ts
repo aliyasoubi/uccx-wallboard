@@ -1,4 +1,4 @@
-import { AgentStatus } from '../../models';
+import { AgentStatus } from '../models';
 import { AgentDto, mapAgent, mapAgents } from './agents';
 
 function buildAgentDto(overrides: Partial<AgentDto> = {}): AgentDto {

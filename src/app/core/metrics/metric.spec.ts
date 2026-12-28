@@ -1,5 +1,5 @@
 import { boardData, buildQueue } from '../../testing';
-import { BoardData } from '../data-access/resources';
+import { BoardData } from '../resources/resources';
 import { Queue } from '../models';
 import { DEFAULT_STATUS_THRESHOLDS, StatusThresholds } from '../policies/status-thresholds.policy';
 import { CALLS } from './call-metrics';

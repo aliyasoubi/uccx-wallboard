@@ -2,8 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, lastValueFrom, take, toArray } from 'rxjs';
 import { provideConfig } from '../../../testing';
-import { RESOURCES, Snapshot } from '../resources';
-import { TREND_SPAN_MS } from '../../state/trend-log';
+import { RESOURCES, Snapshot } from '../../resources/resources';
+import { TREND_SPAN_MS } from '../../models';
 import { SAMPLE_SIZE, SampleDataSource } from './sample-data-source';
 
 // With the real sample files, so a mistake in one of them fails here.
