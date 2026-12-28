@@ -1,3 +1,4 @@
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReplaySubject } from 'rxjs';
 import { AppConfig, DEFAULT_CONFIG } from '../core/config/app-config';
@@ -6,13 +7,14 @@ import { CardSettings, defaultSettings } from '../core/config/card-settings';
 import { CardName } from '../core/config/modules';
 import { ConnectionState, DATA_SOURCE } from '../core/data-access/data-source.token';
 import { ResourceKey, Snapshot } from '../core/data-access/resources';
-import { boardData, buildQueue, provideConfig, testConfig } from '../testing';
+import { boardData, buildAgent, buildQueue, provideConfig, testConfig } from '../testing';
 import { BoardComponent } from './board.component';
 
 describe('BoardComponent', () => {
   const config = testConfig();
   let updates$: ReplaySubject<Snapshot>;
   let connectionState$: ReplaySubject<ConnectionState>;
+  let source: WritableSignal<string>;
   let fixture: ComponentFixture<BoardComponent>;
 
   beforeEach(() => {
@@ -20,10 +22,11 @@ describe('BoardComponent', () => {
     config.set(DEFAULT_CONFIG);
     updates$ = new ReplaySubject(1);
     connectionState$ = new ReplaySubject(1);
+    source = signal('/a');
     TestBed.configureTestingModule({
       providers: [
         provideConfig(config),
-        { provide: DATA_SOURCE, useValue: { updates$, connectionState$ } },
+        { provide: DATA_SOURCE, useValue: { updates$, connectionState$, source } },
       ],
     });
     fixture = TestBed.createComponent(BoardComponent);
@@ -77,6 +80,43 @@ describe('BoardComponent', () => {
       expect(fixture.nativeElement.textContent).toContain('Old numbers: ');
     });
   }
+
+  // The others were fine, so the board was green and "Live", whatever went on in the queues.
+  it('does not call a board fine whose queues never loaded', () => {
+    const text = () => fixture.nativeElement.textContent;
+    poll({ queues: null });
+    expect(text()).toContain('No numbers yet: Queues');
+    expect(text()).toContain('Some numbers missing');
+    expect(text()).not.toContain('Nothing needs attention');
+    expect(fixture.nativeElement.querySelector('app-header .state i')).toBeNull();
+
+    poll({ queues: null }, 2);
+    expect(text()).toContain('No numbers yet: Queues');
+    expect(fixture.nativeElement.querySelector('app-header .ti-alert-triangle')).not.toBeNull();
+
+    poll();
+    expect(text()).toContain('Nothing needs attention right now');
+    expect(text()).not.toContain('Some numbers missing');
+  });
+
+  // The best agent of the day only ever goes up, so the one of another team would stay.
+  it('shows nothing of the old numbers when they come from somewhere else', () => {
+    const team = (name: string, inboundCalls: number) => ({
+      agents: [buildAgent({ id: name, name, inboundCalls, outboundCalls: inboundCalls })],
+      agentsOfMonth: [],
+    });
+    const topAgents = () =>
+      fixture.nativeElement.querySelector('app-top-agents').textContent as string;
+    poll(team('Sarah', 40));
+    expect(topAgents()).toContain('Sarah');
+
+    source.set('/b');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Sarah');
+    poll(team('John', 3));
+    expect(topAgents()).toContain('John');
+    expect(topAgents()).not.toContain('Sarah');
+  });
 
   it('marks every panel during a full outage', () => {
     poll();

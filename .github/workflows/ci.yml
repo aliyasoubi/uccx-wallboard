@@ -40,6 +40,11 @@ jobs:
 
       - run: npm run icons:check
 
+      # A mistake in a company's settings would only show up on its wall.
+      - run: npm run companies:check
+
+      - run: npm run test:scripts
+
       # Also fails below the coverage floor in karma.conf.js.
       - run: npm run test:ci
 

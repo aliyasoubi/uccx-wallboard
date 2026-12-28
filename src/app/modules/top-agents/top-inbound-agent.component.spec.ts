@@ -56,8 +56,8 @@ describe('TopInboundAgentComponent', () => {
   it('keeps its tracked state isolated from TopOutboundAgentComponent (separate storage key)', () => {
     fixture.componentRef.setInput('agents', [buildAgent('A1', 'John', 42, 5)]);
     fixture.detectChanges();
-    expect(localStorage.getItem('top-agent-tracker:inbound')).not.toBeNull();
-    expect(localStorage.getItem('top-agent-tracker:outbound')).toBeNull();
+    expect(localStorage.getItem('top-agent-tracker:inbound:@')).not.toBeNull();
+    expect(localStorage.getItem('top-agent-tracker:outbound:@')).toBeNull();
   });
 
   // One website can have the boards of many companies, and the browser has one storage
@@ -76,6 +76,6 @@ describe('TopInboundAgentComponent', () => {
     expect(topOf('dotone', 40)).toBe('Best of dotone');
     expect(topOf('acme', 3)).toBe('Best of acme');
     expect(topOf('dotone', 3)).toBe('Best of dotone');
-    expect(localStorage.getItem('top-agent-tracker:inbound')).toBeNull();
+    expect(localStorage.getItem('top-agent-tracker:inbound:@')).toBeNull();
   });
 });

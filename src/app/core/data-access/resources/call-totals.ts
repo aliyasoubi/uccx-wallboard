@@ -1,4 +1,5 @@
 import { CallTotals } from '../../models';
+import { number } from './checks';
 
 // Talk times are in seconds. PROVISIONAL: which period the totals cover is not
 // confirmed (docs/ARCHITECTURE.md §10).
@@ -11,9 +12,9 @@ export interface TotalCallSummaryDto {
 
 export function mapCallTotals(dto: TotalCallSummaryDto): CallTotals {
   return {
-    inboundCalls: dto.inboundTotalCalls,
-    inboundTalkSeconds: dto.inboundTotalTalkTime,
-    outboundCalls: dto.outboundTotalCalls,
-    outboundTalkSeconds: dto.outboundTotalTalkTime,
+    inboundCalls: number(dto.inboundTotalCalls, 'inboundTotalCalls'),
+    inboundTalkSeconds: number(dto.inboundTotalTalkTime, 'inboundTotalTalkTime'),
+    outboundCalls: number(dto.outboundTotalCalls, 'outboundTotalCalls'),
+    outboundTalkSeconds: number(dto.outboundTotalTalkTime, 'outboundTotalTalkTime'),
   };
 }

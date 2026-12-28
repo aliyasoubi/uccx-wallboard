@@ -1,4 +1,5 @@
 import {
+  afterEveryRender,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -31,6 +32,11 @@ import { CardName } from '../../core/config/modules';
     <div class="frame" [class.frame--small]="small()">
       <app-board inert />
     </div>
+    <p class="hint" role="status">
+      @if (cutOff(); as cards) {
+        Too much for this screen, so it is cut off: {{ cards }}
+      }
+    </p>
     <p class="hint too-narrow">Make this window wider to see the board as it is on the wall.</p>
   `,
   styleUrls: ['../controls.scss', './preview.component.scss'],
@@ -44,6 +50,20 @@ export class PreviewComponent {
 
   readonly picked = output<CardName>();
   protected readonly small = signal(false);
+  /** The headings of the cards that have more in them than fits. */
+  protected readonly cutOff = signal('');
+
+  constructor() {
+    afterEveryRender({ read: () => this.cutOff.set(this.findCutOff()) });
+  }
+
+  private findCutOff(): string {
+    const panels = [...this.board().nativeElement.querySelectorAll('.panel')];
+    return panels
+      .filter((panel) => panel.scrollHeight > panel.clientHeight + 1)
+      .map((panel) => panel.querySelector('h2')!.textContent!.trim())
+      .join(', ');
+  }
 
   // `inert` hides the cards from the mouse as well, so this has to look where they are.
   protected pick({ clientX: x, clientY: y }: MouseEvent): void {

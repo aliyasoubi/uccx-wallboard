@@ -4,12 +4,14 @@ import {
   LOADING_STATUS,
   ResourceStatus,
   toResourceStatus,
+  worstMissing,
 } from './freshness.policy';
 
 describe('freshness.policy', () => {
   const earlier = new Date('2026-07-21T08:00:00Z');
   const later = new Date('2026-07-21T09:00:00Z');
-  const stale = (lastUpdated: Date | null): ResourceStatus => ({ freshness: 'stale', lastUpdated });
+  const stale = (lastUpdated: Date): ResourceStatus => ({ freshness: 'stale', lastUpdated });
+  const FAILED: ResourceStatus = { freshness: 'stale', lastUpdated: null, missing: 'failed' };
 
   it('turns stale on the third missed poll, not before', () => {
     const after = (missedPolls: number) =>
@@ -19,6 +21,14 @@ describe('freshness.policy', () => {
 
   it('is stale while offline however recent the data is', () => {
     expect(toResourceStatus({ missedPolls: 0, lastUpdated: later }, true)).toEqual(stale(later));
+  });
+
+  it('waits for what never loaded, and calls it failed after the third miss', () => {
+    const after = (missedPolls: number, offline = false) =>
+      toResourceStatus({ missedPolls, lastUpdated: null }, offline);
+    expect(after(2)).toEqual(LOADING_STATUS);
+    expect(after(3)).toEqual(FAILED);
+    expect(after(0, true)).toEqual(FAILED);
   });
 
   describe('combineStatus', () => {
@@ -31,12 +41,27 @@ describe('freshness.policy', () => {
     });
 
     it('does not let a source that never loaded mark a healthy one stale', () => {
-      expect(combineStatus([stale(null), FRESH_STATUS])).toEqual(FRESH_STATUS);
+      expect(combineStatus([FAILED, FRESH_STATUS]).freshness).toBe('fresh');
     });
 
     it('reports no data only when nothing has loaded', () => {
-      expect(combineStatus([stale(null), stale(null)])).toEqual(stale(null));
+      expect(combineStatus([FAILED, FAILED])).toEqual(FAILED);
       expect(combineStatus([LOADING_STATUS, LOADING_STATUS])).toEqual(LOADING_STATUS);
     });
+
+    it('still says that something is missing next to it', () => {
+      expect(combineStatus([FAILED, FRESH_STATUS]).missing).toBe('failed');
+      expect(combineStatus([LOADING_STATUS, stale(later)])).toEqual({
+        ...stale(later),
+        missing: 'waiting',
+      });
+    });
+  });
+
+  it('finds the worst of what is missing', () => {
+    expect(worstMissing([])).toBeUndefined();
+    expect(worstMissing([FRESH_STATUS, stale(later)])).toBeUndefined();
+    expect(worstMissing([FRESH_STATUS, LOADING_STATUS])).toBe('waiting');
+    expect(worstMissing([LOADING_STATUS, FAILED])).toBe('failed');
   });
 });

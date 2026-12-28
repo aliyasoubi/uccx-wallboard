@@ -11,8 +11,10 @@ says which one:
 A change needs no new build and no refresh: every screen reads its file again once a
 minute. Only a new release of the board itself needs a refresh of the screens.
 
-A mistake in the file never blanks the board. It costs only the value it is in, and
-the browser console says what was wrong.
+A mistake in the file costs only the value it is in, and the browser console says what was
+wrong. A file with nothing usable in it, such as one without any cards, is not used at all:
+a board that runs keeps its last settings, and one at `/?board=<name>` that has just started
+says that it could not be loaded.
 
 ## 1. The settings
 
@@ -47,16 +49,16 @@ the browser console says what was wrong.
 
 Leave out what should be as usual.
 
-| Setting          | Meaning                                                                                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`          | At the top of the board and in the browser tab                                                                                                 |
-| `brand`          | The company's `logo` and `color`, and how people are shown (`faces`), see below                                                                |
-| `apiBaseUrl`     | Where the backend is. On another server, also see §5                                                                                           |
-| `pollIntervalMs` | Time between two updates, at least 500. Each update is one request for each kind of data on the board, so many boards with a low number add up |
-| `attention`      | `false` takes away the band at the top that says what needs attention                                                                          |
-| `thresholds`     | From where a number is amber (`warning`) or red (`critical`). The names and defaults are in `core/policies/status-thresholds.policy.ts`        |
-| `board`          | Which cards show, and where                                                                                                                    |
-| `modules`        | The settings of each card, see below                                                                                                           |
+| Setting          | Meaning                                                                                                                                                                 |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`          | At the top of the board and in the browser tab                                                                                                                          |
+| `brand`          | The company's `logo` and `color`, and how people are shown (`faces`), see below                                                                                         |
+| `apiBaseUrl`     | Where the backend is. On another server, also see §5                                                                                                                    |
+| `pollIntervalMs` | Time between two updates, a whole number from 500 to 2147483647. Each update is one request for each kind of data on the board, so many boards with a low number add up |
+| `attention`      | `false` takes away the band at the top that says what needs attention                                                                                                   |
+| `thresholds`     | From where a number is amber (`warning`) or red (`critical`). The names and defaults are in `core/policies/status-thresholds.policy.ts`                                 |
+| `board`          | Which cards show, and where                                                                                                                                             |
+| `modules`        | The settings of each card, see below                                                                                                                                    |
 
 **The logo** is the address of a picture, or the picture itself, which is what the board
 editor writes. The board is dark, so use the light version of a logo. When it can't be
@@ -135,7 +137,7 @@ http://localhost:4200/?board=dotone#editor.
    shows, its names and its limits, to move it without dragging, or to add another one
    like it.
 4. Look at the preview in both sizes. It is the real board, so what is cut off there
-   is cut off on the wall.
+   is cut off on the wall. Under it, it says which cards have too much in them.
 5. **Download config.json** and put it in `companies/<name>/` (then run
    `npm run format`), or in place of the file on the server that the editor names.
 
@@ -179,9 +181,9 @@ that board is also at `/`, and which holds nothing about other companies.
 
 For a new company, add a folder in `companies/` with its `config.json` and, if it is a
 file, its logo. Use letters, digits, `-` and `_` in the name. `npm start` shows it at
-`/?board=<name>`. Then add one line for it at the end of
-`core/config/app-config.spec.ts`. The tests then fail on a misspelled setting. **Don't
-make a branch for a company:** every fix would have to be repeated on it.
+`/?board=<name>`. `npm run companies:check` finds a misspelled setting, and a release with
+one stops before it builds. **Don't make a branch for a company:** every fix would have to
+be repeated on it.
 
 ## 4. Connecting the backend
 

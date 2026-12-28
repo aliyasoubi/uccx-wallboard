@@ -53,7 +53,7 @@ describe('TopOutboundAgentComponent', () => {
   it('keeps its tracked state isolated from TopInboundAgentComponent (separate storage key)', () => {
     fixture.componentRef.setInput('agents', [buildAgent('A1', 'John', 5, 42)]);
     fixture.detectChanges();
-    expect(localStorage.getItem('top-agent-tracker:outbound')).not.toBeNull();
-    expect(localStorage.getItem('top-agent-tracker:inbound')).toBeNull();
+    expect(localStorage.getItem('top-agent-tracker:outbound:@')).not.toBeNull();
+    expect(localStorage.getItem('top-agent-tracker:inbound:@')).toBeNull();
   });
 });

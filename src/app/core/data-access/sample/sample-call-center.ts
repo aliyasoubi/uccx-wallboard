@@ -37,8 +37,10 @@ export class SampleCallCenter {
     this.agents = start.agents.map((agent) => ({ ...agent, secondsLeft: this.upTo(60) }));
     this.queues = start.queues.map((queue) => ({
       ...queue,
-      waits: Array.from({ length: queue.callsWaiting }, () => this.upTo(queue.currentWaitSeconds)),
-      inTime: (queue.handledCalls * queue.slaPercent) / 100,
+      waits: Array.from({ length: queue.callsWaiting }, () =>
+        this.upTo(queue.currentWaitSeconds ?? 0),
+      ),
+      inTime: (queue.handledCalls * (queue.slaPercent ?? 0)) / 100,
     }));
   }
 
@@ -62,7 +64,7 @@ export class SampleCallCenter {
         queue.waits.push(0);
         queue.totalCalls++;
       }
-      queue.maxWaitSeconds = Math.max(queue.maxWaitSeconds, queue.waits[0] ?? 0);
+      queue.maxWaitSeconds = Math.max(queue.maxWaitSeconds ?? 0, queue.waits[0] ?? 0);
     }
     for (const agent of this.agents) {
       agent.statusDurationSeconds++;
@@ -157,7 +159,7 @@ export class SampleCallCenter {
     return this.random() < probability;
   }
 
-  private drift(value: number, step: number, low: number, high: number): number {
-    return Math.min(high, Math.max(low, value + (this.random() - 0.5) * 2 * step));
+  private drift(value: number | null, step: number, low: number, high: number): number {
+    return Math.min(high, Math.max(low, (value ?? high) + (this.random() - 0.5) * 2 * step));
   }
 }

@@ -1,4 +1,5 @@
 import { Agent, AgentOfMonth } from '../../models';
+import { optionalText, text } from './checks';
 
 export interface AgentOfMonthDto {
   agentID: string;
@@ -10,9 +11,9 @@ export interface AgentOfMonthDto {
 /** Best first. Takes a list, or the single winner of the older response. */
 export function mapAgentsOfMonth(dto: AgentOfMonthDto[] | AgentOfMonthDto): AgentOfMonth[] {
   return [dto].flat().map((winner) => ({
-    agentId: winner.agentID,
-    name: winner.name || null,
-    photoUrl: winner.photoUrl || null,
+    agentId: text(winner.agentID, 'agentID'),
+    name: optionalText(winner.name, 'name'),
+    photoUrl: optionalText(winner.photoUrl, 'photoUrl'),
   }));
 }
 

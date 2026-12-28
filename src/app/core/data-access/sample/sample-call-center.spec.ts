@@ -30,8 +30,9 @@ describe('SampleCallCenter', () => {
       expect(callSummary.totalCalls).toBe(sum((queue) => queue.totalCalls));
       expect(callSummary.callsWaiting).toBe(sum((queue) => queue.callsWaiting));
       for (const queue of queues) {
-        expect(queue.maxWaitSeconds).toBeGreaterThanOrEqual(queue.currentWaitSeconds);
-        expect(queue.currentWaitSeconds > 0 || queue.callsWaiting <= 1).toBeTrue();
+        const wait = queue.currentWaitSeconds!;
+        expect(queue.maxWaitSeconds).toBeGreaterThanOrEqual(wait);
+        expect(wait > 0 || queue.callsWaiting <= 1).toBeTrue();
       }
       expect(serviceMetrics.slaPercent).toBeLessThanOrEqual(100);
     }

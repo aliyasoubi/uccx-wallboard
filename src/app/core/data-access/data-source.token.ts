@@ -1,4 +1,4 @@
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Snapshot } from './resources';
 
@@ -10,6 +10,9 @@ export type ConnectionState = 'connecting' | 'live' | 'stale' | 'error';
 export interface DataSource {
   readonly updates$: Observable<Snapshot>;
   readonly connectionState$: Observable<ConnectionState>;
+  /** Which backend the numbers are from. With another one, everything from before belongs
+   * to someone else, so the store starts again. */
+  readonly source?: Signal<string>;
   /** True when the numbers are made up. The board then says so. */
   readonly isSample?: boolean;
 }

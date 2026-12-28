@@ -5,7 +5,7 @@ import { provideConfig, testConfig } from '../../testing';
 import { DEFAULT_CONFIG } from '../config/app-config';
 import { DEFAULT_BOARD } from '../config/board';
 import { ModuleName } from '../config/modules';
-import { BffClientService } from './bff-client.service';
+import { BffClientService, REQUEST_TIMEOUT_MS } from './bff-client.service';
 import { ResourceKey, RESOURCES, Snapshot } from './resources';
 
 function agentDto(id: string, inboundTotal: number, outboundTotal: number) {
@@ -112,11 +112,10 @@ describe('BffClientService', () => {
   const config = testConfig();
   let httpMock: HttpTestingController;
   let snapshot: Snapshot | undefined;
-  let error: unknown;
 
   beforeEach(() => {
     config.update((current) => ({ ...current, board: DEFAULT_BOARD }));
-    snapshot = error = undefined;
+    snapshot = undefined;
     spyOn(console, 'error');
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideConfig(config)],
@@ -130,7 +129,7 @@ describe('BffClientService', () => {
   const fetch = () =>
     TestBed.inject(BffClientService)
       .fetchSnapshot()
-      .subscribe({ next: (value) => (snapshot = value), error: (value) => (error = value) });
+      .subscribe((value) => (snapshot = value));
   const show = (...modules: ModuleName[]) =>
     config.update((current) => ({
       ...current,
@@ -212,11 +211,31 @@ describe('BffClientService', () => {
     });
   });
 
-  // PollingDataSource says "Connection lost" because of this error.
-  it('fails when no request succeeded', () => {
+  // PollingDataSource says "Connection lost" because of it.
+  it('has nothing at all when no request succeeded', () => {
     fetch();
     for (const key of ON_DEFAULT_BOARD) refuse(key);
-    expect(snapshot).toBeUndefined();
-    expect(error).toBeInstanceOf(Error);
+    expect(Object.keys(snapshot!.data).sort()).toEqual([...ON_DEFAULT_BOARD].sort());
+    expect(Object.values(snapshot!.data).every((value) => value === null)).toBeTrue();
+  });
+
+  // Every request once shared one time limit, so one that hung took the answers of all the
+  // others with it, on every poll.
+  it('loses only the data whose request hangs', () => {
+    jasmine.clock().install();
+    try {
+      fetch();
+      for (const key of ON_DEFAULT_BOARD) if (key !== 'agentsOfMonth') answer(key);
+      const hanging = request('agentsOfMonth');
+      jasmine.clock().tick(REQUEST_TIMEOUT_MS - 1);
+      expect(snapshot).toBeUndefined();
+      jasmine.clock().tick(1);
+
+      expect(hanging.cancelled).toBeTrue();
+      const missing = Object.entries(snapshot!.data).filter(([, value]) => value === null);
+      expect(missing.map(([key]) => key)).toEqual(['agentsOfMonth']);
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 });

@@ -13,8 +13,9 @@ describe('QueuesComponent', () => {
     document.body.append(host);
   });
 
-  const show = async (count: number, width = 700, card = buildCard('queues')) => {
-    host.style.width = `${width}px`;
+  const show = async (count: number, width = 700, card = buildCard('queues'), height = 600) => {
+    // The board gives it both. With the height of its own content, a table would stay one.
+    host.style.cssText = `display: block; width: ${width}px; height: ${height}px`;
     const queues = Array.from({ length: count }, (_, i) => buildQueue({ name: `Queue ${i}` }));
     fixture.componentRef.setInput('card', card);
     fixture.componentRef.setInput('queues', queues);
@@ -33,6 +34,18 @@ describe('QueuesComponent', () => {
     expect(await show(5)).toEqual({ cards: 0, tables: 1 });
     expect(await show(3)).toEqual({ cards: 3, tables: 0 });
     expect(await show(3, 400)).toEqual({ cards: 0, tables: 1 });
+  });
+
+  // The lines of a card were printed over each other on a small screen.
+  it('is a table as well when the cards would be too low for their lines', async () => {
+    const card = buildCard('queues');
+    expect(await show(3, 700, card, 250)).toEqual({ cards: 0, tables: 1 });
+    expect(await show(3, 700, card, 600)).toEqual({ cards: 3, tables: 0 });
+  });
+
+  it('keeps the cards when there are no lines in them but the large numbers', async () => {
+    const card = buildCard('queues', { settings: { fields: ['in-queue'] } });
+    expect(await show(2, 700, card, 250)).toEqual({ cards: 2, tables: 0 });
   });
 
   it('does what a company chose instead', async () => {

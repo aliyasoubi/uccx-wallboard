@@ -18,6 +18,15 @@ describe('mapAgentsOfMonth', () => {
       { agentId: 'A1', name: null, photoUrl: null },
     ]);
   });
+
+  it('takes a month without a winner', () => {
+    expect(mapAgentsOfMonth([])).toEqual([]);
+  });
+
+  // It showed a winner without a name, ID or picture.
+  it('fails for something that is no winner', () => {
+    expect(() => mapAgentsOfMonth({ message: 'Not found' } as never)).toThrowError(/"agentID"/);
+  });
 });
 
 describe('withNamesFrom', () => {

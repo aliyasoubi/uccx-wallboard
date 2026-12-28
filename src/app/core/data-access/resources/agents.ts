@@ -1,4 +1,5 @@
 import { Agent, AgentStatus } from '../../models';
+import { list, number, optionalText, text } from './checks';
 
 export interface AgentDto {
   id: string;
@@ -62,24 +63,27 @@ const STATUSES = new Map<string, AgentStatus>([
 // UCCX has more states than the board (Reserved, Work, Logout). Such an agent
 // still gets a row: not ready, with the state's own name as the reason.
 function mapStatus(dto: AgentStateDto): Pick<Agent, 'status' | 'reason'> {
-  const status = STATUSES.get(dto.state);
-  if (status) return { status, reason: dto.reason || null };
+  const state = text(dto.state, 'state');
+  const reason = optionalText(dto.reason, 'reason');
+  const status = STATUSES.get(state);
+  if (status) return { status, reason };
 
-  console.warn(`[agents] Unknown agent state "${dto.state}", showing it as not ready`);
-  return { status: AgentStatus.NotReady, reason: dto.reason || dto.state };
+  console.warn(`[agents] Unknown agent state "${state}", showing it as not ready`);
+  return { status: AgentStatus.NotReady, reason: reason ?? state };
 }
 
 export function mapAgent(dto: AgentDto): Agent {
   return {
-    id: dto.id,
-    name: dto.name,
+    id: text(dto.id, 'id'),
+    // One person without a name is no reason to lose the whole team.
+    name: optionalText(dto.name, 'name') ?? '',
     ...mapStatus(dto.state),
-    statusDurationSeconds: dto.state.duration,
-    inboundCalls: dto.inboundCallStats.totalCalls,
-    outboundCalls: dto.outboundCallStats.totalCalls,
+    statusDurationSeconds: number(dto.state.duration, 'duration'),
+    inboundCalls: number(dto.inboundCallStats.totalCalls, 'inboundCallStats.totalCalls'),
+    outboundCalls: number(dto.outboundCallStats.totalCalls, 'outboundCallStats.totalCalls'),
   };
 }
 
 export function mapAgents(dtos: AgentDto[]): Agent[] {
-  return dtos.map(mapAgent);
+  return list(dtos, 'agents').map(mapAgent);
 }

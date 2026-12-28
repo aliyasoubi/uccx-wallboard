@@ -39,6 +39,8 @@ CI runs all of these, and each has to pass:
 npm run format:check
 npm run lint
 npm run icons:check      # if this fails: npm run icons, then commit the result
+npm run companies:check  # the settings of every company
+npm run test:scripts
 npm run test:ci          # fails below the coverage floor in karma.conf.js
 npm run build            # fails above the size budgets in angular.json
 npm run security:check   # needs the build

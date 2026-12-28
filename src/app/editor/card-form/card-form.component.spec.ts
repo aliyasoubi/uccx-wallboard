@@ -172,6 +172,16 @@ describe('CardFormComponent', () => {
       expect(label('Billing').disabled).toBeTrue();
     });
 
+    // Taking the only one off gave an empty list, and with that every queue there will be.
+    it('keeps the only queue there is', () => {
+      fixture.componentRef.setInput('data', { queues: [buildQueue({ name: 'Sales' })] });
+      fixture.detectChanges();
+      expect(label('Sales').checked).toBeTrue();
+      expect(label('Sales').disabled).toBeTrue();
+      tick('Sales');
+      expect(settings('queues').only).toEqual([]);
+    });
+
     // A list with all of today's would hide one that is new tomorrow.
     it('has no list when all of them show', () => {
       tick('VIP');

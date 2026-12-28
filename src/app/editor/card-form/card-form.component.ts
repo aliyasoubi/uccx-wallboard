@@ -82,6 +82,10 @@ export class CardFormComponent {
       shown: only.length === 0 || only.includes(name),
     }));
   });
+  // It has to stay: an empty list means all of them, so it would be back on the wall.
+  protected readonly isLastItem = computed(
+    () => this.items().filter((item) => item.shown).length === 1,
+  );
 
   // The ones that show, in their order, and then the rest.
   protected readonly fields = computed(() => {
@@ -164,6 +168,7 @@ export class CardFormComponent {
   // All of them is the same as no choice, which also shows a queue that is new tomorrow.
   protected toggleItem(name: string): void {
     const shown = this.items().filter((item) => item.shown !== (item.name === name));
+    if (shown.length === 0) return;
     const all = shown.length === this.items().length;
     this.changeSettings({ only: all ? [] : shown.map((item) => item.name) });
   }

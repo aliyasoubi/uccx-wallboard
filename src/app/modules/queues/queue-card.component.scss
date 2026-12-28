@@ -27,7 +27,10 @@
   justify-content: space-between;
   gap: 0 var(--space-2);
   min-width: 0;
-  min-height: 0;
+  // Never lower than its value. A company can insist on cards where there is no room for
+  // them: then the last rows are cut off, which is easier to notice in the preview of the
+  // editor, and to read on a wall, than numbers on top of each other.
+  min-height: calc(var(--font-size-heading) * 1.2);
   padding-block: var(--space-1);
   border-top: var(--border-width) solid var(--color-hairline);
 }
@@ -47,7 +50,12 @@
 .value {
   flex: none;
   margin: 0;
-  font-size: clamp(var(--font-size-heading), 7cqi, var(--font-size-title));
+  // As large as the width and the height of its row allow (queues.component.ts).
+  font-size: clamp(
+    var(--font-size-heading),
+    min(7cqi, var(--detail-height, 100rem) / 1.25),
+    var(--font-size-title)
+  );
   font-weight: 600;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;

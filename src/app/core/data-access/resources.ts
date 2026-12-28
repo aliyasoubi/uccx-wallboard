@@ -14,7 +14,8 @@ interface Resource<T> {
   map: (response: unknown) => T;
 }
 
-// The one place where a response is taken to have the shape its mapper expects.
+// The type of a response is only what the backend promised. Its mapper looks at each value
+// it uses, with resources/checks.ts.
 function resource<Dto, T>(path: string, fixture: string, map: (dto: Dto) => T): Resource<T> {
   return { path, fixture, map: (response) => map(response as Dto) };
 }

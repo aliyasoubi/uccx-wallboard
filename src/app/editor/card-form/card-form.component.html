@@ -49,7 +49,7 @@
         <input
           type="checkbox"
           [checked]="item.shown"
-          [disabled]="item.shown && settings().only.length === 1"
+          [disabled]="item.shown && isLastItem()"
           (change)="toggleItem(item.name)"
         />
         <span dir="auto">{{ item.name }}</span>

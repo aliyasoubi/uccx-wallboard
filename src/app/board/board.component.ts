@@ -5,6 +5,7 @@ import { readableOnCard } from '../core/config/brand';
 import { Card, cardFor, itemsOf } from '../core/config/card';
 import { CardName } from '../core/config/modules';
 import { findAttention } from '../core/metrics/attention';
+import { worstMissing } from '../core/policies/freshness.policy';
 import { BoardStore } from '../core/state/board-store.service';
 import { AgentOfMonthComponent } from '../modules/agent-of-month/agent-of-month.component';
 import { AgentStateComponent } from '../modules/agent-state/agent-state.component';
@@ -55,7 +56,11 @@ export class BoardComponent {
   );
   protected readonly attention = computed(() => findAttention(this.cards(), this.data()));
   protected readonly outdated = computed(() =>
-    this.cards().filter((card) => card.status.freshness === 'stale'),
+    this.cards().filter(({ status }) => status.freshness === 'stale' && status.lastUpdated),
+  );
+  protected readonly missing = computed(() => this.cards().filter((card) => card.status.missing));
+  protected readonly worstMissing = computed(() =>
+    worstMissing(this.missing().map((card) => card.status)),
   );
 
   protected readonly fills = fills;

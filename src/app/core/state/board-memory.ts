@@ -6,18 +6,23 @@ import { DATA_SOURCE } from '../data-access/data-source.token';
 // refresh doesn't lose it. This gives the key to keep it under.
 //
 // Each board has keys of its own: all boards of a website share one storage, and an agent
-// of one company must not show up on the board of another. Sample numbers have no key and
-// are never kept, or a made-up name could show up on a real board later.
+// of one company must not show up on the board of another. So does each source of data,
+// because a board can be given another one, with other people behind it. Whoever keeps
+// something has to ask again then: the key is read from a signal.
+//
+// Sample numbers have no key and are never kept, or a made-up name could show up on a real
+// board later.
 export const BOARD_MEMORY = new InjectionToken<(name: string) => string | undefined>(
   'BOARD_MEMORY',
   {
     providedIn: 'root',
     factory: () => {
       const boardName = inject(BOARD_NAME);
-      const isSample = inject(DATA_SOURCE, { optional: true })?.isSample ?? false;
+      const dataSource = inject(DATA_SOURCE, { optional: true });
       return (name) => {
-        if (isSample) return undefined;
-        return boardName ? `${name}:${boardName}` : name;
+        if (dataSource?.isSample) return undefined;
+        // No board has an @ in its name, so two of these are never the same by accident.
+        return `${name}:${boardName}@${dataSource?.source?.() ?? ''}`;
       };
     },
   },
