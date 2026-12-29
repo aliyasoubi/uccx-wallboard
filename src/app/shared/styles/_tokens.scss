@@ -1,44 +1,6 @@
-// Every component reads colors from here; never a hardcoded hex in a component file.
-// These are the ones of the theme Midnight. The others are in _themes.scss.
+// Every component reads its sizes and colors from here; never a hardcoded value in a component
+// file. The colors of a theme are in _themes.scss.
 :root {
-  // Surfaces
-  --color-surface-0: #081221;
-  --color-surface-1: #101f38;
-  // Cards shade from surface-1 down to this. Darker, never lighter: small text
-  // in the status colors only just clears 4.5:1 on surface-1.
-  --color-surface-1-low: #0c182c;
-  --color-surface-2: #1c3153;
-  // Border for anything sitting ON surface-2. --color-border is the same
-  // value as --color-surface-2, so a surface-2 element bordered with it has
-  // no visible edge at all; this is one step lighter so nested cells (metric
-  // tiles inside a group card) keep a readable outline.
-  --color-border-elevated: #2a4672;
-  // The light behind everything, at the top and at the bottom.
-  --color-glow-top: rgba(91, 141, 239, 0.24);
-  --color-glow-bottom: rgba(46, 98, 190, 0.3);
-
-  // Text
-  --color-text-primary: #e8eef7;
-  --color-text-secondary: #8fa3c4;
-  // #889ab7 measures 4.56:1 on --color-surface-2 and 5.77:1 on
-  // --color-surface-1 — passes WCAG AA's 4.5:1 floor for normal text
-  // everywhere this token is used, while staying dimmer than
-  // --color-text-secondary. (Was #6b7f9e, which measured 3.19:1 / 4.04:1.)
-  --color-text-muted: #889ab7;
-
-  // Status / severity — the ONLY place severity colors are defined
-  --color-status-normal: #4fd1a5;
-  --color-status-warning: #f2b544;
-  // Bright enough for small text on its own tint: 4.8:1 (#e5636b was 4.2:1).
-  --color-status-critical: #f2707a;
-  // On a board, the color of the company takes its place (core/config/brand.ts).
-  --color-status-accent: #5b8def;
-  // For states that are neither good nor bad (an agent who is Not Ready).
-  // Checked against --color-status-normal and --color-status-accent, which it
-  // sits beside in the Agent State bar: distinguishable from both, including
-  // with color-blind vision, and 4.89:1 as text on --color-surface-2.
-  --color-status-neutral: #9b9fa5;
-
   // What the animals are folded from (shared/components/avatar/).
   --color-paper: #ffffff;
   --color-paper-shade: #dfe5f1;
