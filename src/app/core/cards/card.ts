@@ -69,6 +69,14 @@ export function resourcesOf({ info, settings }: Pick<Card, 'info' | 'settings'>)
   return [...new Set([...(info.uses ?? []), ...ofFields])];
 }
 
+/** What a board has to ask the backend for. */
+export function requestsOf(config: Pick<AppConfig, 'board' | 'modules'>): Set<ResourceKey> {
+  const wanted = resourcesOn(config);
+  // An older response has only the winners' IDs. The agent list has their names.
+  if (wanted.has('agentsOfMonth')) wanted.add('agents');
+  return wanted;
+}
+
 /** The data behind all cards on the board. */
 export function resourcesOn({ board, modules }: Pick<AppConfig, 'board' | 'modules'>) {
   return new Set(
