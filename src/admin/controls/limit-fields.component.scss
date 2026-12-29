@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1fr 1fr;
+  align-items: center;
+}
+
+// A legend is no part of the grid by itself.
+legend {
+  float: left;
+  margin: 0;
+}
+
+.check {
+  white-space: nowrap;
+}
+
+input {
+  width: 5rem;
+}
+
+.dot {
+  flex: none;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: 50%;
+}
+
+.dot--warning {
+  background: var(--color-status-warning);
+}
+
+.dot--critical {
+  background: var(--color-status-critical);
+}

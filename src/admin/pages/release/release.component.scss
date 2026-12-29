@@ -1,0 +1,21 @@
+:host {
+  display: grid;
+  gap: var(--space-5);
+}
+
+h2 {
+  margin-bottom: var(--space-2);
+}
+
+ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.problem {
+  margin-left: var(--space-1);
+}
+
+table {
+  max-width: 48rem;
+}

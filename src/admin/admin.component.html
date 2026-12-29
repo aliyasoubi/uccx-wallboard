@@ -1,0 +1,117 @@
+<div class="frame" [appShortcuts]="this">
+  <header>
+    <a class="name" [href]="home">
+      <img src="preview/assets/logo.svg" alt="" />
+      Wallboard admin
+    </a>
+    @if (company(); as company) {
+      <span class="crumb">{{ company.config().title }}</span>
+      @if (company.isChanged()) {
+        <span class="state">Not saved</span>
+      }
+      <button
+        type="button"
+        class="square"
+        aria-label="Undo"
+        title="Undo (Ctrl+Z or ⌘Z)"
+        [disabled]="!company.canUndo()"
+        (click)="undo()"
+      >
+        <app-icon name="ti-arrow-back-up" />
+      </button>
+      <button
+        type="button"
+        class="square"
+        aria-label="Redo"
+        title="Redo (Ctrl+Y or ⇧⌘Z)"
+        [disabled]="!company.canRedo()"
+        (click)="redo()"
+      >
+        <app-icon name="ti-arrow-forward-up" />
+      </button>
+      <button
+        type="button"
+        class="primary"
+        title="Save (Ctrl+S or ⌘S)"
+        [disabled]="!company.isChanged() || company.mistakes().length > 0 || companies.isBusy()"
+        (click)="save()"
+      >
+        Save
+      </button>
+    }
+  </header>
+
+  <nav aria-label="Pages">
+    <a [href]="home" [attr.aria-current]="page() ? null : 'page'">
+      <app-icon name="ti-building" />
+      Companies
+    </a>
+    @for (group of menu(); track group.label) {
+      <h2>{{ group.label }}</h2>
+      @for (item of group.pages; track item.name) {
+        <a [href]="item.address" [attr.aria-current]="item.name === page() ? 'page' : null">
+          <app-icon [name]="item.icon" />
+          {{ item.label }}
+          @if (item.mistakes > 0) {
+            <span class="count" title="Mistakes to correct">{{ item.mistakes }}</span>
+          }
+        </a>
+      }
+    }
+    @if (companies.version()) {
+      <p class="hint">Version {{ companies.version() }}</p>
+    }
+  </nav>
+
+  <main>
+    <div role="alert">
+      @if (companies.failure()) {
+        <p class="notice">{{ companies.failure() }}</p>
+      }
+    </div>
+    <h1 #heading tabindex="-1">{{ title() }}</h1>
+    @if (company(); as company) {
+      @if (company.mistakesInFiles().length > 0) {
+        <div class="notice">
+          The files of this company have mistakes. They are gone once you save.
+          <ul>
+            @for (mistake of company.mistakesInFiles(); track $index) {
+              <li>{{ mistake }}</li>
+            }
+          </ul>
+        </div>
+      }
+      <!-- Another company is another page, and starts without what was open on the last one. -->
+      @for (open of [company]; track open.name) {
+        @switch (page()) {
+          @case ('layout') {
+            <app-layout-page [company]="open" />
+          }
+          @case ('cards') {
+            <app-cards-page [company]="open" />
+          }
+          @case ('appearance') {
+            <app-appearance-page [company]="open" />
+          }
+          @case ('general') {
+            <app-general-page [company]="open" />
+          }
+          @case ('data') {
+            <app-data-source-page [company]="open" />
+          }
+          @case ('limits') {
+            <app-limits-page [company]="open" />
+          }
+          @case ('preview') {
+            <app-preview-page [company]="open" />
+          }
+          @case ('release') {
+            <app-release-page [company]="open" />
+          }
+        }
+      }
+    } @else {
+      <app-companies-page />
+    }
+  </main>
+</div>

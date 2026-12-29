@@ -1,5 +1,5 @@
-// Builds an icon font with only the Tabler icons that a board uses. The full font has over
-// 5,000 icons and is 460 KB.
+// Builds two icon fonts: one with only the Tabler icons that a board uses, and one with
+// those of the admin. The full font has over 5,000 icons and is 460 KB.
 //
 //   npm run icons          write them
 //   npm run icons:check    fail if they are out of date (used by CI)
@@ -14,7 +14,11 @@ import subsetFont from 'subset-font';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tabler = join(root, 'node_modules/@tabler/icons-webfont/dist');
-const FONTS = [{ used: ['src/app'], out: 'src/app/shared/icons' }];
+const FONTS = [
+  { used: ['src/app'], out: 'src/app/shared/icons' },
+  // Its plan of the board has the icons of the cards.
+  { used: ['src/app/core', 'src/admin'], out: 'src/admin/icons' },
+];
 
 async function usedIcons(folders) {
   const texts = await Promise.all(folders.map(textsIn));

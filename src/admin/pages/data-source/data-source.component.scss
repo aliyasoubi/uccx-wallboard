@@ -1,0 +1,35 @@
+:host {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.ways {
+  flex-direction: column;
+}
+
+td input {
+  width: 100%;
+  min-width: 14rem;
+}
+
+.result {
+  width: 45%;
+}
+
+.fine {
+  color: var(--color-status-normal);
+  font-size: var(--font-size-label);
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 14rem));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+summary {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}

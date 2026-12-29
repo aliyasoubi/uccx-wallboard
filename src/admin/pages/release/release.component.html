@@ -1,0 +1,76 @@
+@if (mistakes().length > 0) {
+  <section aria-labelledby="mistakes">
+    <h2 id="mistakes">Correct this first</h2>
+    <ul>
+      @for (mistake of mistakes(); track $index) {
+        <li>
+          <a [href]="mistake.address">{{ mistake.label }}</a>
+          <span class="problem">{{ mistake.text }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<section class="stack">
+  <app-text-field
+    label="Domain (optional)"
+    placeholder="wallboard.example.com"
+    [value]="company().server().domain"
+    [problem]="mistakeAt(company().mistakes(), 'domain')"
+    (valueChange)="company().changeServer({ domain: $event.trim() })"
+  />
+  @if (isAddressMissing()) {
+    <p>
+      The <a [href]="dataAddress()">address of the API</a> is missing. Whoever installs the release
+      has to fill it in.
+    </p>
+  }
+  <div class="line">
+    <button
+      type="button"
+      class="primary"
+      [disabled]="mistakes().length > 0 || companies.isBusy()"
+      (click)="make()"
+    >
+      {{ company().isChanged() ? 'Save and make release' : 'Make release' }}
+    </button>
+    @if (file(); as file) {
+      <a class="button" [href]="'releases/' + file" download>Download</a>
+    }
+    <span class="hint" role="status">
+      @if (isMaking()) {
+        Making the release. This takes a few seconds…
+      } @else if (file()) {
+        Unpack it on the server and follow INSTALL.txt.
+      }
+    </span>
+  </div>
+</section>
+
+<section aria-labelledby="changes">
+  @if (company().released(); as released) {
+    <h2 id="changes">
+      Changes since {{ released.version }}, {{ released.date | date: 'd MMM y, HH:mm' }}
+    </h2>
+    @if (changes().length > 0) {
+      <table>
+        <tbody>
+          @for (change of changes(); track $index) {
+            <tr>
+              <td>
+                <a [href]="change.address">{{ change.label }}</a>
+              </td>
+              <td>{{ change.values }}</td>
+              <td class="hint">{{ change.page }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p>None.</p>
+    }
+  } @else {
+    <h2 id="changes">Not released yet</h2>
+  }
+</section>

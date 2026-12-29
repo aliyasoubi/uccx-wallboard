@@ -1,0 +1,85 @@
+<div class="themes" role="radiogroup" aria-label="Theme">
+  @for (theme of themes; track theme.name) {
+    <label class="theme">
+      <input
+        type="radio"
+        name="theme"
+        [checked]="brand().theme === theme.name"
+        (change)="change({ theme: theme.name })"
+      />
+      <span
+        class="swatch"
+        [attr.data-theme]="theme.name"
+        [style.--color-status-accent]="accentIn(theme.name)"
+        aria-hidden="true"
+      >
+        <span class="card">
+          <i class="text"></i>
+          <i class="accent"></i>
+        </span>
+        <span class="card">
+          <i class="text"></i>
+          <i class="accent"></i>
+        </span>
+      </span>
+      {{ theme.label }}
+    </label>
+  }
+</div>
+
+<div class="line">
+  <label class="check">
+    <span class="caption">Color</span>
+    <input
+      type="color"
+      [value]="brand().color || accentIn(brand().theme)"
+      (input)="change({ color: textOf($event) })"
+    />
+  </label>
+  @if (brand().color) {
+    <button type="button" (click)="change({ color: '' })">Use the theme's color</button>
+  }
+  <span class="problem" role="status">{{ colorProblem() }}</span>
+</div>
+
+<div class="line">
+  <span class="caption">Logo</span>
+  <!-- On the theme, where a dark logo may not show. -->
+  <span class="logo-place" [attr.data-theme]="brand().theme">
+    <img class="logo" [src]="logo()" alt="The logo now" />
+  </span>
+  <label class="button">
+    Choose
+    <input
+      type="file"
+      accept="image/svg+xml,image/png,image/jpeg,image/webp"
+      #input
+      (change)="setLogo(input)"
+    />
+  </label>
+  @if (brand().logo !== usualLogo) {
+    <button type="button" (click)="removeLogo()">Remove</button>
+  }
+  <span class="problem" role="status">{{ logoProblem() }}</span>
+</div>
+<div class="line people" role="radiogroup" aria-label="People without a photo">
+  <span class="caption">People without a photo</span>
+  @for (option of faces; track option.value) {
+    <label class="check">
+      <input
+        type="radio"
+        name="faces"
+        [checked]="brand().faces === option.value"
+        (change)="change({ faces: option.value })"
+      />
+      <app-avatar
+        [attr.data-theme]="brand().theme"
+        [personId]="example.id"
+        [name]="example.name"
+        [status]="example.status"
+        [faces]="option.value"
+      />
+      {{ option.label }}
+    </label>
+  }
+</div>

@@ -10,7 +10,7 @@ export type Field = Metric<never> | { label: string };
 /** One more thing that a company can choose. The first value is the usual one. */
 export interface Choice {
   label: string;
-  /** The value in config.json, and what the board editor calls it. */
+  /** The value in config.json, and what the admin calls it. */
   values: Record<string, string>;
 }
 
@@ -49,8 +49,8 @@ export interface ModuleInfo {
 
 // Every module a board can show. The name is the one used in config.json. A module that
 // is a card of numbers or a gauge is only a description here. For another one, also
-// write a component and give it a @case in board.component.html. The board editor needs
-// nothing more either way.
+// write a component and give it a @case in board.component.html. The admin needs nothing
+// more either way.
 export const MODULES = {
   'calls-summary': {
     title: 'Calls Summary',

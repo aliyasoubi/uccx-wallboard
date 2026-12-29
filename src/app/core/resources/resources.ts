@@ -7,7 +7,7 @@ import { mapQueues } from './queues';
 import { mapServiceMetrics } from './service-metrics';
 
 interface Resource<T> {
-  /** For the board editor. */
+  /** For the admin. */
   label: string;
   /** After apiBaseUrl. A company can change it in its config.json. */
   path: string;

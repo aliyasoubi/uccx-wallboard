@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "admin",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "admin", "--", "--no-open"],
+      "port": 4300
+    },
+    {
       "name": "wallboard",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "start"],

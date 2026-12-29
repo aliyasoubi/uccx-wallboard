@@ -1,0 +1,10 @@
+@use '../../../app/shared/styles/panels';
+
+:host {
+  display: contents;
+}
+
+// The plan shows it. This is for those who can't see that.
+.place {
+  @include panels.visually-hidden;
+}

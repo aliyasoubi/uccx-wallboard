@@ -25,7 +25,7 @@ export function problemsIn(page) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const paths = ['dist/wallboard/index.html'];
+  const paths = ['dist/wallboard/index.html', 'dist/admin/index.html'];
   for (const path of paths) {
     const problems = problemsIn(await readFile(path, 'utf8'));
     if (problems.length > 0) {

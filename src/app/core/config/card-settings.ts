@@ -145,7 +145,7 @@ export function toCardSettingsFile(all: AllCardSettings): object | undefined {
       labels: usualLabels,
       ...usual
     } = defaultSettings(name as CardName);
-    // A label that was cleared in the board editor is back to the usual one.
+    // A label that was cleared in the admin is back to the usual one.
     const named = Object.fromEntries(Object.entries(labels).filter(([, label]) => label.trim()));
     const block = {
       ...changedOnly<object>(rest, usual),

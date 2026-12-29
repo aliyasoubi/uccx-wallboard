@@ -1,0 +1,231 @@
+// Text, buttons, fields and tables, the same on every page. A component only adds what is
+// special about it.
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface-0);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h1 {
+  font-size: var(--font-size-title);
+
+  // Only so that a screen reader starts here on a new page.
+  &:focus {
+    outline: none;
+  }
+}
+
+h2 {
+  font-size: var(--font-size-heading);
+}
+
+h3 {
+  font-size: var(--font-size-body);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-status-accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-elevated);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-0);
+  color: var(--color-text-primary);
+  font: inherit;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-2);
+    text-decoration: none;
+  }
+
+  &:disabled {
+    border-color: var(--color-border);
+    background: var(--color-surface-1);
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+}
+
+.primary:enabled {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-primary) 85%, black);
+  }
+}
+
+.danger:enabled {
+  border-color: var(--color-status-critical);
+  color: var(--color-status-critical);
+}
+
+// Only an icon.
+.square {
+  width: var(--size-control);
+  padding: 0;
+}
+
+input,
+select {
+  min-height: var(--size-control);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border-elevated);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-0);
+  color: var(--color-text-primary);
+  font: inherit;
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-status-critical);
+  }
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+}
+
+[type='checkbox'],
+[type='radio'] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+// Hidden, but still reached with the keyboard. Its label is the button.
+[type='file'] {
+  position: absolute;
+  width: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+:focus-visible,
+.button:focus-within {
+  outline: calc(2 * var(--border-width)) solid var(--color-status-accent);
+  outline-offset: var(--border-width);
+}
+
+// A name with its field under it.
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 600;
+
+  input,
+  select {
+    font-weight: 400;
+  }
+}
+
+// A box to tick, or one of several to choose from, with its text.
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+    text-align: start;
+  }
+
+  th {
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+}
+
+.problem {
+  color: var(--color-status-critical);
+  font-size: var(--font-size-label);
+
+  &:empty {
+    display: none;
+  }
+}
+
+// Things of a page one below the other, and beside each other.
+.stack {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: var(--size-form);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
