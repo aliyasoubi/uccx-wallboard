@@ -1,0 +1,110 @@
+:host {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 48rem;
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-3);
+}
+
+.theme {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-border-elevated);
+  }
+
+  &:has(:checked) {
+    border-color: var(--color-status-accent);
+    background: var(--color-surface-1);
+    font-weight: 600;
+  }
+
+  &:focus-within {
+    outline: calc(2 * var(--border-width)) solid var(--color-status-accent);
+    outline-offset: var(--border-width);
+  }
+
+  // Hidden, but still reached with the keyboard.
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+}
+
+// Two cards of a board, in the colors of the theme.
+.swatch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-0);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-1);
+
+  i {
+    height: var(--size-bar);
+    border-radius: var(--radius-sm);
+  }
+}
+
+.text {
+  width: 60%;
+  background: var(--color-text-primary);
+}
+
+.accent {
+  background: var(--color-status-accent);
+}
+
+.line {
+  gap: var(--space-3);
+}
+
+.caption {
+  width: 10rem;
+  font-weight: 600;
+}
+
+.logo-place {
+  display: flex;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-0);
+}
+
+.logo {
+  height: var(--size-icon-lg);
+  max-width: 10rem;
+  object-fit: contain;
+}
+
+[type='color'] {
+  width: 3.5rem;
+  padding: var(--space-1);
+  cursor: pointer;
+}
+
+.people .check {
+  margin-right: var(--space-3);
+}
+
+app-avatar {
+  --avatar-size: var(--size-icon-lg);
+}

@@ -142,7 +142,7 @@ describe('toCardSettingsFile', () => {
     });
   });
 
-  it('takes a label that was cleared in the editor for the usual one', () => {
+  it('takes a label that was cleared in the admin for the usual one', () => {
     const { labels } = defaultSettings('queues');
     expect(write('queues', { labels: { ...labels, sla: ' ' } })).toBeNull();
   });

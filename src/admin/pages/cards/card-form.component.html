@@ -1,0 +1,51 @@
+@if (parts().length > 1) {
+  <app-toggle-group label="Settings of this card" [options]="parts()" [(value)]="part" />
+}
+
+@switch (part()) {
+  @case ('general') {
+    <div class="stack">
+      <app-text-field
+        label="Title"
+        [value]="settings().title"
+        [problem]="problemOf('title')"
+        (valueChange)="changeSettings({ title: $event })"
+      />
+      @for (choice of choices(); track choice.name) {
+        <fieldset>
+          <legend>{{ choice.label }}</legend>
+          @for (option of choice.values; track option.value) {
+            <label class="check">
+              <input
+                type="radio"
+                [name]="choice.name"
+                [checked]="option.chosen"
+                (change)="choose(choice.name, option.value)"
+              />
+              {{ option.text }}
+            </label>
+          }
+        </fieldset>
+      }
+      @if (info().each; as each) {
+        <app-card-items
+          [each]="each"
+          [data]="data()"
+          [settings]="settings()"
+          (settingsChange)="changeSettings($event)"
+        />
+      }
+    </div>
+  }
+  @case ('fields') {
+    <app-card-fields
+      [usual]="info().fields"
+      [settings]="settings()"
+      (settingsChange)="changeSettings($event)"
+    />
+    <p class="problem" role="status">{{ problemOf('fields') }}</p>
+  }
+  @case ('limits') {
+    <app-card-limits [name]="name()" [mistakes]="mistakes()" [(draft)]="draft" />
+  }
+}

@@ -1,33 +1,32 @@
 # CCCX Call Center Wallboard
 
-A wallboard for call centers, in Angular 22. One website serves every company: what
-its board shows, where, and in which color, is in a settings file.
+A wallboard for call centers, in Angular 22, and the admin that sets it up for each company.
+
+- **The admin** runs on your computer only. It has all companies, with the look, the cards and
+  the API of each.
+- **A release** is what one company gets: its wallboard, ready for a server, without the admin.
 
 ## Start
 
 ```bash
 npm install
-npm start
+npm run admin
 ```
 
-- The board: http://localhost:4200
-- The same with nine queues and 28 agents: http://localhost:4200/?sample=large
-- The board of a company in `companies/`: http://localhost:4200/?board=dotone
-- The board editor: http://localhost:4200/#editor
-
-They show a call center that isn't there, with numbers that change like real ones, so no
-backend is needed. A production build asks the real backend.
+It opens http://localhost:4300. The preview shows a call center that isn't there, with numbers
+that change like real ones, so no backend is needed.
 
 ## What to do when
 
-| You want to                                    | Do this                                                           |
-| ---------------------------------------------- | ----------------------------------------------------------------- |
-| Change a board: cards, places, names, limits   | Use the board editor, [`CONFIGURATION.md`](CONFIGURATION.md) §2   |
-| Put a company's board on a server              | The editor's Release, or `npm run release`, `CONFIGURATION.md` §3 |
-| Give a release its version and tag             | `npm version`, `CONFIGURATION.md` §3.1                            |
-| Connect the real backend                       | `CONFIGURATION.md` §4                                             |
-| Add a number, a module or a new source of data | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §1                 |
-| Know why something is the way it is            | `docs/ARCHITECTURE.md`, and [the history](docs/CHANGELOG.md)      |
+| You want to                                    | Do this                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------ |
+| Set up a board for a company                   | `npm run admin`, [`CONFIGURATION.md`](CONFIGURATION.md) §2   |
+| Put it on the company's server                 | The page Release in the admin, `CONFIGURATION.md` §3         |
+| Connect the real backend                       | The page Data source in the admin, `CONFIGURATION.md` §4     |
+| Give the code a new version                    | `npm version`, `CONFIGURATION.md` §3.1                       |
+| Work on the wallboard itself                   | `npm start`, and http://localhost:4200/?board=dotone         |
+| Add a number, a module or a new source of data | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §1            |
+| Know why something is the way it is            | `docs/ARCHITECTURE.md`, and [the history](docs/CHANGELOG.md) |
 
 Some numbers have a meaning that the backend team still has to confirm:
 `docs/ARCHITECTURE.md` §10.
@@ -48,4 +47,5 @@ npm run security:check   # needs the build
 npm audit --omit=dev
 ```
 
-`npm test` runs the tests again on every change.
+`npm test` runs the tests of the wallboard again on every change, and `npm run test:admin`
+those of the admin.

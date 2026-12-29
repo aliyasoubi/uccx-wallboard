@@ -1,0 +1,101 @@
+<div class="stack">
+  <app-text-field
+    class="address"
+    label="Address of the API"
+    placeholder="http://10.0.0.5:8080/api"
+    [value]="address()"
+    [problem]="mistakeAt(company().mistakes(), way() === 'server' ? 'backend' : 'apiBaseUrl')"
+    (valueChange)="setAddress($event)"
+  />
+  <fieldset class="ways">
+    <legend>How the screens get the numbers</legend>
+    @for (option of ways; track option.value) {
+      <label class="check">
+        <input
+          type="radio"
+          name="way"
+          [checked]="option.value === way()"
+          (change)="setWay(option.value)"
+        />
+        {{ option.label }}
+      </label>
+    }
+  </fieldset>
+  <div class="line">
+    <button type="button" [disabled]="!address() || isTesting()" (click)="test()">
+      Test connection
+    </button>
+    <span class="hint" role="status">{{ isTesting() ? 'Asking the API…' : '' }}</span>
+    <span class="problem" role="alert">{{ failure() }}</span>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Data</th>
+      <th scope="col">Path</th>
+      <th scope="col">Format</th>
+      <th scope="col" class="result">Test</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (resource of resources(); track resource.key) {
+      <tr>
+        <td>{{ resource.label }}</td>
+        <td>
+          <input
+            type="text"
+            [attr.aria-label]="'Path of ' + resource.label"
+            [placeholder]="resource.usualPath"
+            [value]="resource.path"
+            [attr.aria-invalid]="!!mistakeAt(company().mistakes(), 'paths.' + resource.key)"
+            (change)="setPath(resource.key, textOf($event))"
+          />
+        </td>
+        <td><a [href]="resource.example" target="_blank">Example</a></td>
+        <td class="result">
+          @if (mistakeAt(company().mistakes(), 'paths.' + resource.key); as mistake) {
+            <span class="problem">{{ mistake }}</span>
+          } @else if (resource.finding) {
+            <span [class]="resource.finding.isFine ? 'fine' : 'problem'">
+              {{ resource.finding.text }}
+            </span>
+          } @else if (!resource.isWanted) {
+            <span class="hint">No card shows it</span>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div class="numbers">
+  @for (number of numbers; track number.key) {
+    <app-number-field
+      [label]="number.label"
+      [min]="number.min"
+      [max]="number.max"
+      [step]="number.step"
+      [value]="company().config()[number.key] / number.scale"
+      [problem]="mistakeAt(company().mistakes(), number.key)"
+      (valueChange)="setNumber(number.key, $event * number.scale)"
+    />
+  }
+</div>
+
+@if (way() === 'server') {
+  <details>
+    <summary>Where the screens ask the web server</summary>
+    <label class="check">
+      <input
+        type="text"
+        aria-label="Path on the web server"
+        [value]="company().config().apiBaseUrl"
+        [attr.aria-invalid]="!!mistakeAt(company().mistakes(), 'apiBaseUrl')"
+        (change)="setPlace(textOf($event))"
+      />
+      <span class="problem">{{ mistakeAt(company().mistakes(), 'apiBaseUrl') }}</span>
+    </label>
+  </details>
+}

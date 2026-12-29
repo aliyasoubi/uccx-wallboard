@@ -1,20 +1,21 @@
 # Configuration
 
-Everything that can differ between companies is in one file for each board. The address
-says which one:
+Everything that can differ between companies is in one folder for each of them,
+`companies/<name>/`. The admin (§2) writes these files, so nobody has to do it by hand:
 
-| Address        | Settings                         |
-| -------------- | -------------------------------- |
-| `/`            | `assets/config.json`             |
-| `/?board=acme` | `assets/boards/acme/config.json` |
+| File            | Holds                                                                          |
+| --------------- | ------------------------------------------------------------------------------ |
+| `config.json`   | The settings of its board (§1)                                                 |
+| `server.json`   | For its web server: `backend` and `domain`. Not needed when both are empty     |
+| `released.json` | What its last release was made of, so that the admin can say what is new since |
+| A logo          | If it is a file, and not in `config.json`                                      |
 
-A change needs no new build and no refresh: every screen reads its file again once a
-minute. Only a new release of the board itself needs a refresh of the screens.
+In a release, `config.json` is at `assets/config.json`. A change of it on the server needs no
+new release and no refresh: every screen reads it again once a minute.
 
 A mistake in the file costs only the value it is in, and the browser console says what was
-wrong. A file with nothing usable in it, such as one without any cards, is not used at all:
-a board that runs keeps its last settings, and one at `/?board=<name>` that has just started
-says that it could not be loaded.
+wrong. A file with nothing usable in it, such as one without any cards, is not used at all: a
+board that runs keeps its last settings.
 
 ## 1. The settings
 
@@ -67,8 +68,8 @@ Leave out what should be as usual.
 `dracula`, `catppuccin` or `light`, which is for bright rooms. Green, amber and red mean the
 same in all of them.
 
-**The logo** is the address of a picture, or the picture itself, which is what the board
-editor writes. Every theme but `light` is dark, and needs the light version of a logo.
+**The logo** is the address of a picture, or the picture itself, which is what the admin
+writes. Every theme but `light` is dark, and needs the light version of a logo.
 When it can't be loaded, the usual one shows.
 
 **The color** takes the place of the one of the theme, everywhere on the board. It is made
@@ -131,31 +132,30 @@ A large team gets simpler rows in `agent-summary`, so that everybody fits: on a 
 at 1920x1080, their calls are left out from 15 agents on, and their pictures from 29. In a
 wider column, more of it stays.
 
-## 2. The board editor
+## 2. The admin
 
-Add `#editor` to the address of a board, for example http://localhost:4200/#editor or
-http://localhost:4200/?board=dotone#editor.
+```bash
+npm run admin
+```
 
-1. It starts with the settings of that board. To change another company's board, use
-   **Open** with its `config.json`.
-2. **Layout**: for a new board, start from the template that comes closest. It only changes
-   which cards are on the board, and where. Then drag cards to their places: onto a row to
-   share it, or between rows for a row of its own. Click one, there or in the preview, to
-   change what it shows, its names and its limits, to move it without dragging, or to
-   duplicate it. A name that is emptied goes back to the usual one.
-3. **Look**: theme, color, logo and pictures of people. **Settings**: everything else, such
-   as the title, the addresses of the API, times and the limits of all cards.
-4. Look at the preview in both sizes. It is the real board, so what is cut off there
-   is cut off on the wall. Under it, it says which cards have too much in them.
-5. For a board that is already on a server, **Download settings** gives its new
-   `config.json`, and the editor says which file it replaces. For a new server, or an API at
-   another address, use **Release** (§3).
+This opens http://localhost:4300, with all companies. It runs on your computer and nobody else
+can reach it, so it has no login. Nothing of it is in a release.
 
-**Undo** takes back every step, also opening a file and starting over. Ctrl+Z and ⌘Z do the
-same. The steps are gone when the page is closed.
+1. **Companies**: add one, from the standard board or like another company. A copy never takes
+   the address of the API with it.
+2. **Layout**: start from the template that comes closest, and drag the cards to their places:
+   onto a row to share it, or between rows for a row of its own. Click one to move it without
+   dragging, or to duplicate it.
+3. **Cards**: what each one shows, its names and its limits. A name that is emptied goes back to
+   the usual one. **Appearance**: theme, color and logo. **Limits**: for all cards.
+4. **Data source**: the address of the API. **Test connection** asks it for everything that the
+   board shows, and says what is missing or has another format (§4).
+5. **Preview**: the real board with sample numbers, on two sizes of screen. What is cut off there
+   is cut off on the wall.
+6. **Release**: the file for the company's server (§3).
 
-Nothing changes on any wall until somebody puts these files on a server, so the editor needs no login. It is made
-for a computer, not a phone.
+**Save** writes the files in `companies/`. Until then nothing is changed, and Undo takes back
+every step.
 
 | Template     | What it is for                                                                                                       |
 | ------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -165,62 +165,36 @@ for a computer, not a phone.
 | Many queues  | A wide table with all nine numbers of every queue. The standard board has room for five or six                       |
 | For visitors | SLA and CSAT in very large type, and no names of people                                                              |
 
-**To see a board with a full house**, add `?sample` to its address, or `?sample=large` for
-nine queues and 28 agents. That shows a call center that isn't there, with numbers that
-change like real ones, and works everywhere: `/?board=dotone&sample=large#editor`. The
-board says that they are sample numbers.
-
 ## 3. Releases
 
-A release is a zip file with all that a server needs: the website, the settings of nginx for
-it, and `INSTALL.txt`, which says what to do with them. There are two ways to make one:
+A release is one zip file with all that the server of a company needs: its wallboard, the
+settings for a web server, and `INSTALL.txt`, which says what to do with them. There is no
+admin in it, no sample numbers, and nothing about other companies.
 
-- **In the board editor of a board that is on a server**, under **Release**. It has the
-  version of that board. Enter the company, and which backend answers its API.
-- **From this repository**, with the version that is checked out:
+Make it on the page **Release** of the admin, or with `npm run release -- dotone`. The file is
+`dist/wallboard-dotone-<version>.zip`. On the server, with Docker:
 
-  ```bash
-  npm run release              # one website with the boards of all companies
-  npm run release -- dotone    # a website for one company, on its own server
-  ```
+```bash
+docker compose up -d
+```
 
-  The files are `dist/wallboard-<version>.zip` and `dist/wallboard-dotone-<version>.zip`.
+Without Docker, any nginx can serve it, with the `nginx.conf` in the file.
 
-With one company, its board is at `/` as well, and there is nothing about others in the
-file. With all of them, each has its own address, such as `/?board=dotone`.
-
-**On a shared website:**
-
-- Give each company its own `apiBaseUrl`, such as `/api/dotone`. With the same one, they
-  all show the same numbers.
-- **The name in the address is not a password.** Who can open the website can open every
-  board on it. Keep companies apart in the backend or the web server, or give each its
-  own website.
-
-**For a new company**, open the editor with `npm start`, set up its board, and use
-**Release**. That gives a folder for `companies/`:
-
-| File          | Holds                                                                      |
-| ------------- | -------------------------------------------------------------------------- |
-| `config.json` | The settings of its board (§1)                                             |
-| `server.json` | For the web server: `backend` and `domain`. Not needed when both are empty |
-| A logo        | If it is a file, and not in `config.json`                                  |
-
-`npm start` then shows its board at `/?board=<name>`, and `npm run companies:check` finds a
-misspelled setting. A release with one stops before it builds. **Don't make a branch for a
-company:** every fix would have to be repeated on it.
-
-- **`backend`** is the address that the web server passes `apiBaseUrl` on to: with
-  `/api/dotone` and `http://10.0.0.5:8080/v1`, a request for `/api/dotone/csqs` goes to
-  `http://10.0.0.5:8080/v1/csqs`. Without it, there is a gap to fill in `nginx.conf`. In
+- **The web server passes the API on.** With `apiBaseUrl` `/api/v1/wallboard` and the `backend`
+  `http://10.0.0.5:8080/v1`, a request for `/api/v1/wallboard/csqs` goes to
+  `http://10.0.0.5:8080/v1/csqs`. The admin calls the second one the address of the API. In
   Docker, `localhost` is the container and not its computer.
-- **`server.json` is not on the website**, because everybody could read it there. But it is in
-  this repository. If that is public and the address is not, leave `backend` empty.
+- **`server.json` is in this repository**, and so is `released.json`. If the repository is public
+  and the address of a backend is not, leave it empty and fill it in on the server.
+- **Don't make a branch for a company:** every fix would have to be repeated on it.
+
+`npm run companies:check` finds a misspelled setting in any of the files. A release with one
+stops before it builds.
 
 ### 3.1 Versions
 
-A release has a number such as 2.1.0 ([semantic versioning](https://semver.org)), and a git
-tag with the same one, `v2.1.0`. What has to go up depends on who has to do something:
+The code has a version such as 2.1.0 ([semantic versioning](https://semver.org)), and a git tag
+with the same number, `v2.1.0`. What has to go up depends on who has to do something:
 
 | Part  | When                                                                                                | Command             |
 | ----- | --------------------------------------------------------------------------------------------------- | ------------------- |
@@ -238,8 +212,7 @@ tag with the same one, `v2.1.0`. What has to go up depends on who has to do some
    ```
 
 3. GitHub runs all checks again (`.github/workflows/release.yml`), and then publishes the
-   release with a list of its pull requests and `wallboard-2.1.0.zip` (§3) with the
-   boards of all companies.
+   version with a list of its pull requests. It has no file: those are made for each company.
 
 To let somebody try a version first, use `npm version preminor --preid rc`. That makes
 `v2.1.0-rc.0`, which GitHub marks as a pre-release.
@@ -247,38 +220,41 @@ To let somebody try a version first, use `npm version preminor --preid rc`. That
 **A published version never changes.** With a mistake in it, release the next patch, and don't
 move the tag.
 
-The board editor shows the version next to its title: add `#editor` to the address of a
-board. It is the version that is on the server. A screen that was not refreshed since then can
-still show an older one. Anything but the exact files of a tag says so:
-`v2.1.0+dev` is a build for development, and `v2.1.0+342e3bf` a release made from another
-commit. With `.changed` at the end, it also had changes that are in no commit.
+The admin shows the version of the code at the bottom of its menu, and on the page Release the
+one that a company got last. The page of a board has it in its source, as `<meta name="version">`.
+Anything but the exact code of a tag says so: `2.1.0+342e3bf` is made from another commit. With
+`.changed` at the end, it also had changes that are in no commit. The settings in `companies/`
+don't count for this, because they change all the time.
 
-For the website of one company, check out the tag first: `git switch --detach v2.1.0`, then
-`npm ci` and `npm run release -- dotone`.
+For a release with a plain number, check out the tag first: `git switch --detach v2.1.0`, then
+`npm ci`. Take the present settings with you: `git checkout main -- companies`.
 
 ## 4. Connecting the backend
 
-`npm start` uses sample numbers; `npm run build` and `npm run release` use the
-backend. That choice is `useMockFixtures` in `src/environments/`, and is the only
-setting that needs a new build.
+1. In the admin, enter the address of the API on the page **Data source**, and press **Test
+   connection**.
+2. **"Answers with 404"**: the path is another one. Change it there.
+3. **"Has another format"**: compare the answer with the example beside it. The board can't use
+   it before either the API or the code changes, see below.
+4. **"OK, but nothing for …"**: these numbers show as a dash. That can be right, for example
+   before the first call of the day.
+5. Go through the open questions in `docs/ARCHITECTURE.md` §10 with the backend team. A number can
+   have the right format and mean something else.
 
-1. Set `apiBaseUrl`. If it is on another server than the board, see §5.
-2. Compare the paths in `core/resources/resources.ts` with the backend's. Another one is
-   a setting (`paths`).
-3. Compare the responses with the `Dto` types in `core/resources/`, and
-   the open questions in `docs/ARCHITECTURE.md` §10.
+The mode "through the web server of the wallboard" is the better one: nobody outside sees where
+the backend is, and it needs no changes. For the other one see §5.
 
-When the backend renames a field, change it in the `Dto` and in the function below
-it, in the same file. Nothing else knows the backend's names.
+When the backend has another name for a field, change it in the `Dto` in `core/resources/` and in
+the function below it, in the same file. Nothing else knows the backend's names.
 
 ## 5. Security policy: allowing another server
 
 `index.html` carries a Content Security Policy that lets the page run code from,
 and talk to, only the server it came from. Agent photos may come from anywhere.
 
-**If `apiBaseUrl` is on another server, changing `config.json` is not enough.** The page
-has to allow that server, and a release (§3) sees to it. Without one, the board shows
-"Connection lost", until you add the address to `connect-src` in `index.html` on the server:
+**If `apiBaseUrl` is on another server**, the page has to allow that server, and a release sees to
+it. Whoever changes the address in `config.json` on the server has to change `connect-src` in
+`index.html` as well, or the board shows "Connection lost":
 
 ```
 connect-src 'self' https://your-real-bff.example.com
@@ -286,9 +262,6 @@ connect-src 'self' https://your-real-bff.example.com
 
 Add only the exact address, never `*` or `https:`, and leave `script-src` alone. That
 server also has to allow the address of the board (CORS).
-
-It is simpler to have the web server pass the API on, as `nginx.conf` in a release does:
-then the policy stays as it is, and nobody outside sees where the backend is.
 
 Some protections can't be set in the page. The `nginx.conf` of a release has the first two.
 Another web server has to send them as well:

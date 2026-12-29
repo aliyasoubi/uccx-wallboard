@@ -27,9 +27,9 @@ const MORE_AGENTS = [
   ...['Owen Mitchell', 'Nora Perez', 'Leo Roberts', 'Ruby Turner'],
 ];
 
-// Stands in for the backend while developing, and on any board with ?sample in its
-// address. A wall display doesn't download it. The numbers change at the pace of real
-// ones, and the board says that they are made up.
+// Stands in for the backend while developing and in the preview of the admin. A release
+// doesn't have it (environments/). The numbers change at the pace of real ones, and the
+// board says that they are made up.
 @Injectable()
 export class SampleDataSource implements DataSource {
   private readonly http = inject(HttpClient);

@@ -1,0 +1,154 @@
+.frame {
+  display: grid;
+  grid-template:
+    'top top' var(--size-top)
+    'menu page' 1fr / var(--size-menu) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-surface-1);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-primary);
+  font-weight: 600;
+
+  img {
+    width: 1.5rem;
+  }
+}
+
+.crumb {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &::before {
+    content: '/';
+    margin-right: var(--space-2);
+  }
+}
+
+.state {
+  margin-right: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+}
+
+nav {
+  position: sticky;
+  top: var(--size-top);
+  grid-area: menu;
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--border-width));
+  height: calc(100vh - var(--size-top));
+  overflow: auto;
+  padding: var(--space-3) var(--space-2);
+  border-right: var(--border-width) solid var(--color-border);
+  background: var(--color-surface-1);
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: calc(var(--space-2) * 0.75) var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-primary);
+
+    &:hover {
+      background: var(--color-surface-2);
+      text-decoration: none;
+    }
+
+    &[aria-current] {
+      background: var(--color-surface-2);
+      font-weight: 600;
+    }
+  }
+
+  app-icon {
+    color: var(--color-text-secondary);
+    font-size: 1.125rem;
+  }
+
+  h2 {
+    margin: var(--space-3) var(--space-2) var(--space-1);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+  }
+
+  .hint {
+    margin-top: auto;
+    padding: var(--space-3) var(--space-2) 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.count {
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--color-status-critical);
+  color: var(--color-surface-0);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+}
+
+main {
+  grid-area: page;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 80rem;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+// It has to be there before its text, or a screen reader may miss it.
+[role='alert']:empty {
+  display: none;
+}
+
+.notice {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-status-warning);
+  border-radius: var(--radius-sm);
+
+  ul {
+    margin: var(--space-1) 0 0;
+    padding-left: var(--space-4);
+  }
+}
+
+// It is made for a laptop. On something smaller the menu stands above the page.
+@media (max-width: 900px) {
+  .frame {
+    grid-template:
+      'top' var(--size-top)
+      'menu' auto
+      'page' 1fr / minmax(0, 1fr);
+  }
+
+  nav {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+}

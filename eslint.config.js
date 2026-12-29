@@ -3,7 +3,7 @@ const eslint = require('@eslint/js');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
-// The folders of src/app, from the bottom up: each may only use what stands before it
+// The folders of the wallboard, from the bottom up: each may only use what stands before it
 // (docs/ARCHITECTURE.md §1). Two that use each other can only be understood, tested and
 // changed together.
 const LAYERS = [
@@ -19,31 +19,32 @@ const LAYERS = [
   'shared',
   'modules',
   'board',
-  'editor',
 ];
 // What gets its numbers from outside, so that it can be shown with any.
 const WITHOUT_STORE = ['shared', 'modules'];
+// The admin makes settings, and has no board and no live data. Its preview is a page of the
+// wallboard itself.
+const NOT_FOR_ADMIN = ['core/data-access', 'core/memory', 'core/state', 'modules', 'board'];
 
-const layerRules = LAYERS.map((layer, index) => {
-  const forbidden = LAYERS.slice(index + 1);
-  if (WITHOUT_STORE.includes(layer)) forbidden.push('core/data-access', 'core/state');
-  return {
-    files: [`src/app/${layer}/**/*.ts`],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: forbidden.map((other) => `**/${other.replace('core/', '')}/**`),
-              message: `${layer} must not depend on this folder: see LAYERS in eslint.config.js.`,
-            },
-          ],
-        },
-      ],
+const layerRules = [
+  ...LAYERS.map((layer, index) => {
+    const forbidden = LAYERS.slice(index + 1);
+    if (WITHOUT_STORE.includes(layer)) forbidden.push('core/data-access', 'core/state');
+    return without([`src/app/${layer}/**/*.ts`], layer, [...forbidden, 'admin']);
+  }),
+  without(['src/*.ts', 'src/environments/*.ts', 'src/app/*.ts'], 'The wallboard', ['admin']),
+  without(['src/admin/**/*.ts'], 'The admin', NOT_FOR_ADMIN),
+];
+
+function without(files, name, forbidden) {
+  const patterns = [
+    {
+      group: forbidden.map((other) => `**/${other.replace('core/', '')}/**`),
+      message: `${name} must not depend on this folder: see eslint.config.js.`,
     },
-  };
-}).filter(({ files }) => !files[0].includes('/editor/'));
+  ];
+  return { files, rules: { 'no-restricted-imports': ['error', { patterns }] } };
+}
 
 // `npm run lint` (package.json) has had no config at all to run against —
 // ESLint 9 requires a flat eslint.config.js and none existed, so the

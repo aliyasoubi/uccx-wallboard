@@ -1,0 +1,26 @@
+:host {
+  display: inline-flex;
+}
+
+button {
+  border-radius: 0;
+
+  & + & {
+    border-left-width: 0;
+  }
+
+  &:first-child {
+    border-start-start-radius: var(--radius-sm);
+    border-end-start-radius: var(--radius-sm);
+  }
+
+  &:last-child {
+    border-start-end-radius: var(--radius-sm);
+    border-end-end-radius: var(--radius-sm);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--color-surface-2);
+    font-weight: 600;
+  }
+}

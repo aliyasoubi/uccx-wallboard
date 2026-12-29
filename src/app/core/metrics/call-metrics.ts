@@ -5,7 +5,7 @@ type CallMetric = Metric<Partial<BoardData>> & { uses: ResourceKey };
 
 // Every number about the call center as a whole, by its name in config.json. A new one
 // needs nothing more than a description here: the "numbers" module can show it at once,
-// and the colors, the band at the top, the requests and the board editor know it too.
+// and the colors, the band at the top, the requests and the admin know it too.
 export const CALLS = {
   incoming: {
     label: 'Incoming',

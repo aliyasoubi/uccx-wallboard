@@ -1,0 +1,19 @@
+// One below the other, so that the arrows mean what they say.
+.fields {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  [type='text'] {
+    flex: 0 1 20rem;
+    min-width: 0;
+  }
+}

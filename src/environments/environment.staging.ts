@@ -1,5 +1,4 @@
+import { Environment } from './environment.model';
+
 // Used by ng build --configuration=staging.
-export const environment = {
-  // True to read the sample data in src/assets/fixtures instead of the backend.
-  useMockFixtures: false,
-};
+export const environment: Environment = { useMockFixtures: false };

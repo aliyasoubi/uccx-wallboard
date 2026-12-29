@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Everything comes from scripts/admin.mjs, except for a logo that is somewhere else. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src * data:; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'; require-trusted-types-for 'script'; trusted-types angular"
+    />
+    <meta name="referrer" content="same-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wallboard admin</title>
+    <link rel="icon" href="preview/assets/logo.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <app-admin></app-admin>
+  </body>
+</html>

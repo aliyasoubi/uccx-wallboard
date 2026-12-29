@@ -7,7 +7,7 @@ export interface Thresholds {
 }
 
 interface Limit {
-  /** For the board editor. */
+  /** For the admin. */
   label: string;
   unit: 'percent' | 'share' | 'seconds' | 'calls' | 'score';
   /** True when a low value is the problem, as for SLA. */

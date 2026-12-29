@@ -1228,3 +1228,25 @@ with those from before.
    undo, `UndoShortcutsDirective` the keyboard, and the form of a card is five components.
 4. **A spec that failed now and then doesn't any more.** It read the clock twice, and expected
    the same time.
+
+## Pass 33 — The admin, and releases of the wallboard alone
+
+The board editor was a part of every board: whoever added `#editor` to the address could see it.
+Now a company gets its wallboard and nothing that hints at more.
+
+1. **Two apps in one project.** `src/app/` is the wallboard, `src/admin/` the admin, which
+   `npm run admin` starts on this computer only. It takes the place of the editor.
+2. **The admin has all companies** and really saves: add one, also like another one, change it, and
+   delete it. Each task has a page of its own, with a menu beside it, in a plain light or dark look
+   that is made for a laptop. The preview and the release are pages, too.
+3. **Test connection** asks the API for all that the board shows, and says what it can't use.
+4. **A release is for one company**: `npm run release -- <company>`, or the page Release. It has a
+   `docker-compose.yml` now, and no sample numbers or other boards. The page lists what is new since
+   the last one (`released.json`).
+5. **Gone:** one website with the boards of all companies, `?sample` on a finished board, and the
+   file on GitHub, which had the settings of every company in it.
+
+The wallboard looks and works as before: 30 screens are the same to the pixel, and it is 12 KB
+smaller. The specs are 581 for the wallboard and 197 for the admin.
+
+The `nginx.conf` of a release has still not run in a real nginx.

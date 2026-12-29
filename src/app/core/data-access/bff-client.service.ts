@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { catchError, forkJoin, map, Observable, of, timeout } from 'rxjs';
-import { resourcesOn } from '../cards/card';
+import { requestsOf } from '../cards/card';
 import { withoutSlash } from '../config/address';
 import { AppConfigService } from '../config/app-config.service';
 import { ResourceKey, RESOURCES, Snapshot } from '../resources/resources';
@@ -16,10 +16,7 @@ export class BffClientService {
   // Requests only what the cards on the board show, so a company can leave out what its
   // backend doesn't have. Never fails: one failed request costs only its own cards.
   fetchSnapshot(): Observable<Snapshot> {
-    const wanted = resourcesOn(this.appConfig.config());
-    // An older response has only the winners' IDs. The agent list has their names.
-    if (wanted.has('agentsOfMonth')) wanted.add('agents');
-
+    const wanted = requestsOf(this.appConfig.config());
     const requests = Object.fromEntries([...wanted].map((key) => [key, this.load(key)]));
     return forkJoin(requests).pipe(map((data) => ({ data, fetchedAt: new Date() }) as Snapshot));
   }

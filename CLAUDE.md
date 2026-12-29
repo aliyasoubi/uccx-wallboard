@@ -1,6 +1,7 @@
 # CCCX Call Center Wallboard — Claude Code Instructions
 
-Angular 22 standalone-component wallboard. Read this before making any change. The
+Angular 22 standalone-component wallboard (`src/app/`), and the admin that sets it up and makes
+its releases (`src/admin/`, `scripts/`). Read this before making any change. The
 "why" behind these rules is in `docs/ARCHITECTURE.md`. History of past passes is in
 `docs/CHANGELOG.md`: add an entry there if a change is significant, never here or in
 ARCHITECTURE.md.
@@ -18,7 +19,7 @@ ARCHITECTURE.md.
 - Runtime config = `assets/config.json`, or `assets/boards/<name>/config.json` for
   `?board=<name>`, via `AppConfigService` (`AppConfig` has the list). It can change while the
   board runs, so read it inside a `computed()`, never once. A new setting also goes into
-  the editor. `useMockFixtures` IS a
+  the admin. `useMockFixtures` IS a
   build-time `environment.ts` flag — leave that one alone.
 - Styling = SCSS + CSS custom properties in `shared/styles/_tokens.scss` and
   `_typography.scss`. **Never hardcode a color, spacing value, or font size in a
@@ -27,11 +28,14 @@ ARCHITECTURE.md.
   (`core/config/themes.ts`). Look at a change of color in all of them, also in `light`.
 - Motion = the browser's own animations, no library. The rules are in
   `docs/ARCHITECTURE.md` §6.4: read them before animating anything.
-- Testing = Jasmine/Karma. `npm test` (interactive) / `npm run test:ci` (headless).
+- Testing = Jasmine/Karma. `npm test` and `npm run test:admin` (interactive) /
+  `npm run test:ci` (headless, both apps).
   Lint = `npm run lint`.
 - Version = `package.json`, raised only by `npm version`, which makes the tag as well
   (`CONFIGURATION.md` §3.1). Never write the number anywhere else, and never move a tag.
 - No new runtime package without asking. Everything the board loads reaches every wall.
+- **A company gets the wallboard and nothing else.** Nothing in `src/app/` may use or mention the
+  admin, and no sample number may reach a release.
 
 ## Numbers, modules and data
 
@@ -47,13 +51,17 @@ ARCHITECTURE.md.
   in `core/resources/` with its DTO and mapper. Only that file knows the backend's field
   names.
 - A company is a folder, `companies/<name>/`, with its `config.json` and, for the web server
-  only, `server.json` (never on the website). It is never a branch, and never an
+  only, `server.json` (never on the website). `released.json` is written by a release. It is never a branch, and never an
   `if (company)` in a shared module. A company's own version of a module is a new module
   with its own name. A smaller difference is one of its `choices` in `MODULES`.
-- The editor (`src/app/editor/`) works from `MODULES` and `LIMITS`. Don't teach it about
-  a single module. Every change goes through `EditorStore.change()`, or undo misses it.
-- Keep the text in the editor short: only what prevents a mistake, and only when it helps.
-- A ready-made board is an entry in `TEMPLATES` (`editor/templates/templates.ts`). It has to
+- The admin works from `MODULES`, `LIMITS` and `RESOURCES`. Don't teach it about a single module.
+  Every change goes through `CompanyDraft.change()`, or undo misses it. A new kind of value in the
+  files needs a line in `companies/subject.ts`, or its mistakes show on the wrong page.
+- Keep the admin plain and its text short: only what prevents a mistake, and only when it helps.
+  It has to be easy to use at 1366x768.
+- Only this computer may reach the server of the admin. Keep the checks in
+  `scripts/admin/server.mjs`.
+- A ready-made board is an entry in `TEMPLATES` (`core/config/templates.ts`). It has to
   fit on 1366x768, and its spec says for how many queues and agents.
 - What the browser remembers gets its key from `BOARD_MEMORY`. Never call `localStorage`
   with a fixed key: all boards share one storage, and sample numbers must leave no trace.
@@ -61,11 +69,11 @@ ARCHITECTURE.md.
 ## Component rules
 
 - `ChangeDetectionStrategy.OnPush`, signal `input()`s, standalone.
-- Only `BoardComponent` and the editor read the store. Every other component receives data
+- Only `BoardComponent` reads the store. Every other component receives data
   via `input()` — never inject the store into a module.
 - **A folder may only use the ones below it** (`LAYERS` in `eslint.config.js`). When lint
   refuses an import, move the code to where it belongs. Never switch the rule off.
-- Look in `shared/components/` and `editor/controls/` before writing markup for something
+- Look in `shared/components/` and `src/admin/controls/` before writing markup for something
   that is there: an icon is `<app-icon>`, never an `<i class="ti">`.
 - Shared components (`shared/`) must stay free of HTTP/store knowledge. If a component
   needs to fetch data, it's not a shared one.
@@ -124,7 +132,7 @@ ARCHITECTURE.md.
 
 - The page's Content Security Policy (`src/index.html`) stays strict: no inline script,
   nothing from another server, no `innerHTML`. `npm run security:check` tests the build.
-- Never let `config.json` or the editor bring HTML or code onto a board.
+- Never let `config.json` or the admin bring HTML or code onto a board.
 
 ## Known-provisional fields — flag, don't assume
 
@@ -150,6 +158,7 @@ current definition as final:
 
 - Run `npm run test:ci` before calling a task done. CI also runs the other commands in
   `README.md`.
-- New components need specs alongside them. Sample data is in `src/app/testing/`.
+- New components need specs alongside them. Sample data is in `src/app/testing/`, and helpers for
+  the admin in `src/admin/testing/`.
 - If the change is significant enough to explain to a future reader, add an entry to
   `docs/CHANGELOG.md`.

@@ -26,8 +26,8 @@
   gap: 0 var(--space-2);
   min-width: 0;
   // Never lower than its value. A company can insist on cards where there is no room for
-  // them: then the last rows are cut off, which is easier to notice in the preview of the
-  // editor, and to read on a wall, than numbers on top of each other.
+  // them: then the last rows are cut off, which is easier to notice in the preview, and
+  // to read on a wall, than numbers on top of each other.
   min-height: calc(var(--font-size-heading) * 1.2);
   padding-block: var(--space-1);
   border-top: var(--border-width) solid var(--color-hairline);

@@ -20,8 +20,8 @@ import { TrendLog } from './trend-log';
 type CallMetric = Metric<Partial<BoardData>>;
 const TREND_METRICS = Object.entries<CallMetric>(CALLS).filter(([, metric]) => metric.trend);
 
-// All live data of the board. Only BoardComponent and the board editor read it, and
-// hand each card what it needs.
+// All live data of the board. Only BoardComponent reads it, and hands each card
+// what it needs.
 @Injectable({ providedIn: 'root' })
 export class BoardStore {
   private readonly dataSource = inject(DATA_SOURCE);
