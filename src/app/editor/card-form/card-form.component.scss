@@ -1,7 +1,0 @@
-:host {
-  // The preview stays in sight above this form, and covers what scrolls under it.
-  --covered: calc(var(--preview-width) * 0.75rem);
-
-  display: grid;
-  gap: var(--space-3);
-}

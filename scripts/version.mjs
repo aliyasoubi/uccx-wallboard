@@ -11,14 +11,20 @@ export async function versionOf(folder) {
   return JSON.parse(await readFile(join(folder, 'package.json'), 'utf8')).version;
 }
 
-/** What a build of this folder puts behind the version. Nothing for exactly the files of the
- * release's tag, and otherwise the commit, so that it can't pass for the release. */
+// The version is that of the code. The settings of the companies change all the time, and are
+// in the release of their own company anyway (released.json).
+const CODE = ['--', '.', ':(exclude)companies'];
+
+/** What a build of this folder puts behind the version. Nothing for exactly the code of the
+ * version's tag, and otherwise the commit, so that it can't pass for that version. */
 export function suffixFor(folder, version) {
   const git = (...command) =>
     execFileSync('git', command, { cwd: folder, encoding: 'utf8', stdio: 'pipe' }).trim();
   try {
-    const isChanged = git('status', '--porcelain') !== '';
-    const isTagged = git('tag', '--points-at', 'HEAD').split('\n').includes(`v${version}`);
+    const isChanged = git('status', '--porcelain', ...CODE) !== '';
+    const tag = `v${version}`;
+    const isTagged =
+      git('tag', '--list', tag) === tag && git('diff', '--name-only', tag, 'HEAD', ...CODE) === '';
     if (isTagged && !isChanged) return '';
     return `+${git('rev-parse', '--short', 'HEAD')}${isChanged ? '.changed' : ''}`;
   } catch {
@@ -26,11 +32,16 @@ export function suffixFor(folder, version) {
   }
 }
 
+/** The version with that suffix, such as 2.1.0 or 2.1.0+1a2b3c4. */
+export async function fullVersionOf(folder) {
+  const version = await versionOf(folder);
+  return version + suffixFor(folder, version);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const tag = process.argv[2];
-  const version = await versionOf(root);
-  const built = `v${version}${suffixFor(root, version)}`;
+  const built = `v${await fullVersionOf(root)}`;
   if (tag !== built) {
     console.error(
       `This is ${built}, and not the release ${tag}. Make releases with "npm version".`,

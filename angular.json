@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "cccx-dashboard": {
+    "wallboard": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -12,27 +12,47 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist/cccx-dashboard",
+            "outputPath": {
+              "base": "dist/wallboard",
+              "browser": ""
+            },
             "index": "src/index.html",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
-            "assets": ["src/assets"],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "ignore": ["fixtures/**"],
+                "output": "assets"
+              }
+            ],
             "styles": ["src/styles.scss"],
             "scripts": [],
-            "define": { "VERSION_SUFFIX": "'+dev'" }
+            "optimization": {
+              "scripts": true,
+              "styles": {
+                "minify": true,
+                "inlineCritical": false
+              },
+              "fonts": false
+            }
           },
           "configurations": {
             "production": {
-              "optimization": {
-                "scripts": true,
-                "styles": { "minify": true, "inlineCritical": false },
-                "fonts": false
-              },
               "subresourceIntegrity": true,
               "outputHashing": "all",
               "budgets": [
-                { "type": "initial", "maximumWarning": "350kB", "maximumError": "450kB" },
-                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+                {
+                  "type": "initial",
+                  "maximumWarning": "350kB",
+                  "maximumError": "450kB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
               ],
               "fileReplacements": [
                 {
@@ -42,11 +62,6 @@
               ]
             },
             "staging": {
-              "optimization": {
-                "scripts": true,
-                "styles": { "minify": true, "inlineCritical": false },
-                "fonts": false
-              },
               "subresourceIntegrity": true,
               "outputHashing": "all",
               "fileReplacements": [
@@ -61,8 +76,20 @@
               "sourceMap": true,
               "assets": [
                 "src/assets",
-                { "glob": "**/*", "input": "companies", "output": "assets/boards" }
+                {
+                  "glob": "**/*",
+                  "input": "companies",
+                  "output": "assets/boards"
+                }
               ]
+            },
+            "preview": {
+              "outputPath": {
+                "base": "dist/preview",
+                "browser": ""
+              },
+              "extractLicenses": false,
+              "assets": ["src/assets"]
             }
           },
           "defaultConfiguration": "production"
@@ -70,9 +97,15 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
-            "production": { "buildTarget": "cccx-dashboard:build:production" },
-            "staging": { "buildTarget": "cccx-dashboard:build:staging" },
-            "development": { "buildTarget": "cccx-dashboard:build:development" }
+            "production": {
+              "buildTarget": "wallboard:build:production"
+            },
+            "staging": {
+              "buildTarget": "wallboard:build:staging"
+            },
+            "development": {
+              "buildTarget": "wallboard:build:development"
+            }
           },
           "defaultConfiguration": "development"
         },
@@ -80,10 +113,10 @@
           "builder": "@angular/build:karma",
           "options": {
             "tsConfig": "tsconfig.spec.json",
+            "include": ["app/**/*.spec.ts"],
             "assets": ["src/assets"],
             "styles": ["src/styles.scss"],
             "scripts": [],
-            "define": { "VERSION_SUFFIX": "'+dev'" },
             "karmaConfig": "karma.conf.js"
           }
         }

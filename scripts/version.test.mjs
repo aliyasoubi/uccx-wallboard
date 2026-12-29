@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { suffixFor, versionOf } from './version.mjs';
+import { fullVersionOf, suffixFor } from './version.mjs';
 
 let folder;
 const git = (...command) =>
@@ -42,7 +42,7 @@ test('a build says which version it is', async (t) => {
 
   await t.test('and nothing else, on its own tag', async () => {
     tag('v2.1.0');
-    assert.equal(suffixFor(folder, await versionOf(folder)), '');
+    assert.equal(await fullVersionOf(folder), '2.1.0');
   });
 
   await t.test('and that something was changed after the tag', async () => {
@@ -51,7 +51,18 @@ test('a build says which version it is', async (t) => {
     await rm(join(folder, 'new.json'));
   });
 
-  await t.test('and the commit again, after the next one', () => {
+  await t.test('and nothing about the settings of a company, which are not the code', async () => {
+    await mkdir(join(folder, 'companies/acme'), { recursive: true });
+    await writeFile(join(folder, 'companies/acme/config.json'), '{}');
+    assert.equal(suffixFor(folder, '2.1.0'), '');
+    git('add', '.');
+    commit();
+    assert.equal(suffixFor(folder, '2.1.0'), '');
+  });
+
+  await t.test('and the commit again, once the code goes on', async () => {
+    await writeFile(join(folder, 'new.json'), '{}');
+    git('add', '.');
     commit();
     assert.match(suffixFor(folder, '2.1.0'), /^\+[0-9a-f]+$/);
   });

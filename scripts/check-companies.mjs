@@ -4,16 +4,16 @@
 //   npm run companies:check              every folder in companies/
 //   npm run companies:check -- dotone    only that one
 //
-// npm run release does the same before it builds.
+// A release does the same before it builds.
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { importFromApp } from './import-from-app.mjs';
+import { importSource } from './import-source.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-// The parsers of the app itself, and not a copy of their rules.
-const { parseConfig } = await importFromApp('core/config/app-config.ts');
-const { parseServer } = await importFromApp('editor/release/server.ts');
+// The parsers of the wallboard and the admin, and not a copy of their rules.
+const { parseConfig } = await importSource('app/core/config/app-config.ts');
+const { parseServer } = await importSource('admin/companies/server-settings.ts');
 
 /** The names of all companies: the folders in companies/. */
 export async function findCompanies(folder) {
@@ -21,11 +21,16 @@ export async function findCompanies(folder) {
   return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 }
 
+/** Whether a company can have this name. The board refuses any other in its address
+ * (isBoardName() in board-name.ts), and no such name leads out of the folder. */
+export function isCompanyName(name) {
+  return typeof name === 'string' && /^[\w-]+$/.test(name);
+}
+
 /** What a release needs to know about a company: the settings of its board and of its web
  * server (server.json, which it doesn't need to have), and what is wrong with them. */
 export async function readCompany(folder, name) {
-  // The board refuses any other name in its address (isBoardName() in board-name.ts).
-  if (!/^[\w-]+$/.test(name)) {
+  if (!isCompanyName(name)) {
     return { problems: ['use only letters, digits, - and _ in a folder name'] };
   }
   const problems = [];

@@ -209,7 +209,7 @@ describe('BoardComponent', () => {
   });
 
   // The second of two equal tables once got five lines and the first one a single line,
-  // because it came later. In the editor that looked different from the wall.
+  // because it came later. In the preview that looked different from the wall.
   it('shares that height evenly, whatever is in the rows and whenever they came', async () => {
     const queues = Array.from({ length: 9 }, (_, i) => buildQueue({ name: `Queue ${i}` }));
     const heights = async (...rows: CardName[][]) => {

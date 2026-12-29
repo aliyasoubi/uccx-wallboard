@@ -22,7 +22,7 @@ module.exports = function (config) {
       suppressAll: true, // removes the duplicated traces
     },
     coverageReporter: {
-      dir: require('path').join(__dirname, './coverage/cccx-dashboard'),
+      dir: require('path').join(__dirname, './coverage/wallboard'),
       subdir: '.',
       reporters: [{ type: 'html' }, { type: 'text-summary' }],
       // A floor against large untested additions, set below the real numbers

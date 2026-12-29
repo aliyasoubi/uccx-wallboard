@@ -1,26 +1,31 @@
-// Builds an icon font holding only the Tabler icons this app uses. The full
-// font has over 5,000 icons and is 460 KB; the board shows about 20.
+// Builds an icon font with only the Tabler icons that a board uses. The full font has over
+// 5,000 icons and is 460 KB.
 //
-//   npm run icons          write src/app/shared/icons/
-//   npm run icons:check    fail if those files are out of date (used by CI)
+//   npm run icons          write them
+//   npm run icons:check    fail if they are out of date (used by CI)
 //
 // An icon counts as used when its whole name, e.g. 'ti-users', appears in a
 // template or a non-spec TypeScript file. A name glued together at runtime
 // ('ti-' + name) can't be found this way, so always write it out in full.
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tabler = join(root, 'node_modules/@tabler/icons-webfont/dist');
-const outDir = join(root, 'src/app/shared/icons');
+const FONTS = [{ used: ['src/app'], out: 'src/app/shared/icons' }];
 
-async function usedIcons() {
-  const entries = await readdir(join(root, 'src'), { recursive: true });
-  const sources = entries.filter((f) => /\.(html|ts)$/.test(f) && !f.endsWith('.spec.ts'));
-  const texts = await Promise.all(sources.map((f) => readFile(join(root, 'src', f), 'utf8')));
+async function usedIcons(folders) {
+  const texts = await Promise.all(folders.map(textsIn));
   return [...new Set(texts.join('\n').match(/(?<![\w-])ti-[a-z0-9]+(?:-[a-z0-9]+)*/g))].sort();
+}
+
+async function textsIn(folder) {
+  const entries = await readdir(join(root, folder), { recursive: true });
+  const sources = entries.filter((f) => /\.(html|ts)$/.test(f) && !f.endsWith('.spec.ts'));
+  const texts = await Promise.all(sources.map((f) => readFile(join(root, folder, f), 'utf8')));
+  return texts.join('\n');
 }
 
 async function codepoints() {
@@ -54,30 +59,34 @@ ${icons.map(([name, hex]) => `\n.${name}::before {\n  content: '\\${hex}';\n}\n`
 }
 
 const all = await codepoints();
-const names = await usedIcons();
-const unknown = names.filter((name) => !all.has(name));
-if (unknown.length > 0) {
-  console.error(`Not Tabler icons: ${unknown.join(', ')}`);
-  process.exit(1);
-}
 
-const icons = names.map((name) => [name, all.get(name)]);
-const css = stylesheet(icons);
-const cssPath = join(outDir, '_icons.scss');
-
-if (process.argv.includes('--check')) {
-  if ((await readFile(cssPath, 'utf8').catch(() => '')) !== css) {
-    console.error('The icon font is out of date. Run "npm run icons" and commit the result.');
+for (const { used, out } of FONTS) {
+  const names = await usedIcons(used);
+  const unknown = names.filter((name) => !all.has(name));
+  if (unknown.length > 0) {
+    console.error(`Not Tabler icons: ${unknown.join(', ')}`);
     process.exit(1);
   }
-  console.log(`Icon font is up to date (${icons.length} icons).`);
-} else {
-  const font = await readFile(join(tabler, 'fonts/tabler-icons.woff2'));
-  const text = icons.map(([, hex]) => String.fromCodePoint(parseInt(hex, 16))).join('');
-  const subset = await subsetFont(font, text, { targetFormat: 'woff2' });
-  await Promise.all([
-    writeFile(join(outDir, 'tabler-icons.woff2'), subset),
-    writeFile(cssPath, css),
-  ]);
-  console.log(`${icons.length} icons, ${(subset.length / 1024).toFixed(1)} KB`);
+
+  const icons = names.map((name) => [name, all.get(name)]);
+  const css = stylesheet(icons);
+  const cssPath = join(root, out, '_icons.scss');
+
+  if (process.argv.includes('--check')) {
+    if ((await readFile(cssPath, 'utf8').catch(() => '')) !== css) {
+      console.error(`${out} is out of date. Run "npm run icons" and commit the result.`);
+      process.exit(1);
+    }
+    console.log(`${out} is up to date (${icons.length} icons).`);
+  } else {
+    const font = await readFile(join(tabler, 'fonts/tabler-icons.woff2'));
+    const text = icons.map(([, hex]) => String.fromCodePoint(parseInt(hex, 16))).join('');
+    const subset = await subsetFont(font, text, { targetFormat: 'woff2' });
+    await mkdir(join(root, out), { recursive: true });
+    await Promise.all([
+      writeFile(join(root, out, 'tabler-icons.woff2'), subset),
+      writeFile(cssPath, css),
+    ]);
+    console.log(`${out}: ${icons.length} icons, ${(subset.length / 1024).toFixed(1)} KB`);
+  }
 }
